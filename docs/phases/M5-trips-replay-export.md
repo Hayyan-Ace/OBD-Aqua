@@ -6,10 +6,6 @@
 
 Record trips into Room, replay any session log through the whole app (on the phone and in tests), and export data.
 
-## Before starting
-
-- Decide the final application ID with the developer. Changing it after this milestone means a new app and lost data. (`com.example.obd_aqua` is the template default.)
-
 ## Requirements
 
 ### Trips

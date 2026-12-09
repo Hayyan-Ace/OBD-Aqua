@@ -86,7 +86,7 @@ Key files:
 | DataStore **1.2.1** | Chosen conservatively to avoid another compileSdk bump. 1.3.0 is untested here. |
 | JUnit **6.1.3** (Jupiter API, same as JUnit 5) in the JVM modules | The current Jupiter release. `:data` and `:app` have no unit tests yet: JUnit 5/6 on Android modules needs the `android-junit5` plugin, which hasn't been checked against AGP 9.5. |
 | `ksp.incremental=false` in `gradle.properties` | KSP kept failing with "Number of loaded files in snapshots differs", likely when Android Studio builds at the same time. |
-| App ID kept as template `com.example.obd_aqua` | Not raised with the developer yet. Changing it later means a new app (an uninstall wipes data), so decide **before M5**, when trips and baselines start to matter. |
+| App ID stays `com.example.obd_aqua` | The developer confirmed the template ID on 2026-12-09. Don't change it: a new ID is a new app, and an uninstall wipes its data. |
 | Terminal OBD timeout **10 s** (spec: 1.5 s) | The first OBD request after `ATSP0` runs a protocol search that can take seconds on a clone. `ElmLink` defaults still follow the spec (1.5 s, 5 s for ATZ/ATWS). M2 pins the protocol with `ATSP6`. |
 | Timeout recovery sends a lone `\r` (per spec) | Only sent when no `>` arrived, so the adapter should be busy, and a character interrupts it ("STOPPED"). Caveat: on an *idle* ELM327, a lone CR repeats the last command. |
 | `ElmLink` drops bytes that arrive between commands | They are already in the raw log. This prevents a late reply from being taken as the answer to the next command. |
