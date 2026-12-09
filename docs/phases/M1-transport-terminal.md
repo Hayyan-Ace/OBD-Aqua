@@ -48,13 +48,15 @@ Tests: 99 JVM tests (escaping round trip for all 256 bytes, rotation, pruning, z
 
 ## Car test (developer)
 
-1. Plug the adapter in; ignition on or READY.
-2. App → Bluetooth icon → grant permission → pick the adapter → **Connect**.
-3. Debug → **Run M1 test**: `ATZ ATI AT@1 ATRV ATSP0 0100 ATDPN`.
-4. Debug → Logs → share the newest session zip and send it back.
-5. If it won't connect, share the log anyway: it records each socket method tried and why it failed.
+M2 is built too, so one session in the car covers both milestones.
 
-Keep the screen on: there's no foreground service until M2.
+1. Plug the adapter in; ignition on or READY.
+2. App → Bluetooth icon → grant permission → pick the adapter (the phone already has one paired as "OBDII", `01:23:45:67:89:BA`) → **Connect**. Allow notifications if asked (the session notification).
+3. Wait for the dashboard strip to say **Live**. On the first connect the app initialises the adapter, wakes the bus, probes the adapter and reads the supported PIDs, all logged.
+4. Debug → Terminal → **Run M1 test**: `ATZ ATI AT@1 ATRV ATSP0 0100 ATDPN`. Polling pauses while it runs, then the session re-initialises.
+5. Drive about 10 minutes with the dashboard open (M2 car test). The screen can go off.
+6. Debug → Logs → share the newest session zip and send it back.
+7. If it won't connect, share the log anyway: it records each socket method tried and why it failed.
 
 ## Car test results
 
@@ -69,6 +71,9 @@ _Not run yet. Fill in from the log:_
 | `ATDPN` protocol | | |
 | Anything rejected with `?` | | |
 | Drops or reconnects | | |
+| Probe results (`EV probe` lines), `ATCRA` support | | |
+| ECUs answering `0100` and their PIDs (`EV supported PIDs`) | | |
+| Requests per second while polling | | |
 
 ## Deviations from the spec
 

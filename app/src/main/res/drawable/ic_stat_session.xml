@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon: the launcher's drop outline and pulse, cropped to fill 24 dp. White only; the system tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="58"
+    android:viewportHeight="58">
+    <group
+        android:translateX="-25"
+        android:translateY="-24.5">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineJoin="round"
+            android:strokeWidth="4.6"
+            android:pathData="M54,26.5C47.8,35.5 36.5,48.5 36.5,62.5A17.5,17.5 0 0,0 71.5,62.5C71.5,48.5 60.2,35.5 54,26.5Z" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="4.2"
+            android:pathData="M42,64.5L46.5,64.5L50,56L55,73L58.5,61L61.5,64.5L66,64.5" />
+    </group>
+</vector>

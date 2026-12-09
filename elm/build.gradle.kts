@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
-
+    alias(libs.plugins.kotlin.serialization)
 }
 
 // Pure Kotlin: no Android dependency, so everything here runs in plain JVM tests.
@@ -17,6 +17,7 @@ kotlin {
 
 dependencies {
     api(project(":transport"))
+    api(libs.kotlinx.serialization.json)
     testImplementation(testFixtures(project(":transport")))
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)

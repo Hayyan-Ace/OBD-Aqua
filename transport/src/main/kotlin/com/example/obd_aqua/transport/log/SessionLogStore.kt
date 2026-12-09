@@ -22,11 +22,14 @@ class SessionLogStore(
 
     data class Session(val id: String, val files: List<File>, val totalBytes: Long, val lastModifiedMs: Long)
 
-    /** Starts a new session log, then drops the oldest sessions beyond the limit. */
+    /**
+     * Starts a new session log, then drops the oldest sessions beyond the limit.
+     * A [tag] is appended to the id (`session_20261209_181500_sim`) so special sessions stand out.
+     */
     @Synchronized
-    fun open(header: List<Pair<String, String>>): RawFrameLog {
+    fun open(header: List<Pair<String, String>>, tag: String? = null): RawFrameLog {
         dir.mkdirs()
-        val base = "session_" + STAMP.withZone(zone).format(Instant.ofEpochMilli(clock()))
+        val base = "session_" + STAMP.withZone(zone).format(Instant.ofEpochMilli(clock())) + (tag?.let { "_$it" } ?: "")
         var id = base
         var n = 2
         while (File(dir, "$id.log").exists()) id = "${base}_${n++}"

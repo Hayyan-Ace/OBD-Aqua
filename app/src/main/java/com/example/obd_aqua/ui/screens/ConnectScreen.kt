@@ -11,6 +11,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -38,13 +40,21 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.example.obd_aqua.bluetooth.AdapterPrefs
+import com.example.obd_aqua.bluetooth.AdapterProfileStore
+import com.example.obd_aqua.elm.AdapterProfile
+import com.example.obd_aqua.elm.ProbeOutcome
+import com.example.obd_aqua.elm.sim.SimulatedElm327
+import com.example.obd_aqua.ui.components.rememberConnectAction
 import com.example.obd_aqua.bluetooth.SavedAdapter
 import com.example.obd_aqua.session.ConnectionManager
 import com.example.obd_aqua.session.ConnectionManager.Phase
 import com.example.obd_aqua.ui.theme.AlertColors
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -58,12 +68,19 @@ class ConnectViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val manager: ConnectionManager,
     private val prefs: AdapterPrefs,
+    profiles: AdapterProfileStore,
 ) : ViewModel() {
 
     data class BluetoothInfo(val permitted: Boolean, val enabled: Boolean, val paired: List<PairedDevice>)
 
     val status = manager.status
     val saved: StateFlow<SavedAdapter?> = prefs.saved.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The probed profile of the chosen adapter, if any. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val profile: StateFlow<AdapterProfile?> = prefs.saved
+        .flatMapLatest { s -> s?.let { profiles.observe(it.address) } ?: flowOf(null) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val _bluetooth = MutableStateFlow(BluetoothInfo(permitted = false, enabled = false, paired = emptyList()))
     val bluetooth: StateFlow<BluetoothInfo> = _bluetooth
@@ -87,9 +104,15 @@ class ConnectViewModel @Inject constructor(
         viewModelScope.launch { prefs.select(device.address, device.name) }
     }
 
+    fun selectDemo() {
+        viewModelScope.launch { prefs.select(SimulatedElm327.ADDRESS, SimulatedElm327.NAME) }
+    }
+
     fun connect() = manager.connect()
 
     fun disconnect() = manager.disconnect()
+
+    fun reprobe() = manager.reprobe()
 
     private fun looksLikeObd(name: String) =
         listOf("obd", "elm", "v-link", "vlink", "scan", "car").any { name.lowercase().contains(it) }
@@ -100,7 +123,10 @@ fun ConnectScreen(viewModel: ConnectViewModel = hiltViewModel()) {
     val status by viewModel.status.collectAsStateWithLifecycle()
     val saved by viewModel.saved.collectAsStateWithLifecycle()
     val bt by viewModel.bluetooth.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val connect = rememberConnectAction(viewModel::connect)
+    val demoChosen = saved?.address == SimulatedElm327.ADDRESS
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
 
@@ -111,7 +137,7 @@ fun ConnectScreen(viewModel: ConnectViewModel = hiltViewModel()) {
         viewModel.refresh()
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
         item { StatusCard(status) }
         item {
             val active = status.phase != Phase.IDLE
@@ -120,12 +146,29 @@ fun ConnectScreen(viewModel: ConnectViewModel = hiltViewModel()) {
                     Button(onClick = viewModel::disconnect, modifier = Modifier.weight(1f)) { Text("Disconnect") }
                 } else {
                     Button(
-                        onClick = viewModel::connect,
-                        enabled = saved != null && bt.permitted && bt.enabled,
+                        onClick = connect,
+                        enabled = saved != null && (demoChosen || (bt.permitted && bt.enabled)),
                         modifier = Modifier.weight(1f),
                     ) { Text(saved?.let { "Connect to ${it.name}" } ?: "Connect") }
                 }
             }
+        }
+        if (saved != null) item { ProfileCard(profile, onReprobe = viewModel::reprobe) }
+        item {
+            Text(
+                "Adapters",
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+            )
+        }
+        item {
+            ListItem(
+                headlineContent = { Text(SimulatedElm327.NAME) },
+                supportingContent = { Text("Invented data from a pretend car. Try the app without the car; never use it to check a decode.") },
+                leadingContent = {
+                    RadioButton(selected = demoChosen, onClick = viewModel::selectDemo, enabled = status.phase == Phase.IDLE)
+                },
+            )
         }
         when {
             !bt.permitted -> item {
@@ -150,13 +193,6 @@ fun ConnectScreen(viewModel: ConnectViewModel = hiltViewModel()) {
                 ) { context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
             }
             else -> {
-                item {
-                    Text(
-                        "Paired adapters",
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
-                    )
-                }
                 items(bt.paired, key = { it.address }) { device ->
                     ListItem(
                         headlineContent = { Text(device.name) },
@@ -171,6 +207,27 @@ fun ConnectScreen(viewModel: ConnectViewModel = hiltViewModel()) {
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ProfileCard(profile: AdapterProfile?, onReprobe: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Adapter profile", style = MaterialTheme.typography.titleMedium)
+            if (profile == null) {
+                Detail("Status", "Not probed yet. The first connect probes it.")
+            } else {
+                profile.firmware?.let { Detail("Firmware", it + (profile.firmwareDetail?.let { d -> " · $d" } ?: "")) }
+                Detail("Protocol", profile.protocol ?: "unknown")
+                Detail("Reply filter", if (profile.craSupported) "ATCRA works" else "ATCRA not supported, filtered in software")
+                val rejected = profile.entries.filter { it.outcome == ProbeOutcome.REJECTED }.map { it.command }
+                Detail("Rejects", rejected.joinToString(" ").ifEmpty { "nothing probed" })
+                val silent = profile.entries.filter { it.outcome == ProbeOutcome.TIMED_OUT }.map { it.command }
+                if (silent.isNotEmpty()) Detail("No answer", silent.joinToString(" "), AlertColors.warning)
+            }
+            TextButton(onClick = onReprobe, contentPadding = PaddingValues(0.dp)) { Text("Re-run probe") }
         }
     }
 }

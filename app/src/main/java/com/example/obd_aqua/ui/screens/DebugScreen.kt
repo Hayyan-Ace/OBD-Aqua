@@ -29,7 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,13 +59,16 @@ import com.example.obd_aqua.session.ConnectionManager
 import com.example.obd_aqua.session.ConnectionManager.Phase
 import com.example.obd_aqua.session.LogSharing
 import com.example.obd_aqua.transport.log.SessionLogStore
+import com.example.obd_aqua.ui.components.rememberConnectAction
 import com.example.obd_aqua.ui.theme.AlertColors
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
@@ -77,6 +81,9 @@ class DebugViewModel @Inject constructor(
     val status = manager.status
     val terminal = manager.terminal
     val frames = manager.frames
+    val live = manager.live
+
+    fun setPaused(paused: Boolean) = manager.setPollingPaused(paused)
 
     private val _sessions = MutableStateFlow<List<SessionLogStore.Session>>(emptyList())
     val sessions: StateFlow<List<SessionLogStore.Session>> = _sessions
@@ -111,15 +118,16 @@ private val Mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp
 @Composable
 fun DebugScreen(viewModel: DebugViewModel = hiltViewModel()) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val tabs = listOf("Terminal", "Frames", "Logs", "Catalog")
+    val tabs = listOf("Live", "Terminal", "Frames", "Logs", "Catalog")
     Column(Modifier.fillMaxSize()) {
-        PrimaryTabRow(selectedTabIndex = tab) {
+        PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
             tabs.forEachIndexed { i, title -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(title) }) }
         }
         when (tab) {
-            0 -> TerminalTab(viewModel)
-            1 -> FramesTab(viewModel)
-            2 -> LogsTab(viewModel)
+            0 -> LiveTab(viewModel)
+            1 -> TerminalTab(viewModel)
+            2 -> FramesTab(viewModel)
+            3 -> LogsTab(viewModel)
             else -> CatalogTab(viewModel.catalog)
         }
     }
@@ -141,8 +149,9 @@ private fun TerminalTab(viewModel: DebugViewModel) {
         }
     }
 
+    val connect = rememberConnectAction(viewModel::connect)
     Column(Modifier.fillMaxSize().imePadding()) {
-        ConnectionStrip(status, onConnect = viewModel::connect, onDisconnect = viewModel::disconnect)
+        ConnectionStrip(status, onConnect = connect, onDisconnect = viewModel::disconnect)
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -153,7 +162,8 @@ private fun TerminalTab(viewModel: DebugViewModel) {
                 item {
                     Text(
                         "Connect, then tap \"Run M1 test\" or type an AT command or OBD request. " +
-                            "Only read services and AT commands are sent.",
+                            "Only read services and AT commands are sent. Polling waits while a command runs; " +
+                            "after a command that changes adapter settings the session re-initialises.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -207,9 +217,111 @@ private fun TerminalTab(viewModel: DebugViewModel) {
 }
 
 @Composable
+private fun LiveTab(viewModel: DebugViewModel) {
+    val live by viewModel.live.collectAsStateWithLifecycle()
+    val status by viewModel.status.collectAsStateWithLifecycle()
+    val connect = rememberConnectAction(viewModel::connect)
+    val now by produceState(System.currentTimeMillis()) {
+        while (true) {
+            value = System.currentTimeMillis()
+            delay(1_000)
+        }
+    }
+    val stats = live.stats
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+        item { ConnectionStrip(status, onConnect = connect, onDisconnect = viewModel::disconnect) }
+        item {
+            Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Session ${live.sessionState?.name?.lowercase() ?: "–"} · poller ${live.pollState?.name?.lowercase() ?: "–"}",
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(onClick = { viewModel.setPaused(!live.paused) }) { Text(if (live.paused) "Resume polling" else "Pause polling") }
+                }
+                Text(
+                    String.format(
+                        Locale.US, "%.1f req/s · avg %.0f ms · %d ok · %d no data · %d timeouts · %d errors",
+                        stats.requestsPerSecond, stats.averageLatencyMs, stats.ok, stats.noData, stats.timeouts, stats.errors,
+                    ),
+                    style = Mono,
+                )
+                stats.lastError?.let { Text("last error: $it", style = Mono, color = AlertColors.warning) }
+                live.engineRunning?.let { Text("engine ${if (it) "running" else "stopped"} (from RPM)", style = Mono) }
+            }
+        }
+        item { SectionTitle("Adapter profile") }
+        item {
+            val p = live.profile
+            Column(Modifier.padding(horizontal = 12.dp)) {
+                if (p == null) {
+                    Text("Not probed yet.", style = Mono)
+                } else {
+                    Text(p.summary(), style = Mono)
+                    p.entries.forEach { e ->
+                        Text("${e.command.padEnd(9)} ${e.outcome.name.lowercase()}  ${e.reply}", style = Mono.copy(fontSize = 11.sp))
+                    }
+                }
+            }
+        }
+        item { SectionTitle("Supported Mode 01 PIDs") }
+        item {
+            Column(Modifier.padding(horizontal = 12.dp)) {
+                val support = live.support
+                if (support == null) Text("Not read yet.", style = Mono)
+                support?.byEcu?.forEach { (ecu, pids) ->
+                    Text("$ecu: ${pids.joinToString(" ") { "%02X".format(it) }}", style = Mono.copy(fontSize = 11.sp))
+                }
+            }
+        }
+        item { SectionTitle("Readings") }
+        items(viewModel.catalog.signals, key = { it.id }) { def ->
+            val r = live.readings[def.id]
+            val rate = stats.ratesHz["${def.header}:${def.request}"]
+            val flags = buildList {
+                if (r?.engineGated == true) add("gated")
+                if (r != null && !r.inRange) add("OUT OF RANGE")
+                if (!def.verified) add("unverified")
+            }.joinToString(" ")
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(def.name, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "${def.request} · ${def.tier.name.lowercase()}" +
+                            (rate?.let { String.format(Locale.US, " · %.1f Hz", it) } ?: "") +
+                            (r?.ecu?.let { " · $it" } ?: "") + (if (flags.isNotEmpty()) " · $flags" else ""),
+                        style = Mono.copy(fontSize = 11.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        r?.let { String.format(Locale.US, "%.2f %s", it.value, def.unit) } ?: "—",
+                        style = Mono.copy(fontSize = 15.sp),
+                        color = if (r != null && !r.inRange) AlertColors.critical else MaterialTheme.colorScheme.onSurface,
+                    )
+                    r?.let { Text("${(now - it.timestampMs).coerceAtLeast(0) / 1000} s ago", style = Mono.copy(fontSize = 11.sp)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 12.dp, top = 16.dp, bottom = 4.dp),
+    )
+}
+
+@Composable
 private fun ConnectionStrip(status: ConnectionManager.Status, onConnect: () -> Unit, onDisconnect: () -> Unit) {
     val (text, color) = when (status.phase) {
-        Phase.CONNECTED -> "Connected · ${status.method}" to AlertColors.ok
+        Phase.CONNECTED -> (if (status.simulated) "Connected · SIMULATED demo adapter" else "Connected · ${status.method}") to AlertColors.ok
         Phase.CONNECTING -> "Connecting…" to AlertColors.watch
         Phase.WAITING_TO_RETRY -> "Retrying in ${status.retryInS} s" to AlertColors.warning
         Phase.IDLE -> (status.lastError?.let { "Not connected · $it" } ?: "Not connected") to MaterialTheme.colorScheme.onSurfaceVariant

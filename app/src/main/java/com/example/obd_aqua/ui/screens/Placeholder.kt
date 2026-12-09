@@ -32,9 +32,6 @@ fun Placeholder(milestone: String, text: String, modifier: Modifier = Modifier) 
 }
 
 @Composable
-fun DashboardScreen() = Placeholder("M2", "Live gauges: speed, RPM, coolant, load, fuel trims, 12 V, SOC and HV current.")
-
-@Composable
 fun HybridScreen() = Placeholder("M4", "HV block voltages, pack current and temperatures, MG1/MG2 and inverter values.")
 
 @Composable

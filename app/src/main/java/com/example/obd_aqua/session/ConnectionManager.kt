@@ -3,18 +3,30 @@ package com.example.obd_aqua.session
 import android.Manifest
 import android.bluetooth.BluetoothManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import com.example.obd_aqua.bluetooth.AdapterPrefs
+import com.example.obd_aqua.bluetooth.AdapterProfileStore
 import com.example.obd_aqua.bluetooth.BluetoothSppTransport
 import com.example.obd_aqua.bluetooth.SavedAdapter
 import com.example.obd_aqua.bluetooth.SocketMethod
 import com.example.obd_aqua.di.ApplicationScope
+import com.example.obd_aqua.elm.AdapterProfile
 import com.example.obd_aqua.elm.ElmLink
 import com.example.obd_aqua.elm.ElmReply
+import com.example.obd_aqua.elm.ElmSession
 import com.example.obd_aqua.elm.PolicyDecision
 import com.example.obd_aqua.elm.ServicePolicy
+import com.example.obd_aqua.elm.sim.SimulatedCar
+import com.example.obd_aqua.elm.sim.SimulatedElm327
+import com.example.obd_aqua.obd.catalog.SignalCatalog
+import com.example.obd_aqua.obd.mode01.PidSupport
+import com.example.obd_aqua.obd.poll.LivePoller
+import com.example.obd_aqua.obd.poll.PollStats
+import com.example.obd_aqua.obd.poll.Reading
+import com.example.obd_aqua.transport.ObdTransport
 import com.example.obd_aqua.transport.TransportState
 import com.example.obd_aqua.transport.log.LoggingTransport
 import com.example.obd_aqua.transport.log.RawFrameLog
@@ -26,6 +38,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,14 +53,19 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Owns the adapter connection for the whole app: one session log per Connect press,
- * reconnects with backoff (1, 2, 5, 10 s) until Disconnect, and a terminal on top of [ElmLink].
+ * Owns the adapter connection for the whole app: one session log per Connect press, reconnects
+ * with backoff (1, 2, 5, 10 s) until Disconnect, the initialised [ElmSession], the [LivePoller]
+ * and a terminal that borrows the adapter from the poller.
+ *
+ * [SessionService] keeps the process in the foreground while [sessionActive] is true.
  */
 @Singleton
 class ConnectionManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val prefs: AdapterPrefs,
+    private val profiles: AdapterProfileStore,
     private val logStore: SessionLogStore,
+    private val catalog: SignalCatalog,
     @ApplicationScope private val appScope: CoroutineScope,
 ) {
     enum class Phase { IDLE, CONNECTING, CONNECTED, WAITING_TO_RETRY }
@@ -60,6 +78,20 @@ class ConnectionManager @Inject constructor(
         val retryInS: Int? = null,
         val lastError: String? = null,
         val sessionId: String? = null,
+        /** The demo adapter: every value is invented. */
+        val simulated: Boolean = false,
+    )
+
+    /** Everything the dashboard and debug screens show about live data. */
+    data class Live(
+        val sessionState: ElmSession.State? = null,
+        val pollState: LivePoller.State? = null,
+        val readings: Map<String, Reading> = emptyMap(),
+        val engineRunning: Boolean? = null,
+        val stats: PollStats = PollStats(),
+        val support: PidSupport? = null,
+        val profile: AdapterProfile? = null,
+        val paused: Boolean = false,
     )
 
     data class TerminalEntry(
@@ -76,6 +108,13 @@ class ConnectionManager @Inject constructor(
     private val _status = MutableStateFlow(Status())
     val status: StateFlow<Status> = _status.asStateFlow()
 
+    private val _live = MutableStateFlow(Live())
+    val live: StateFlow<Live> = _live.asStateFlow()
+
+    private val _sessionActive = MutableStateFlow(false)
+    /** True from Connect until the session ends (Disconnect or a setup error). */
+    val sessionActive: StateFlow<Boolean> = _sessionActive.asStateFlow()
+
     private val _frames = MutableStateFlow<List<String>>(emptyList())
     /** The newest raw log lines of the current session, oldest first. */
     val frames: StateFlow<List<String>> = _frames.asStateFlow()
@@ -84,8 +123,11 @@ class ConnectionManager @Inject constructor(
     val terminal: StateFlow<List<TerminalEntry>> = _terminal.asStateFlow()
 
     @Volatile private var link: ElmLink? = null
+    @Volatile private var session: ElmSession? = null
+    @Volatile private var poller: LivePoller? = null
     @Volatile private var log: RawFrameLog? = null
-    @Volatile private var transport: BluetoothSppTransport? = null
+    @Volatile private var transport: ObdTransport? = null
+    @Volatile private var pausedByUser = false
     private var sessionJob: Job? = null
     private val terminalOrder = Mutex()
     private val entryIds = AtomicLong()
@@ -94,7 +136,12 @@ class ConnectionManager @Inject constructor(
 
     fun connect() {
         if (sessionJob?.isActive == true) return
-        sessionJob = appScope.launch { runSession() }
+        _sessionActive.value = true
+        val job = appScope.launch { runSession() }
+        sessionJob = job
+        job.invokeOnCompletion { if (sessionJob === job) _sessionActive.value = false }
+        runCatching { ContextCompat.startForegroundService(context, Intent(context, SessionService::class.java)) }
+            .onFailure { e -> log?.event("foreground service not started: ${e.message}") }
     }
 
     fun disconnect() {
@@ -103,16 +150,47 @@ class ConnectionManager @Inject constructor(
         sessionJob?.cancel()
     }
 
+    fun setPollingPaused(paused: Boolean) {
+        pausedByUser = paused
+        poller?.setPaused(paused)
+        log?.event("polling ${if (paused) "paused" else "resumed"} from Debug")
+    }
+
+    /** Forgets the saved profile and probes again (now if connected, else on the next connect). */
+    fun reprobe() {
+        appScope.launch {
+            prefs.current()?.let { profiles.clear(it.address) }
+            _live.update { it.copy(profile = null) }
+            session?.requestProbe()
+        }
+    }
+
+    /** Signals on the visible screen are polled at the fast rate. */
+    fun setVisibleSignals(ids: Set<String>) {
+        poller?.setBoost(ids)
+    }
+
     /** Sends one terminal command. Commands run in the order given, one at a time. */
     fun runTerminal(command: String) = runSequence(listOf(command))
 
+    /** Runs [commands] with the adapter to itself; the poller waits and re-initialises afterwards if needed. */
     fun runSequence(commands: List<String>, label: String? = null) {
         val cmds = commands.map { it.trim() }.filter { it.isNotEmpty() }
         if (cmds.isEmpty()) return
         appScope.launch {
             terminalOrder.withLock {
                 label?.let { log?.event("terminal sequence start: $it") }
-                for (cmd in cmds) sendFromTerminal(cmd)
+                val s = session
+                val elm = link
+                if (s != null && elm != null) {
+                    s.exclusive { for (cmd in cmds) sendFromTerminal(cmd, it) }
+                    if (cmds.any(ElmSession::changesAdapterState)) {
+                        log?.event("terminal changed adapter settings; the session will re-initialise")
+                        s.markNeedsInit()
+                    }
+                } else {
+                    for (cmd in cmds) sendFromTerminal(cmd, null)
+                }
                 label?.let { log?.event("terminal sequence end: $it") }
             }
         }
@@ -122,10 +200,9 @@ class ConnectionManager @Inject constructor(
         _terminal.value = emptyList()
     }
 
-    private suspend fun sendFromTerminal(command: String) {
+    private suspend fun sendFromTerminal(command: String, elm: ElmLink?) {
         val id = entryIds.incrementAndGet()
         _terminal.update { (it + TerminalEntry(id, command)).takeLast(MAX_TERMINAL) }
-        val elm = link
         val entry = when {
             elm != null -> elm.send(command, terminalTimeoutMs(command)).toEntry(id)
             else -> when (val d = ServicePolicy.check(command)) {
@@ -146,9 +223,11 @@ class ConnectionManager @Inject constructor(
 
     private suspend fun runSession() {
         val saved = prefs.current()
+        val simulated = saved?.address == SimulatedElm327.ADDRESS
         val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter
         val problem = when {
             saved == null -> "Pick an adapter first"
+            simulated -> null
             adapter == null -> "This phone has no Bluetooth"
             !hasConnectPermission() -> "Bluetooth permission not granted"
             !adapter.isEnabled -> "Bluetooth is off"
@@ -159,12 +238,16 @@ class ConnectionManager @Inject constructor(
             return
         }
         saved!!
-        val device = adapter!!.getRemoteDevice(saved.address)
-        val sessionLog = logStore.open(header(saved))
+        val device = if (simulated) null else adapter!!.getRemoteDevice(saved.address)
+        val knownProfile = profiles.get(saved.address)
+        val sessionLog = logStore.open(header(saved, simulated, knownProfile), tag = if (simulated) "sim" else null)
         log = sessionLog
         _frames.value = emptyList()
+        _live.value = Live(profile = knownProfile, paused = pausedByUser)
         sessionLog.listener = { line -> _frames.update { (it + line).takeLast(MAX_FRAMES) } }
-        _status.value = Status(Phase.CONNECTING, saved.name, sessionId = sessionLog.sessionId)
+        _status.value = Status(Phase.CONNECTING, saved.name, sessionId = sessionLog.sessionId, simulated = simulated)
+        // One pretend car per session, so its state carries over reconnects.
+        val car = if (simulated) SimulatedCar() else null
 
         var preferred = saved.method
         var failuresInRow = 0
@@ -176,22 +259,31 @@ class ConnectionManager @Inject constructor(
                 val attemptJob = Job(currentCoroutineContext()[Job])
                 val attemptScope = CoroutineScope(currentCoroutineContext() + attemptJob)
                 val order = SocketMethod.order(preferred)
-                val bt = BluetoothSppTransport(
-                    adapter, device, order, granted(Manifest.permission.BLUETOOTH_SCAN), attemptScope, sessionLog::event,
-                )
-                transport = bt
+                val bt = device?.let {
+                    BluetoothSppTransport(adapter!!, it, order, granted(Manifest.permission.BLUETOOTH_SCAN), attemptScope, sessionLog::event)
+                }
+                val raw: ObdTransport = bt ?: SimulatedElm327(attemptScope, car!!)
+                transport = raw
                 try {
-                    val logging = LoggingTransport(bt, sessionLog, attemptScope)
+                    val logging = LoggingTransport(raw, sessionLog, attemptScope)
                     val elm = ElmLink(logging, attemptScope, onEvent = sessionLog::event)
-                    sessionLog.event("connect attempt $attempt: ${saved.name} ${saved.address}, order ${order.joinToString(",")}")
+                    sessionLog.event(
+                        "connect attempt $attempt: ${saved.name} ${saved.address}" +
+                            if (bt != null) ", order ${order.joinToString(",")}" else "",
+                    )
                     logging.connect()
-                    val method = bt.connectedWith
-                    if (logging.state.value is TransportState.Connected && method != null) {
-                        preferred = method
-                        prefs.rememberMethod(saved.address, method)
+                    val method = bt?.connectedWith
+                    if (logging.state.value is TransportState.Connected && (bt == null || method != null)) {
+                        if (method != null) {
+                            preferred = method
+                            prefs.rememberMethod(saved.address, method)
+                        }
                         failuresInRow = 0
                         link = elm
-                        _status.update { it.copy(phase = Phase.CONNECTED, method = method.label, lastError = null) }
+                        startLiveData(elm, saved, attemptScope, sessionLog)
+                        _status.update {
+                            it.copy(phase = Phase.CONNECTED, method = method?.label ?: "simulated", lastError = null)
+                        }
                         val end = logging.state.first { it !is TransportState.Connected }
                         _status.update { it.copy(lastError = (end as? TransportState.Failed)?.reason ?: "Disconnected") }
                     } else {
@@ -200,8 +292,11 @@ class ConnectionManager @Inject constructor(
                     }
                 } finally {
                     link = null
+                    session = null
+                    poller = null
                     transport = null
-                    withContext(NonCancellable) { runCatching { bt.disconnect() } }
+                    _live.update { it.copy(sessionState = null, pollState = null) }
+                    withContext(NonCancellable) { runCatching { raw.disconnect() } }
                     attemptJob.cancel()
                 }
                 failuresInRow++
@@ -221,21 +316,53 @@ class ConnectionManager @Inject constructor(
                     adapterName = it.adapterName,
                     lastError = if (it.phase == Phase.CONNECTED) null else it.lastError,
                     sessionId = it.sessionId,
+                    simulated = it.simulated,
                 )
             }
         }
     }
 
-    private fun header(saved: SavedAdapter): List<Pair<String, String>> {
-        val pkg = context.packageManager.getPackageInfo(context.packageName, 0)
-        return listOf(
-            "app" to "${pkg.packageName} ${pkg.versionName} (${pkg.longVersionCode})",
-            "phone" to "${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})",
-            "android" to "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), build ${Build.DISPLAY}",
-            "adapter" to "${saved.name} ${saved.address}",
-            "adapter profile" to "not probed (probe arrives in M2)",
-            "protocol" to "unknown (see ATDPN in this log)",
+    /** Builds the session and poller for one connected attempt and mirrors their state into [live]. */
+    private suspend fun startLiveData(elm: ElmLink, saved: SavedAdapter, scope: CoroutineScope, sessionLog: RawFrameLog) {
+        val elmSession = ElmSession(
+            elm,
+            knownProfile = profiles.get(saved.address),
+            onProfile = { p -> appScope.launch { profiles.save(saved.address, p) } },
+            onEvent = sessionLog::event,
         )
+        val livePoller = LivePoller(elmSession, catalog, onEvent = sessionLog::event)
+        livePoller.setPaused(pausedByUser)
+        session = elmSession
+        poller = livePoller
+
+        fun <T> mirror(flow: Flow<T>, apply: Live.(T) -> Live) =
+            scope.launch { flow.collect { value -> _live.update { it.apply(value) } } }
+        mirror(elmSession.state) { copy(sessionState = it) }
+        mirror(elmSession.profile) { copy(profile = it) }
+        mirror(livePoller.state) { copy(pollState = it) }
+        // Keep the last values across a reconnect; the screens show their age.
+        mirror(livePoller.readings) { copy(readings = readings + it) }
+        mirror(livePoller.engineRunning) { copy(engineRunning = it ?: engineRunning) }
+        mirror(livePoller.stats) { copy(stats = it) }
+        mirror(livePoller.support) { copy(support = it ?: support) }
+        mirror(livePoller.isPaused) { copy(paused = it) }
+        scope.launch { livePoller.run() }
+    }
+
+    private fun header(saved: SavedAdapter, simulated: Boolean, profile: AdapterProfile?): List<Pair<String, String>> {
+        val pkg = context.packageManager.getPackageInfo(context.packageName, 0)
+        return buildList {
+            add("app" to "${pkg.packageName} ${pkg.versionName} (${pkg.longVersionCode})")
+            add("phone" to "${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
+            add("android" to "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), build ${Build.DISPLAY}")
+            if (simulated) {
+                add("adapter" to "${SimulatedElm327.NAME}: SIMULATED, every value is invented, not from a car")
+            } else {
+                add("adapter" to "${saved.name} ${saved.address}")
+            }
+            add("adapter profile" to (profile?.summary() ?: "not probed yet (see the EV probe lines)"))
+            add("protocol" to (profile?.protocol?.let { "$it (saved; see ATDPN in this log)" } ?: "unknown (see ATDPN in this log)"))
+        }
     }
 
     private fun granted(permission: String) =

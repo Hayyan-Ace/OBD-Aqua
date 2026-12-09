@@ -82,7 +82,9 @@ fun AquaNavHost() {
         },
     ) { padding ->
         NavHost(navController, startDestination = DashboardRoute, modifier = Modifier.padding(padding)) {
-            composable<DashboardRoute> { DashboardScreen() }
+            composable<DashboardRoute> {
+                DashboardScreen(onOpenConnect = { navController.navigate(ConnectRoute) { launchSingleTop = true } })
+            }
             composable<HybridRoute> { HybridScreen() }
             composable<HealthRoute> { HealthScreen() }
             composable<TripsRoute> { TripsScreen() }
