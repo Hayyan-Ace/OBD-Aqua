@@ -48,6 +48,7 @@ import com.example.obd_aqua.obd.poll.LivePoller
 import com.example.obd_aqua.obd.poll.Reading
 import com.example.obd_aqua.session.ConnectionManager
 import com.example.obd_aqua.session.ConnectionManager.Phase
+import com.example.obd_aqua.ui.components.SourceBadge
 import com.example.obd_aqua.ui.components.rememberConnectAction
 import com.example.obd_aqua.ui.theme.AlertColors
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -66,6 +67,8 @@ class DashboardViewModel @Inject constructor(
 ) : ViewModel() {
     val status = manager.status
     val live = manager.live
+
+    fun now() = manager.now()
     val saved: StateFlow<SavedAdapter?> = prefs.saved.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun connect() = manager.connect()
@@ -108,10 +111,11 @@ fun DashboardScreen(onOpenConnect: () -> Unit, viewModel: DashboardViewModel = h
     val live by viewModel.live.collectAsStateWithLifecycle()
     val saved by viewModel.saved.collectAsStateWithLifecycle()
     val connect = rememberConnectAction(viewModel::connect)
-    val now by produceState(System.currentTimeMillis()) {
+    // The session clock: during a replay, the time of the drive being played.
+    val now by produceState(viewModel.now()) {
         while (true) {
-            value = System.currentTimeMillis()
-            delay(1_000)
+            value = viewModel.now()
+            delay(500)
         }
     }
     val polling = status.phase == Phase.CONNECTED && live.pollState == LivePoller.State.POLLING
@@ -213,14 +217,7 @@ private fun StatusStrip(status: ConnectionManager.Status, live: ConnectionManage
         Box(Modifier.size(10.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(10.dp))
         Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        if (status.simulated) {
-            Text(
-                "SIMULATED",
-                style = MaterialTheme.typography.labelMedium,
-                color = Color.Black,
-                modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(AlertColors.watch).padding(horizontal = 8.dp, vertical = 3.dp),
-            )
-        }
+        SourceBadge(status)
     }
 }
 

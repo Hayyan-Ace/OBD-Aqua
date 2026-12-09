@@ -1,0 +1,123 @@
+package com.example.obd_aqua.health.trip
+
+import com.example.obd_aqua.health.baseline.RunningStats
+
+/**
+ * Trip figures built from decoded values in time order: live readings as they arrive, or a trip's
+ * stored samples afterwards (the same answer either way).
+ *
+ * - Distance integrates vehicle speed between consecutive readings (trapezoid). A gap longer than
+ *   [maxGapMs] is a dropout and adds nothing.
+ * - Engine state comes from RPM (> 0 = running). EV share is the share of the distance driven with
+ *   the engine known to be stopped, out of the distance where its state was known.
+ * - Fuel is an **estimate** from mass air flow at a stoichiometric 14.7:1 and 745 g/L petrol.
+ * - [Summary.ltftWarmAvg]: long-term fuel trim with the engine running and coolant at least 70 °C.
+ * - [Summary.idleRpmStdDev]: RPM spread with the engine running and the car stopped (10+ readings).
+ */
+class TripStats(private val maxGapMs: Long = MAX_GAP_MS) {
+
+    data class Summary(
+        val distanceKm: Double,
+        val engineOnS: Double,
+        val evShare: Double?,
+        val fuelL: Double?,
+        val avgConsumptionLPer100Km: Double?,
+        val maxSpeedKmh: Double?,
+        val ltftWarmAvg: Double?,
+        val idleRpmStdDev: Double?,
+        val maxCoolantC: Double?,
+    )
+
+    private var distanceKm = 0.0
+    private var evKm = 0.0
+    private var knownStateKm = 0.0
+    private var engineOnMs = 0L
+    private var fuelGrams = 0.0
+    private var sawMaf = false
+    private var maxSpeed: Double? = null
+    private var maxCoolant: Double? = null
+    private var ltft = RunningStats()
+    private var idleRpm = RunningStats()
+
+    private var lastSpeed: Pair<Long, Double>? = null
+    private var lastRpm: Pair<Long, Double>? = null
+    private var lastMaf: Pair<Long, Double>? = null
+    private var coolant: Double? = null
+
+    private val engineRunning: Boolean? get() = lastRpm?.let { it.second > 0 }
+
+    fun add(timeMs: Long, signalId: String, value: Double) {
+        when (signalId) {
+            SPEED -> {
+                lastSpeed?.let { (t, v) ->
+                    val dt = timeMs - t
+                    if (dt in 1..maxGapMs) {
+                        val km = (v + value) / 2 * dt / 3_600_000.0
+                        distanceKm += km
+                        engineRunning?.let { running ->
+                            knownStateKm += km
+                            if (!running) evKm += km
+                        }
+                    }
+                }
+                lastSpeed = timeMs to value
+                maxSpeed = maxOf(maxSpeed ?: value, value)
+            }
+            RPM -> {
+                lastRpm?.let { (t, v) ->
+                    val dt = timeMs - t
+                    if (v > 0 && dt in 1..maxGapMs) engineOnMs += dt
+                }
+                lastRpm = timeMs to value
+                if (value <= 0) lastMaf = null
+                if (value > 0 && lastSpeed?.second == 0.0) idleRpm = idleRpm.add(value)
+            }
+            MAF -> {
+                sawMaf = true
+                if (engineRunning == true) {
+                    lastMaf?.let { (t, v) ->
+                        val dt = timeMs - t
+                        if (dt in 1..maxGapMs) fuelGrams += (v + value) / 2 * dt / 1000.0 / STOICHIOMETRIC
+                    }
+                    lastMaf = timeMs to value
+                }
+            }
+            COOLANT -> {
+                coolant = value
+                maxCoolant = maxOf(maxCoolant ?: value, value)
+            }
+            LTFT -> if (engineRunning == true && (coolant ?: 0.0) >= WARM_COOLANT_C) ltft = ltft.add(value)
+        }
+    }
+
+    fun summary(): Summary {
+        val fuelL = if (sawMaf) fuelGrams / PETROL_G_PER_L else null
+        return Summary(
+            distanceKm = distanceKm,
+            engineOnS = engineOnMs / 1000.0,
+            evShare = if (knownStateKm >= MIN_KM_FOR_SHARE) evKm / knownStateKm else null,
+            fuelL = fuelL,
+            avgConsumptionLPer100Km = if (fuelL != null && distanceKm >= MIN_KM_FOR_CONSUMPTION) fuelL / distanceKm * 100 else null,
+            maxSpeedKmh = maxSpeed,
+            ltftWarmAvg = if (ltft.n > 0) ltft.mean else null,
+            idleRpmStdDev = if (idleRpm.n >= MIN_IDLE_READINGS) idleRpm.stdDev else null,
+            maxCoolantC = maxCoolant,
+        )
+    }
+
+    companion object {
+        const val MAX_GAP_MS = 5_000L
+        const val STOICHIOMETRIC = 14.7
+        const val PETROL_G_PER_L = 745.0
+        const val WARM_COOLANT_C = 70.0
+        const val MIN_KM_FOR_SHARE = 0.1
+        const val MIN_KM_FOR_CONSUMPTION = 0.5
+        const val MIN_IDLE_READINGS = 10
+
+        const val SPEED = "speed"
+        const val RPM = "rpm"
+        const val MAF = "maf"
+        const val COOLANT = "coolant_temp"
+        const val LTFT = "ltft_b1"
+    }
+}

@@ -13,7 +13,7 @@ Each milestone ends with an installable build and a short in-car test. The devel
 | [M2 ELM session and live data](phases/M2-elm-session-live-data.md) | Built (demo adapter), waiting on car test | Same session as M1: then a 10 min drive; compare with the car's gauges |
 | [M3 Codes and readiness](phases/M3-codes-readiness.md) | Built (demo adapter), waiting on car test | Same session: codes and Mode 06 at idle and after the drive |
 | [M4 Toyota data](phases/M4-toyota-data.md) | Planned | Discovery sweeps in 3 states, then a drive |
-| [M5 Trips, replay and export](phases/M5-trips-replay-export.md) | Planned | Two trips, export both |
+| [M5 Trips, replay and export](phases/M5-trips-replay-export.md) | Built (demo + replay), waiting on car logs | Two trips, export both |
 | [M6 Health engine](phases/M6-health-engine.md) | Planned | A week of normal driving, then review |
 | [M7 Polish](phases/M7-polish.md) | Planned | General use |
 

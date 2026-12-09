@@ -51,6 +51,7 @@ import com.example.obd_aqua.obd.dtc.DtcDescriptions
 import com.example.obd_aqua.obd.poll.LivePoller
 import com.example.obd_aqua.session.ConnectionManager
 import com.example.obd_aqua.session.ConnectionManager.Phase
+import com.example.obd_aqua.ui.components.SourceBadge
 import com.example.obd_aqua.ui.theme.AlertColors
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Locale
@@ -180,7 +181,11 @@ fun HealthScreen(viewModel: HealthViewModel = hiltViewModel()) {
                     "This sends service 04 to every ECU. It erases stored and pending codes and the freeze frame, " +
                         "and resets the readiness monitors and Mode 06 counters. Permanent codes stay.\n\n" +
                         "If the fault is still there, the codes come back. Clear codes only after a repair, with the car stopped." +
-                        if (status.simulated) "\n\n(Demo adapter: only the pretend car is affected.)" else "",
+                        when {
+                            status.replayOf != null -> "\n\n(Replay: nothing is sent to a car; the recording answers.)"
+                            status.simulated -> "\n\n(Demo adapter: only the pretend car is affected.)"
+                            else -> ""
+                        },
                 )
             },
             confirmButton = {
@@ -218,14 +223,7 @@ private fun Summary(state: DiagnosticsManager.State, status: ConnectionManager.S
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f),
                 )
-                if (status.simulated) {
-                    Text(
-                        "SIMULATED",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.Black,
-                        modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(AlertColors.watch).padding(horizontal = 8.dp, vertical = 3.dp),
-                    )
-                }
+                SourceBadge(status)
             }
             val counts = listOfNotNull(
                 state.stored?.let { "${it.codes.size} stored" },

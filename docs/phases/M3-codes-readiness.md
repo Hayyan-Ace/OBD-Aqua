@@ -30,7 +30,7 @@ Read every kind of fault code and the Mode 06 misfire counters, which are the ea
 
 - [x] Read `0600` first to see which MIDs exist (and `0620`… `06A0` while announced; once per session)
 - [x] On CAN each reply holds MID, TID, a unit-and-scaling byte, then value, min and max (2 bytes each); parse every TID record in the reply (`Mode06.parse`; unit ids from 0x80 are signed)
-- [ ] Poll every 30–60 s while driving and once at the end of each trip. **Partly:** read every 45 s while polling. The end-of-trip read waits for M5 trips
+- [x] Poll every 30–60 s while driving and once at the end of each trip. Read every 45 s while polling. The trip summary takes the trip's last read as its end-of-trip value (M5): by the time a trip is known to have ended (2 min without data) the adapter is usually gone, so a separate read at the end would rarely reach the car
 - [x] Counts rise before the ECU sets `P0301`–`P0304`: keep the history for the M6 misfire rule (Room `mode06_result`, every record of every read; `Mode06Dao.history`)
 
 ### Health screen (first version)

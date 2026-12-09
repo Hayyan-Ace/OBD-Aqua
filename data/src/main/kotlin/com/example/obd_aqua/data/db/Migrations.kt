@@ -26,5 +26,15 @@ object Migrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2)
+    /** v3 (M5): where a trip's data came from, its session log, fuel estimate and top speed. */
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `trip` ADD COLUMN `source` TEXT NOT NULL DEFAULT 'CAR'")
+            db.execSQL("ALTER TABLE `trip` ADD COLUMN `sessionId` TEXT")
+            db.execSQL("ALTER TABLE `trip` ADD COLUMN `fuelL` REAL")
+            db.execSQL("ALTER TABLE `trip` ADD COLUMN `maxSpeedKmh` REAL")
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 }

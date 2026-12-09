@@ -8,8 +8,11 @@ import com.example.obd_aqua.obd.catalog.SignalCatalog
 import com.example.obd_aqua.obd.catalog.SignalDefinition
 import com.example.obd_aqua.obd.mode01.PidSupport
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 
@@ -60,6 +63,10 @@ class LivePoller(
 
     private val _readings = MutableStateFlow<Map<String, Reading>>(emptyMap())
     val readings: StateFlow<Map<String, Reading>> = _readings.asStateFlow()
+
+    private val _fresh = MutableSharedFlow<List<Reading>>(extraBufferCapacity = FRESH_BUFFER)
+    /** Every batch of new readings as decoded, for recording (unlike [readings], never conflated). */
+    val fresh: SharedFlow<List<Reading>> = _fresh.asSharedFlow()
 
     private val _support = MutableStateFlow<PidSupport?>(null)
     val support: StateFlow<PidSupport?> = _support.asStateFlow()
@@ -164,7 +171,10 @@ class LivePoller(
             }
             fresh[def.id] = reading(def, value, ecu, now)
         }
-        if (fresh.isNotEmpty()) _readings.value = _readings.value + fresh
+        if (fresh.isNotEmpty()) {
+            _readings.value = _readings.value + fresh
+            if (!_fresh.tryEmit(fresh.values.toList())) onEvent("reading recorder fell behind; a batch was dropped")
+        }
     }
 
     private fun reading(def: SignalDefinition, value: Double, ecu: String?, now: Long): Reading {
@@ -219,6 +229,7 @@ class LivePoller(
         const val MIN_WAIT_MS = 5L
         const val FAILURES_BEFORE_BUS_LOST = 10
         const val RATE_WINDOW_MS = 10_000L
+        const val FRESH_BUFFER = 512
 
         /** Mode 01 PIDs on the broadcast header are polled only if an ECU reports them; others always. */
         fun isSupported(def: SignalDefinition, support: PidSupport): Boolean {

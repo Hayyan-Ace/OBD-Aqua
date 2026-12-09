@@ -12,6 +12,7 @@ import com.example.obd_aqua.bluetooth.AdapterProfileStore
 import com.example.obd_aqua.bluetooth.BluetoothSppTransport
 import com.example.obd_aqua.bluetooth.SavedAdapter
 import com.example.obd_aqua.bluetooth.SocketMethod
+import com.example.obd_aqua.data.db.TripSource
 import com.example.obd_aqua.di.ApplicationScope
 import com.example.obd_aqua.elm.AdapterProfile
 import com.example.obd_aqua.elm.ElmLink
@@ -31,16 +32,22 @@ import com.example.obd_aqua.transport.TransportState
 import com.example.obd_aqua.transport.log.LoggingTransport
 import com.example.obd_aqua.transport.log.RawFrameLog
 import com.example.obd_aqua.transport.log.SessionLogStore
+import com.example.obd_aqua.transport.replay.RecordedSession
+import com.example.obd_aqua.transport.replay.ReplayTransport
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -78,9 +85,20 @@ class ConnectionManager @Inject constructor(
         val retryInS: Int? = null,
         val lastError: String? = null,
         val sessionId: String? = null,
-        /** The demo adapter: every value is invented. */
+        /** The demo adapter, or a replay of a demo log: every value is invented. */
         val simulated: Boolean = false,
-    )
+        /** Session id of the log being replayed, or null for a live adapter. */
+        val replayOf: String? = null,
+        /** Share of the replayed log played so far. */
+        val replayProgress: Double? = null,
+    ) {
+        val source: TripSource
+            get() = when {
+                replayOf != null -> TripSource.REPLAY
+                simulated -> TripSource.DEMO
+                else -> TripSource.CAR
+            }
+    }
 
     /** Everything the dashboard and debug screens show about live data. */
     data class Live(
@@ -122,6 +140,10 @@ class ConnectionManager @Inject constructor(
     private val _terminal = MutableStateFlow<List<TerminalEntry>>(emptyList())
     val terminal: StateFlow<List<TerminalEntry>> = _terminal.asStateFlow()
 
+    private val _readings = MutableSharedFlow<List<Reading>>(extraBufferCapacity = LivePoller.FRESH_BUFFER)
+    /** Every batch of new readings, in order, for the trip recorder. Timestamps are [now]'s clock. */
+    val readings: SharedFlow<List<Reading>> = _readings.asSharedFlow()
+
     private val _activeSession = MutableStateFlow<ElmSession?>(null)
     /** The session of the current connected attempt, or null. Diagnostics read through it. */
     val activeSession: StateFlow<ElmSession?> = _activeSession.asStateFlow()
@@ -132,11 +154,28 @@ class ConnectionManager @Inject constructor(
     @Volatile private var log: RawFrameLog? = null
     @Volatile private var transport: ObdTransport? = null
     @Volatile private var pausedByUser = false
+    @Volatile private var sessionClock: (() -> Long)? = null
+    @Volatile private var pendingReplay: ReplayRequest? = null
+
+    private data class ReplayRequest(val sessionId: String, val speed: Double)
     private var sessionJob: Job? = null
     private val terminalOrder = Mutex()
     private val entryIds = AtomicLong()
 
     fun hasConnectPermission(): Boolean = granted(Manifest.permission.BLUETOOTH_CONNECT)
+
+    /**
+     * The session's clock: during a replay, the moment of the original drive being played (so trips
+     * and charts keep their real timing at any speed); otherwise the phone's clock.
+     */
+    fun now(): Long = sessionClock?.invoke() ?: System.currentTimeMillis()
+
+    /** Plays a saved session log back through the whole app instead of an adapter. */
+    fun replay(sessionId: String, speed: Double) {
+        if (sessionJob?.isActive == true) return
+        pendingReplay = ReplayRequest(sessionId, speed)
+        connect()
+    }
 
     fun connect() {
         if (sessionJob?.isActive == true) return
@@ -231,6 +270,11 @@ class ConnectionManager @Inject constructor(
     }
 
     private suspend fun runSession() {
+        pendingReplay?.let { request ->
+            pendingReplay = null
+            runReplay(request)
+            return
+        }
         val saved = prefs.current()
         val simulated = saved?.address == SimulatedElm327.ADDRESS
         val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter
@@ -289,7 +333,7 @@ class ConnectionManager @Inject constructor(
                         }
                         failuresInRow = 0
                         link = elm
-                        startLiveData(elm, saved, attemptScope, sessionLog)
+                        startLiveData(elm, saved.address, attemptScope, sessionLog)
                         _status.update {
                             it.copy(phase = Phase.CONNECTED, method = method?.label ?: "simulated", lastError = null)
                         }
@@ -300,14 +344,7 @@ class ConnectionManager @Inject constructor(
                         _status.update { it.copy(lastError = reason) }
                     }
                 } finally {
-                    link = null
-                    session = null
-                    _activeSession.value = null
-                    poller = null
-                    transport = null
-                    _live.update { it.copy(sessionState = null, pollState = null) }
-                    withContext(NonCancellable) { runCatching { raw.disconnect() } }
-                    attemptJob.cancel()
+                    endAttempt(raw, attemptJob)
                 }
                 failuresInRow++
                 val wait = BACKOFF_S[minOf(failuresInRow, BACKOFF_S.size) - 1]
@@ -318,29 +355,110 @@ class ConnectionManager @Inject constructor(
                 }
             }
         } finally {
-            sessionLog.event("session closed")
-            sessionLog.close()
-            log = null
-            _status.update {
-                Status(
-                    adapterName = it.adapterName,
-                    lastError = if (it.phase == Phase.CONNECTED) null else it.lastError,
-                    sessionId = it.sessionId,
-                    simulated = it.simulated,
+            closeSession(sessionLog)
+        }
+    }
+
+    /** One pass through a recorded log; the session ends when the recording does. */
+    private suspend fun runReplay(request: ReplayRequest) {
+        val source = logStore.sessions().firstOrNull { it.id == request.sessionId }
+        if (source == null) {
+            _status.value = Status(lastError = "Log ${request.sessionId} not found")
+            return
+        }
+        val recording = withContext(Dispatchers.IO) { runCatching { RecordedSession.read(source.files) } }.getOrElse { e ->
+            _status.value = Status(lastError = "Can't read ${request.sessionId}: ${e.message}")
+            return
+        }
+        val speedText = ReplayTransport.formatSpeed(request.speed)
+        val sessionLog = logStore.open(replayHeader(request, recording), tag = "replay")
+        log = sessionLog
+        _frames.value = emptyList()
+        _live.value = Live(paused = pausedByUser)
+        sessionLog.listener = { line -> _frames.update { (it + line).takeLast(MAX_FRAMES) } }
+        _status.value = Status(
+            Phase.CONNECTING, "Replay of ${request.sessionId}", sessionId = sessionLog.sessionId,
+            simulated = recording.simulated, replayOf = request.sessionId, replayProgress = 0.0, attempt = 1,
+        )
+        try {
+            val attemptJob = Job(currentCoroutineContext()[Job])
+            val scope = CoroutineScope(currentCoroutineContext() + attemptJob)
+            val replay = ReplayTransport(recording, scope, request.speed, onEvent = sessionLog::event)
+            transport = replay
+            sessionClock = replay::recordedNow
+            try {
+                val logging = LoggingTransport(replay, sessionLog, scope)
+                val elm = ElmLink(logging, scope, onEvent = sessionLog::event, clock = replay::recordedNow)
+                sessionLog.event(
+                    "replay of ${request.sessionId} at $speedText: ${recording.exchanges.size} commands, " +
+                        "${((recording.endMs ?: 0) - (recording.startMs ?: 0)) / 1000} s recorded" +
+                        if (recording.simulated) ", recorded from the demo adapter (invented values)" else "",
                 )
+                logging.connect()
+                if (logging.state.value is TransportState.Connected) {
+                    link = elm
+                    startLiveData(elm, null, scope, sessionLog, replay::recordedNow)
+                    _status.update { it.copy(phase = Phase.CONNECTED, method = "replay $speedText", lastError = null) }
+                    scope.launch { replay.progress.collect { p -> _status.update { it.copy(replayProgress = p) } } }
+                    val end = logging.state.first { it !is TransportState.Connected }
+                    val reason = (end as? TransportState.Failed)?.reason
+                    _status.update { it.copy(lastError = if (reason == ReplayTransport.END_REASON) "Replay finished" else reason ?: "Stopped") }
+                } else {
+                    _status.update { it.copy(lastError = (logging.state.value as? TransportState.Failed)?.reason ?: "Replay failed") }
+                }
+            } finally {
+                endAttempt(replay, attemptJob)
             }
+        } finally {
+            closeSession(sessionLog, keepError = true)
+        }
+    }
+
+    private suspend fun endAttempt(raw: ObdTransport, attemptJob: Job) {
+        link = null
+        session = null
+        _activeSession.value = null
+        poller = null
+        transport = null
+        _live.update { it.copy(sessionState = null, pollState = null) }
+        withContext(NonCancellable) { runCatching { raw.disconnect() } }
+        attemptJob.cancel()
+    }
+
+    private fun closeSession(sessionLog: RawFrameLog, keepError: Boolean = false) {
+        sessionLog.event("session closed")
+        sessionLog.close()
+        log = null
+        sessionClock = null
+        _status.update {
+            Status(
+                adapterName = it.adapterName,
+                lastError = if (it.phase == Phase.CONNECTED && !keepError) null else it.lastError,
+                sessionId = it.sessionId,
+                simulated = it.simulated,
+                replayOf = it.replayOf,
+                replayProgress = it.replayProgress,
+            )
         }
     }
 
     /** Builds the session and poller for one connected attempt and mirrors their state into [live]. */
-    private suspend fun startLiveData(elm: ElmLink, saved: SavedAdapter, scope: CoroutineScope, sessionLog: RawFrameLog) {
+    /** [profileKey] is the adapter address whose saved profile is used and updated; null for a replay. */
+    private suspend fun startLiveData(
+        elm: ElmLink,
+        profileKey: String?,
+        scope: CoroutineScope,
+        sessionLog: RawFrameLog,
+        clock: () -> Long = System::currentTimeMillis,
+    ) {
         val elmSession = ElmSession(
             elm,
-            knownProfile = profiles.get(saved.address),
-            onProfile = { p -> appScope.launch { profiles.save(saved.address, p) } },
+            knownProfile = profileKey?.let { profiles.get(it) },
+            onProfile = { p -> if (profileKey != null) appScope.launch { profiles.save(profileKey, p) } },
             onEvent = sessionLog::event,
+            clock = clock,
         )
-        val livePoller = LivePoller(elmSession, catalog, onEvent = sessionLog::event)
+        val livePoller = LivePoller(elmSession, catalog, clock, onEvent = sessionLog::event)
         livePoller.setPaused(pausedByUser)
         session = elmSession
         poller = livePoller
@@ -357,6 +475,7 @@ class ConnectionManager @Inject constructor(
         mirror(livePoller.stats) { copy(stats = it) }
         mirror(livePoller.support) { copy(support = it ?: support) }
         mirror(livePoller.isPaused) { copy(paused = it) }
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { livePoller.fresh.collect { _readings.emit(it) } }
         scope.launch { livePoller.run() }
     }
 
@@ -373,6 +492,19 @@ class ConnectionManager @Inject constructor(
             }
             add("adapter profile" to (profile?.summary() ?: "not probed yet (see the EV probe lines)"))
             add("protocol" to (profile?.protocol?.let { "$it (saved; see ATDPN in this log)" } ?: "unknown (see ATDPN in this log)"))
+        }
+    }
+
+    private fun replayHeader(request: ReplayRequest, recording: RecordedSession): List<Pair<String, String>> {
+        val pkg = context.packageManager.getPackageInfo(context.packageName, 0)
+        return buildList {
+            add("app" to "${pkg.packageName} ${pkg.versionName} (${pkg.longVersionCode})")
+            add("phone" to "${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
+            add("android" to "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), build ${Build.DISPLAY}")
+            add("adapter" to "REPLAY of ${request.sessionId} at ${ReplayTransport.formatSpeed(request.speed)}, not a live adapter")
+            add("replayed adapter" to (recording.header["adapter"] ?: "unknown"))
+            add("replayed app" to (recording.header["app"] ?: "unknown"))
+            add("adapter profile" to "probed again against the recording")
         }
     }
 

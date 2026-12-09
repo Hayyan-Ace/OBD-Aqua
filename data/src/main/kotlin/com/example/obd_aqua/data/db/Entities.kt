@@ -1,5 +1,6 @@
 package com.example.obd_aqua.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -19,7 +20,19 @@ data class TripEntity(
     val evShare: Double? = null,
     val avgConsumptionLPer100Km: Double? = null,
     val alertCount: Int = 0,
-)
+    /** Where the data came from. Only [TripSource.CAR] trips may ever feed baselines. Added in v3. */
+    @ColumnInfo(defaultValue = "CAR") val source: TripSource = TripSource.CAR,
+    /** The session log the trip was recorded in (`session_20261209_191502`). Added in v3. */
+    val sessionId: String? = null,
+    /** Estimated from MAF; see TripStats. Added in v3. */
+    val fuelL: Double? = null,
+    val maxSpeedKmh: Double? = null,
+) {
+    val isOpen: Boolean get() = endMs == null
+}
+
+/** The car itself, the demo adapter (invented values), or a replayed session log. */
+enum class TripSource { CAR, DEMO, REPLAY }
 
 /** Decoded values in long format: one row per signal per reading, inserted in batches. */
 @Entity(

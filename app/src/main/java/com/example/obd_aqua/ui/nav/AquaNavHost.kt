@@ -32,6 +32,7 @@ import com.example.obd_aqua.ui.screens.DebugScreen
 import com.example.obd_aqua.ui.screens.HealthScreen
 import com.example.obd_aqua.ui.screens.HybridScreen
 import com.example.obd_aqua.ui.screens.SettingsScreen
+import com.example.obd_aqua.ui.screens.TripDetailScreen
 import com.example.obd_aqua.ui.screens.TripsScreen
 import com.example.obd_aqua.session.ConnectionManager
 import com.example.obd_aqua.ui.theme.AlertColors
@@ -48,13 +49,14 @@ fun AquaNavHost(viewModel: NavViewModel = hiltViewModel()) {
     val all = BottomDestinations + TopBarDestinations
     val currentDestination = all.firstOrNull { d -> current?.hasRoute(d.route::class) == true }
     val onBottomTab = currentDestination in BottomDestinations
+    val onTrip = current?.hasRoute(TripRoute::class) == true
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(currentDestination?.label ?: "Aqua OBD") },
+                title = { Text(if (onTrip) "Trip" else currentDestination?.label ?: "Aqua OBD") },
                 navigationIcon = {
-                    if (!onBottomTab && currentDestination != null) {
+                    if (!onBottomTab && (currentDestination != null || onTrip)) {
                         IconButton(onClick = { navController.popBackStack() }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
@@ -102,7 +104,8 @@ fun AquaNavHost(viewModel: NavViewModel = hiltViewModel()) {
             }
             composable<HybridRoute> { HybridScreen() }
             composable<HealthRoute> { HealthScreen() }
-            composable<TripsRoute> { TripsScreen() }
+            composable<TripsRoute> { TripsScreen(onOpenTrip = { navController.navigate(TripRoute(it)) }) }
+            composable<TripRoute> { TripDetailScreen(onDeleted = { navController.popBackStack() }) }
             composable<ConnectRoute> { ConnectScreen() }
             composable<DebugRoute> { DebugScreen() }
             composable<SettingsRoute> { SettingsScreen() }

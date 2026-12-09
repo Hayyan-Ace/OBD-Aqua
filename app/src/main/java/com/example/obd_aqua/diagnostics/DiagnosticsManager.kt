@@ -4,6 +4,7 @@ import com.example.obd_aqua.data.db.DtcEventDao
 import com.example.obd_aqua.data.db.DtcEventEntity
 import com.example.obd_aqua.data.db.Mode06Dao
 import com.example.obd_aqua.data.db.Mode06ResultEntity
+import com.example.obd_aqua.data.db.TripSource
 import com.example.obd_aqua.di.ApplicationScope
 import com.example.obd_aqua.elm.ObdResult
 import com.example.obd_aqua.obd.catalog.SignalCatalog
@@ -15,6 +16,10 @@ import com.example.obd_aqua.obd.diag.Readiness
 import com.example.obd_aqua.obd.dtc.DtcType
 import com.example.obd_aqua.obd.poll.LivePoller
 import com.example.obd_aqua.session.ConnectionManager
+import com.example.obd_aqua.transport.log.SessionLogStore
+import com.example.obd_aqua.trips.TripRecorder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,7 +41,9 @@ import javax.inject.Singleton
  * Codes, readiness, freeze frame and Mode 06 misfire counters for the Health screen.
  *
  * Once a session is polling it reads everything, then Mode 06 every [MODE06_PERIOD_MS] and the
- * codes every [CODES_PERIOD_MS]. Each read is logged, and codes and Mode 06 results are stored in Room.
+ * codes every [CODES_PERIOD_MS]. Each read is logged. Codes and Mode 06 results are stored in Room,
+ * tagged with the current trip, **only when the data comes from the car**: demo and replay reads
+ * show on screen but never enter the history the health rules learn from.
  * Clearing codes is only reachable through [clearCodes], which the Health screen calls after its
  * confirmation dialog.
  */
@@ -46,6 +53,8 @@ class DiagnosticsManager @Inject constructor(
     private val catalog: SignalCatalog,
     private val dtcDao: DtcEventDao,
     private val mode06Dao: Mode06Dao,
+    private val trips: TripRecorder,
+    private val logStore: SessionLogStore,
     @ApplicationScope private val appScope: CoroutineScope,
 ) {
     data class State(
@@ -72,6 +81,7 @@ class DiagnosticsManager @Inject constructor(
     private val recorded = mutableSetOf<String>()
 
     init {
+        appScope.launch { removeDemoRows() }
         appScope.launch {
             manager.activeSession.collectLatest { session ->
                 if (session == null) {
@@ -121,6 +131,24 @@ class DiagnosticsManager @Inject constructor(
         }
     }
 
+    /** History is kept for the car only. */
+    private val persist: Boolean get() = manager.status.value.source == TripSource.CAR
+
+    /**
+     * Before v0.4 (M5) the demo adapter's codes and Mode 06 results went into the history too.
+     * Remove rows written during any demo session (only one session runs at a time, so a car row
+     * can't fall inside a demo session's time span).
+     */
+    private suspend fun removeDemoRows() = withContext(Dispatchers.IO) {
+        for (session in logStore.sessions().filter { it.id.endsWith("_sim") || it.id.contains("_sim_") }) {
+            val first = session.files.first().useLines { lines ->
+                lines.firstOrNull { !it.startsWith("#") }?.substringBefore(' ')?.toLongOrNull()
+            } ?: continue
+            val removed = dtcDao.deleteBetween(first, session.lastModifiedMs) + mode06Dao.deleteBetween(first, session.lastModifiedMs)
+            if (removed > 0) android.util.Log.i("Diagnostics", "removed $removed demo rows from ${session.id}")
+        }
+    }
+
     private suspend fun waitForPolling() {
         manager.live.first { it.pollState == LivePoller.State.POLLING }
     }
@@ -158,6 +186,7 @@ class DiagnosticsManager @Inject constructor(
                 val key = "${type.name}:$code"
                 if (!recorded.add(key)) continue
                 if (dtcDao.firstSeen(code, type) == null) fresh += key
+                if (!persist) continue
                 val freezeJson = freeze?.takeIf { type == DtcType.STORED && it.dtc == code }?.let { ff ->
                     buildJsonObject {
                         put("ecu", ff.ecu)
@@ -165,7 +194,7 @@ class DiagnosticsManager @Inject constructor(
                         putJsonObject("values") { ff.values.forEach { (k, v) -> put(k, v) } }
                     }.toString()
                 }
-                dtcDao.insert(DtcEventEntity(tripId = null, timeMs = now, code = code, type = type, freezeFrameJson = freezeJson, ecu = ecu))
+                dtcDao.insert(DtcEventEntity(tripId = trips.currentTripId.value, timeMs = now, code = code, type = type, freezeFrameJson = freezeJson, ecu = ecu))
             }
         }
         manager.logEvent(
@@ -188,11 +217,11 @@ class DiagnosticsManager @Inject constructor(
         val support = _state.value.mode06Support ?: return
         val read = reader.readMisfires(support) ?: return
         val now = System.currentTimeMillis()
-        if (read.results.isNotEmpty()) {
+        if (read.results.isNotEmpty() && persist) {
             mode06Dao.insertAll(
                 read.results.map { r ->
                     Mode06ResultEntity(
-                        tripId = null, timeMs = now, ecu = read.ecu, mid = r.mid, tid = r.tid,
+                        tripId = trips.currentTripId.value, timeMs = now, ecu = read.ecu, mid = r.mid, tid = r.tid,
                         uasid = r.uasid, value = r.value, min = r.min, max = r.max,
                     )
                 },

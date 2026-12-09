@@ -1,6 +1,6 @@
 # Raw frame log format (v1)
 
-Written by `RawFrameLog` (`transport/src/main/kotlin/.../transport/log/`). ReplayTransport (M5) and anyone reading a shared log depend on this format. Change it only with a version bump in the first header line.
+Written by `RawFrameLog` (`transport/src/main/kotlin/.../transport/log/`). Read back by `RecordedSession` (`transport/.../replay/`), which `ReplayTransport` and `LogDecoder` (`obd/.../replay/`) use; anyone reading a shared log depends on this format too. Change it only with a version bump in the first header line.
 
 ## Files
 
@@ -68,3 +68,11 @@ Lines are flushed one at a time, so a crash loses at most the line in progress.
 1765307704402 TX ATI\r
 1765307704460 RX ATI\rELM327 v2.1\r\r>
 ```
+
+## Reading a log back
+
+`RecordedSession.read(files)` turns a session (all parts, in order) into exchanges: each TX with every RX byte up to the next TX, the CAN header set by `ATSH` and whether headers were on (`ATH0`/`ATH1`, both reset by `ATZ`/`ATD`/`ATWS`). EV lines are kept separately.
+
+- `ReplayTransport` answers the live app from these exchanges by time (see its KDoc).
+- `LogDecoder.decode` decodes every catalog signal straight from them, without a session: the regression check for fixtures in `obd/src/test/resources/fixtures/`.
+- A replay is itself logged as a new session tagged `_replay`, with `adapter: REPLAY of …` in the header.

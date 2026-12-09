@@ -81,6 +81,8 @@ class DebugViewModel @Inject constructor(
     val status = manager.status
     val terminal = manager.terminal
     val frames = manager.frames
+
+    fun now() = manager.now()
     val live = manager.live
 
     fun setPaused(paused: Boolean) = manager.setPollingPaused(paused)
@@ -221,9 +223,9 @@ private fun LiveTab(viewModel: DebugViewModel) {
     val live by viewModel.live.collectAsStateWithLifecycle()
     val status by viewModel.status.collectAsStateWithLifecycle()
     val connect = rememberConnectAction(viewModel::connect)
-    val now by produceState(System.currentTimeMillis()) {
+    val now by produceState(viewModel.now()) {
         while (true) {
-            value = System.currentTimeMillis()
+            value = viewModel.now()
             delay(1_000)
         }
     }
@@ -321,7 +323,11 @@ private fun SectionTitle(text: String) {
 @Composable
 private fun ConnectionStrip(status: ConnectionManager.Status, onConnect: () -> Unit, onDisconnect: () -> Unit) {
     val (text, color) = when (status.phase) {
-        Phase.CONNECTED -> (if (status.simulated) "Connected · SIMULATED demo adapter" else "Connected · ${status.method}") to AlertColors.ok
+        Phase.CONNECTED -> when {
+            status.replayOf != null -> "Replaying ${status.replayOf} · ${status.method?.removePrefix("replay ")}"
+            status.simulated -> "Connected · SIMULATED demo adapter"
+            else -> "Connected · ${status.method}"
+        } to AlertColors.ok
         Phase.CONNECTING -> "Connecting…" to AlertColors.watch
         Phase.WAITING_TO_RETRY -> "Retrying in ${status.retryInS} s" to AlertColors.warning
         Phase.IDLE -> (status.lastError?.let { "Not connected · $it" } ?: "Not connected") to MaterialTheme.colorScheme.onSurfaceVariant

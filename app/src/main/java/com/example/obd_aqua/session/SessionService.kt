@@ -99,7 +99,11 @@ class SessionService : Service() {
             }
         }
         val text = buildList {
-            if (status.simulated) add("Demo adapter: simulated data")
+            if (status.replayOf != null) {
+                add("Replay ${status.replayProgress?.let { "${(it * 100).toInt()}%" } ?: ""}".trim())
+            } else if (status.simulated) {
+                add("Demo adapter: simulated data")
+            }
             live.engineRunning?.let { add(if (it) "engine on" else "engine off") }
             live.readings["speed"]?.let { add("${it.value.toInt()} km/h") }
         }.joinToString(" · ").ifEmpty { status.adapterName.orEmpty() }

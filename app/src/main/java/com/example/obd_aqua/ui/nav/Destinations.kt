@@ -18,6 +18,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object ConnectRoute
 @Serializable data object DebugRoute
 @Serializable data object SettingsRoute
+@Serializable data class TripRoute(val id: Long)
 
 /** A screen reachable from the bottom bar or the top bar. */
 data class Destination(val route: Any, val label: String, val icon: ImageVector)

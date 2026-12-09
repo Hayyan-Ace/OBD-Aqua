@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import com.example.obd_aqua.session.SessionService
 import com.example.obd_aqua.diagnostics.DiagnosticsManager
+import com.example.obd_aqua.trips.TripRecorder
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -13,6 +14,9 @@ class AquaApp : Application() {
 
     /** Created at start so it watches every session, even if the Health screen is never opened. */
     @Inject lateinit var diagnostics: DiagnosticsManager
+
+    /** Created at start so every session's readings are recorded as trips. */
+    @Inject lateinit var trips: TripRecorder
 
     override fun onCreate() {
         super.onCreate()
