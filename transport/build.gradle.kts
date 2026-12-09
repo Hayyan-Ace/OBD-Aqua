@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    `java-test-fixtures`
 
 }
 
@@ -17,6 +18,7 @@ kotlin {
 
 dependencies {
     api(libs.kotlinx.coroutines.core)
+    testFixturesApi(libs.kotlinx.coroutines.core)
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)

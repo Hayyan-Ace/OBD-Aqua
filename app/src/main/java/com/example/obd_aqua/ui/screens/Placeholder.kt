@@ -41,7 +41,4 @@ fun HybridScreen() = Placeholder("M4", "HV block voltages, pack current and temp
 fun HealthScreen() = Placeholder("M3 / M6", "Codes, readiness, Mode 06 misfire counts, alerts and learned baselines.")
 
 @Composable
-fun ConnectScreen() = Placeholder("M1", "Pick the paired ELM327 adapter and connect.")
-
-@Composable
 fun SettingsScreen() = Placeholder("M7", "Units, alert thresholds, poll tiers and auto-connect.")
