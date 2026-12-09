@@ -3,6 +3,9 @@ package com.example.obd_aqua.ui.nav
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.BluetoothConnected
+import androidx.compose.material.icons.filled.BluetoothSearching
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -14,6 +17,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -27,10 +33,15 @@ import com.example.obd_aqua.ui.screens.HealthScreen
 import com.example.obd_aqua.ui.screens.HybridScreen
 import com.example.obd_aqua.ui.screens.SettingsScreen
 import com.example.obd_aqua.ui.screens.TripsScreen
+import com.example.obd_aqua.session.ConnectionManager
+import com.example.obd_aqua.ui.theme.AlertColors
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AquaNavHost() {
+fun AquaNavHost(viewModel: NavViewModel = hiltViewModel()) {
+    val status by viewModel.status.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = backStackEntry?.destination
@@ -53,7 +64,11 @@ fun AquaNavHost() {
                     if (onBottomTab) {
                         TopBarDestinations.forEach { d ->
                             IconButton(onClick = { navController.navigate(d.route) { launchSingleTop = true } }) {
-                                Icon(d.icon, contentDescription = d.label)
+                                if (d.route == ConnectRoute) {
+                                    ConnectionIcon(status.phase)
+                                } else {
+                                    Icon(d.icon, contentDescription = d.label)
+                                }
                             }
                         }
                     }
@@ -92,5 +107,22 @@ fun AquaNavHost() {
             composable<DebugRoute> { DebugScreen() }
             composable<SettingsRoute> { SettingsScreen() }
         }
+    }
+}
+
+@HiltViewModel
+class NavViewModel @Inject constructor(manager: ConnectionManager) : ViewModel() {
+    val status = manager.status
+}
+
+/** The Connect action's icon shows the connection state; the Connect screen holds Disconnect. */
+@Composable
+private fun ConnectionIcon(phase: ConnectionManager.Phase) {
+    when (phase) {
+        ConnectionManager.Phase.CONNECTED ->
+            Icon(Icons.Filled.BluetoothConnected, contentDescription = "Connected: open Connect to disconnect", tint = AlertColors.ok)
+        ConnectionManager.Phase.CONNECTING, ConnectionManager.Phase.WAITING_TO_RETRY ->
+            Icon(Icons.Filled.BluetoothSearching, contentDescription = "Connecting: open Connect", tint = AlertColors.watch)
+        ConnectionManager.Phase.IDLE -> Icon(Icons.Filled.Bluetooth, contentDescription = "Connect")
     }
 }
