@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "signals": [
+    { "id": "mil_on", "name": "Check-engine light", "unit": "", "request": "0101", "formula": "bit(A, 7)", "min": 0, "max": 1, "tier": "on_demand", "verified": false, "source": "SAE J1979", "notes": "1 = MIL on" },
+    { "id": "dtc_count", "name": "Stored code count", "unit": "", "request": "0101", "formula": "bits(A, 0, 7)", "min": 0, "max": 127, "tier": "on_demand", "verified": false, "source": "SAE J1979", "notes": "Readiness monitors from bytes B-D get a dedicated decoder in M3" },
+    { "id": "engine_load", "name": "Calculated engine load", "unit": "%", "request": "0104", "formula": "A*100/255", "min": 0, "max": 100, "tier": "fast", "verified": false, "engineRunningOnly": true, "source": "SAE J1979" },
+    { "id": "coolant_temp", "name": "Coolant temperature", "unit": "°C", "request": "0105", "formula": "A-40", "min": -40, "max": 215, "tier": "medium", "verified": false, "source": "SAE J1979" },
+    { "id": "stft_b1", "name": "Short term fuel trim", "unit": "%", "request": "0106", "formula": "(A-128)*100/128", "min": -100, "max": 99.21875, "tier": "medium", "verified": false, "engineRunningOnly": true, "source": "SAE J1979" },
+    { "id": "ltft_b1", "name": "Long term fuel trim", "unit": "%", "request": "0107", "formula": "(A-128)*100/128", "min": -100, "max": 99.21875, "tier": "medium", "verified": false, "engineRunningOnly": true, "source": "SAE J1979" },
+    { "id": "rpm", "name": "Engine RPM", "unit": "rpm", "request": "010C", "formula": "(A*256+B)/4", "min": 0, "max": 16383.75, "tier": "fast", "verified": false, "source": "SAE J1979", "notes": "Above 0 means the engine is running; gates every engine-derived signal" },
+    { "id": "speed", "name": "Vehicle speed", "unit": "km/h", "request": "010D", "formula": "A", "min": 0, "max": 255, "tier": "fast", "verified": false, "source": "SAE J1979" },
+    { "id": "timing_advance", "name": "Timing advance", "unit": "°", "request": "010E", "formula": "A/2-64", "min": -64, "max": 63.5, "tier": "medium", "verified": false, "engineRunningOnly": true, "source": "SAE J1979" },
+    { "id": "intake_air_temp", "name": "Intake air temperature", "unit": "°C", "request": "010F", "formula": "A-40", "min": -40, "max": 215, "tier": "medium", "verified": false, "source": "SAE J1979" },
+    { "id": "maf", "name": "MAF air flow", "unit": "g/s", "request": "0110", "formula": "(A*256+B)/100", "min": 0, "max": 655.35, "tier": "medium", "verified": false, "engineRunningOnly": true, "source": "SAE J1979" },
+    { "id": "throttle", "name": "Throttle position", "unit": "%", "request": "0111", "formula": "A*100/255", "min": 0, "max": 100, "tier": "medium", "verified": false, "source": "SAE J1979" },
+    { "id": "catalyst_temp_b1s1", "name": "Catalyst temperature", "unit": "°C", "request": "013C", "formula": "(A*256+B)/10-40", "min": -40, "max": 6513.5, "tier": "medium", "verified": false, "source": "SAE J1979", "notes": "Polled only if 0120 reports it supported" },
+    { "id": "module_voltage", "name": "Control module voltage", "unit": "V", "request": "0142", "formula": "(A*256+B)/1000", "min": 0, "max": 65.535, "tier": "medium", "verified": false, "source": "SAE J1979", "notes": "12 V auxiliary battery as the ECU sees it" },
+    { "id": "hv_soc", "name": "Hybrid battery remaining", "unit": "%", "request": "015B", "formula": "A*100/255", "min": 0, "max": 100, "tier": "medium", "verified": false, "source": "toyotadash" }
+  ]
+}

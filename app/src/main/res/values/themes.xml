@@ -1,0 +1,6 @@
+<resources>
+    <!-- Window theme only. Compose draws everything with Material 3 (see ui/theme). -->
+    <style name="Theme.OBDAqua" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>
