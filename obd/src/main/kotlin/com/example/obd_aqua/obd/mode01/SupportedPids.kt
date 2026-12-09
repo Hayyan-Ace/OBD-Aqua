@@ -26,14 +26,19 @@ data class PidSupport(val byEcu: Map<String, Set<Int>>) {
          */
         fun decodeBitmap(payload: ByteArray, base: Int): Set<Int>? {
             if (payload.size < 6 || payload[0] != 0x41.toByte() || (payload[1].toInt() and 0xFF) != base) return null
-            val pids = sortedSetOf<Int>()
+            return decodeBits(payload, 2, base)
+        }
+
+        /** The 4 bitmap bytes at [start]: bit 7 of the first is id base+1, bit 0 of the last is base+0x20. */
+        fun decodeBits(bytes: ByteArray, start: Int, base: Int): Set<Int> {
+            val ids = sortedSetOf<Int>()
             for (byteIndex in 0 until 4) {
-                val b = payload[2 + byteIndex].toInt() and 0xFF
+                val b = bytes[start + byteIndex].toInt() and 0xFF
                 for (bit in 0 until 8) {
-                    if (b and (0x80 shr bit) != 0) pids += base + byteIndex * 8 + bit + 1
+                    if (b and (0x80 shr bit) != 0) ids += base + byteIndex * 8 + bit + 1
                 }
             }
-            return pids
+            return ids
         }
 
         /**

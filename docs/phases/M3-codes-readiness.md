@@ -1,6 +1,6 @@
 # M3 — Codes and readiness
 
-**State:** Planned.
+**State:** Built and tested against the demo adapter (v0.3.0-m3). **Waiting on the car test**, which can be the same session as the M1/M2 test.
 
 ## Goal
 
@@ -9,16 +9,16 @@ Read every kind of fault code and the Mode 06 misfire counters, which are the ea
 ## Requirements
 
 ### Fault codes
-- [ ] `03` stored codes, `07` pending codes, `0A` permanent codes
-- [ ] `02` freeze frame for the code that set the MIL
-- [ ] `0101`: MIL status, DTC count and readiness monitors (a dedicated decoder for bytes B–D; the catalog has `mil_on` and `dtc_count` already)
-- [ ] Decode the 2-byte DTC format (P/C/B/U + 4 hex digits); handle multi-frame replies when there are many codes
-- [ ] Local P-code description table: generic `P0xxx` plus Toyota hybrid `P0Axx` and `P3xxx`; show the raw code when no description exists
-- [ ] Persist each code read as a `DtcEvent` (time, code, type, freeze frame JSON); "new" means not seen before (`DtcEventDao.seenBefore`)
-- [ ] Pending codes (`07`) get prominence: the ECU logs them on the first failed trip, before the check-engine light
+- [x] `03` stored codes, `07` pending codes, `0A` permanent codes, per answering ECU (`DiagnosticsReader.readCodes`). `NO DATA` counts as "no codes"; other errors are shown
+- [x] `02` freeze frame for the code that set the MIL: `020200` names the code, the `02xx00` bitmaps say which PIDs were captured, then every catalog Mode 01 signal in it is read from that ECU (physical header) and decoded with the catalog formula
+- [x] `0101`: MIL status, DTC count and readiness monitors (`Readiness`, spark and compression-ignition monitor names)
+- [x] Decode the 2-byte DTC format (P/C/B/U + 4 hex digits); handle multi-frame replies when there are many codes (`DtcDecoder`; CAN count byte and the older 3-codes-per-frame padding both handled)
+- [x] Local P-code description table: generic `P0xxx` plus Toyota hybrid `P0Axx` and `P3xxx`; show the raw code when no description exists. It's data: `obd/src/main/resources/dtc/descriptions.json`, 145 codes chosen for this engine and hybrid system (not the full SAE list). Unknown codes show their SAE J2012 category. Toyota `P3xxx` texts come from Prius-family service information and carry a caution note
+- [x] Persist each code read as a `DtcEvent` (time, code, type, freeze frame JSON, and the ECU); "new" means not seen before (`DtcEventDao.firstSeen`). One row per code per session, not per read
+- [x] Pending codes (`07`) get prominence: the ECU logs them on the first failed trip, before the check-engine light (first section on Health, amber, with a NEW badge)
 
 ### Clear codes
-- [ ] Service `04` only from an explicit user action with a confirmation dialog (`ElmLink.send("04", clearCodesConfirmed = true)`); never from the terminal
+- [x] Service `04` only from an explicit user action with a confirmation dialog; never from the terminal. The one path is Health → Clear codes… → dialog → `DiagnosticsManager.clearCodes()` → `ElmSession.clearCodes(userConfirmed = true)` → `ElmLink.send("04", clearCodesConfirmed = true)`. The button only shows while connected and is disabled while the car moves. Codes are re-read afterwards
 
 ### Mode 06 misfire counters (1NZ-FXE)
 | Request | MID | TID 0B | TID 0C |
@@ -28,19 +28,32 @@ Read every kind of fault code and the Mode 06 misfire counters, which are the ea
 | `06A4` | Cylinder 3 | same | same |
 | `06A5` | Cylinder 4 | same | same |
 
-- [ ] Read `0600` first to see which MIDs exist
-- [ ] On CAN each reply holds MID, TID, a unit-and-scaling byte, then value, min and max (2 bytes each); parse every TID record in the reply
-- [ ] Poll every 30–60 s while driving and once at the end of each trip
-- [ ] Counts rise before the ECU sets `P0301`–`P0304`: keep the history for the M6 misfire rule
+- [x] Read `0600` first to see which MIDs exist (and `0620`… `06A0` while announced; once per session)
+- [x] On CAN each reply holds MID, TID, a unit-and-scaling byte, then value, min and max (2 bytes each); parse every TID record in the reply (`Mode06.parse`; unit ids from 0x80 are signed)
+- [ ] Poll every 30–60 s while driving and once at the end of each trip. **Partly:** read every 45 s while polling. The end-of-trip read waits for M5 trips
+- [x] Counts rise before the ECU sets `P0301`–`P0304`: keep the history for the M6 misfire rule (Room `mode06_result`, every record of every read; `Mode06Dao.history`)
 
 ### Health screen (first version)
-- [ ] Codes (stored, pending, permanent) with freeze frame
-- [ ] Readiness monitors
-- [ ] Misfire counts per cylinder for this trip and the 10-cycle average
+- [x] Codes (stored, pending, permanent) with freeze frame
+- [x] Readiness monitors
+- [x] Misfire counts per cylinder for this trip and the 10-cycle average ("this cycle" is the ECU's drive cycle, TID 0C)
+
+### When reads happen (as built)
+- Once per session as soon as polling starts: all code types, readiness, freeze frame, supported Mode 06 MIDs, misfire counters
+- Mode 06 misfires every 45 s; codes every 5 minutes; everything again on Health → Read now
+- Each read writes an `EV diagnostics: …` line to the session log, so the car log shows what was read and when
+- Reads share the adapter with the live poller through the session lock
+
+### Database
+- Schema v2: `dtc_event.ecu` column and the `mode06_result` table, with a real migration (`Migrations.MIGRATION_1_2`, SQL copied from the exported schema). Verified on the phone: v1 database upgraded in place
 
 ## Car test
 
-Read codes and Mode 06 at idle, then again after a drive. Send back the log.
+Read codes and Mode 06 at idle, then again after a drive. Send back the log. In practice: the reads run by themselves on connect and every 45 s / 5 min, so the M1/M2 session covers it; tap Health → Read now at idle and again after the drive.
+
+Look for in the log: `EV diagnostics: Mode 06 MIDs …` (does `7E8` list `A2`–`A5`?), the `misfires` lines, and the code lines.
+
+**Don't clear codes on the car** unless there's a reason to: it resets readiness monitors and the Mode 06 history the M6 misfire rule will learn from.
 
 ## Later phase (not M3)
 

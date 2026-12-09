@@ -113,6 +113,21 @@ class ElmSession(
         }
     }
 
+    /**
+     * Service 04 to every ECU: clears stored and pending codes, freeze frames and readiness.
+     * The only path that sends `04`; call it only from a user action that was confirmed in a dialog.
+     */
+    suspend fun clearCodes(userConfirmed: Boolean): ObdResult = lock.withLock {
+        if (!userConfirmed) return@withLock ObdResult.LinkFailure(ElmReply.Outcome.Rejected("clear codes needs a confirmed user action"))
+        if (needsInit) return@withLock ObdResult.NotReady
+        if (!selectHeader(DEFAULT_HEADER)) return@withLock ObdResult.Error(ElmError.UNKNOWN_COMMAND, "ATSH$DEFAULT_HEADER")
+        onEvent("clear codes (service 04) requested by the user")
+        val reply = link.send("04", ElmLink.OBD_TIMEOUT_MS, clearCodesConfirmed = true)
+        val result = ObdResponse.parse(reply, headersOn)
+        onEvent("clear codes result: ${describe(result)}")
+        result
+    }
+
     private suspend fun runInit() {
         _state.value = State.INITIALIZING
         generation++

@@ -11,8 +11,9 @@ import androidx.room.RoomDatabase
         BaselineBinEntity::class,
         TripSummaryEntity::class,
         DtcEventEntity::class,
+        Mode06ResultEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class AquaDatabase : RoomDatabase() {
@@ -22,6 +23,7 @@ abstract class AquaDatabase : RoomDatabase() {
     abstract fun baselineDao(): BaselineDao
     abstract fun tripSummaryDao(): TripSummaryDao
     abstract fun dtcEventDao(): DtcEventDao
+    abstract fun mode06Dao(): Mode06Dao
 
     companion object {
         const val NAME = "aqua.db"

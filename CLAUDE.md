@@ -13,13 +13,13 @@ A personal, sideloaded Android app that reads live data from a **2013 Toyota Aqu
 | [M0 Scaffold](docs/phases/M0-scaffold.md) | Done | Modules, Hilt, Compose shell, Room schema v1, catalog JSON, JVM tests |
 | [M1 Transport and terminal](docs/phases/M1-transport-terminal.md) | Built, **waiting on the car test** | Installed on the phone; no adapter connected yet |
 | [M2 ELM session and live data](docs/phases/M2-elm-session-live-data.md) | Built against the demo adapter, **waiting on the car test** | v0.2.0-m2 installed. Tier tuning and the screen boost wait for real throughput numbers |
-| [M3 Codes and readiness](docs/phases/M3-codes-readiness.md) | Planned | |
+| [M3 Codes and readiness](docs/phases/M3-codes-readiness.md) | Built against the demo adapter, **waiting on the car test** | v0.3.0-m3 installed. End-of-trip Mode 06 read waits for M5 trips |
 | [M4 Toyota data](docs/phases/M4-toyota-data.md) | Planned | |
 | [M5 Trips, replay and export](docs/phases/M5-trips-replay-export.md) | Planned | |
 | [M6 Health engine](docs/phases/M6-health-engine.md) | Planned | |
 | [M7 Polish](docs/phases/M7-polish.md) | Planned | |
 
-**Immediate next step:** the developer runs the combined M1 + M2 car test (Connect, wait for "Live", Debug → Run M1 test, drive ~10 min, Logs → share) and sends the zipped session log. It answers the adapter firmware, rejected AT commands, probe results, protocol, socket method, which ECUs answer Mode 01 and the real request rate. Record the answers in `docs/phases/M1-transport-terminal.md` under "Car test results" and tick or adjust the M2 items. Until then, work that doesn't depend on the adapter (M3 decoders, M5 replay, M6 rule logic) can go ahead against the demo adapter.
+**Immediate next step:** the developer runs the combined M1 + M2 + M3 car test (Connect, wait for "Live", Debug → Run M1 test, Health at idle, drive ~10 min, Health → Read now, Logs → share; steps in the M1 doc) and sends the zipped session log. It answers the adapter firmware, rejected AT commands, probe results, protocol, socket method, which ECUs answer Mode 01 and the real request rate. It also shows whether `7E8` reports Mode 06 misfire MIDs `A2`–`A5`. Record the answers in `docs/phases/M1-transport-terminal.md` under "Car test results" and tick or adjust the M2/M3 items. Until then, work that doesn't depend on the adapter (M5 replay and export, M6 rule logic) can go ahead against the demo adapter; M4 needs car logs for the Toyota offsets.
 
 ## How to work on this project
 
@@ -45,10 +45,10 @@ The Gradle daemon runs on JDK 25 (`gradle/gradle-daemon-jvm.properties`). Module
 
 ```
 :app  (Android: Compose UI, Hilt, Bluetooth, ConnectionManager, DataStore)
-  ├── :data       (Android library: Room DB, DAOs, Hilt DataModule)
+  ├── :data       (Android library: Room DB v2, DAOs, migrations, Hilt DataModule)
   │     └── :health
   └── :health     (pure Kotlin: alert levels, Welford stats; rules and baselines later)
-        └── :obd        (pure Kotlin: signal catalog JSON, formula language, supported PIDs, PollScheduler, LivePoller)
+        └── :obd        (pure Kotlin: signal catalog JSON, formula language, supported PIDs, PollScheduler, LivePoller, DTC/readiness/freeze frame/Mode 06 in dtc/ and diag/)
               └── :elm        (pure Kotlin: ElmLink, ServicePolicy, ObdResponse parser, ElmSession, AdapterProfile, demo adapter in sim/)
                     └── :transport  (pure Kotlin: ObdTransport, raw frame log, session log store)
 ```
@@ -56,6 +56,7 @@ The Gradle daemon runs on JDK 25 (`gradle/gradle-daemon-jvm.properties`). Module
 - Data flows from the car up through each module to the UI. Everything below `:app`/`:data` is plain Kotlin, tested on the JVM.
 - `ObdTransport` is the seam: `BluetoothSppTransport` (in `:app`), `SimulatedElm327` (the demo adapter, `:elm/sim`) and, from M5, `ReplayTransport` implement it. `LoggingTransport` wraps any transport so every byte is logged first.
 - Per connected attempt: transport → `LoggingTransport` → `ElmLink` (one command in flight) → `ElmSession` (init, bus wake, probe, header switching, `7F xx 78` retries, one lock shared with the terminal) → `LivePoller` (bitmaps, `PollScheduler`, decode via `SignalCatalog`, stats).
+- `DiagnosticsManager` (`:app`, singleton, created with the app) reads codes, readiness, freeze frame and Mode 06 through the active session once polling starts, then Mode 06 every 45 s and codes every 5 min, and stores them in Room.
 - `ConnectionManager` (`:app`, process singleton) owns the session: one log per Connect press, reconnect backoff, the terminal, and a `Live` state flow that the dashboard and Debug → Live read. `SessionService` (foreground, `connectedDevice`) starts with Connect and stops when the session ends.
 
 Key files:
@@ -65,12 +66,14 @@ Key files:
 - `elm/.../ElmSession.kt`: init sequence, bus wake, probe → `AdapterProfile`, header switching and filtering
 - `elm/.../sim/SimulatedElm327.kt`, `SimulatedCar.kt`: the demo adapter and its pretend car
 - `obd/.../poll/PollScheduler.kt`, `LivePoller.kt`; `obd/.../mode01/SupportedPids.kt`
+- `obd/.../dtc/DtcDecoder.kt`, `DtcDescriptions.kt` + `obd/src/main/resources/dtc/descriptions.json`; `obd/.../diag/DiagnosticsReader.kt`, `Readiness.kt`, `Mode06.kt`
 - `transport/.../log/RawFrameLog.kt`, `SessionLogStore.kt`, `FrameEscaping.kt`: the log format ([reference](docs/reference/raw-log-format.md))
 - `obd/src/main/resources/catalog/standard_pids.json`: signal definitions ([reference](docs/reference/signal-catalog.md))
 - `obd/.../catalog/Formula.kt`: the formula language
 - `app/.../session/ConnectionManager.kt`, `SessionService.kt`, `app/.../bluetooth/BluetoothSppTransport.kt`, `AdapterProfileStore.kt`
-- `app/.../ui/screens/DashboardScreen.kt`, `DebugScreen.kt` (Live tab)
-- `data/.../db/Entities.kt`: Room schema; exported JSON in `data/schemas/`
+- `app/.../ui/screens/DashboardScreen.kt`, `HealthScreen.kt`, `DebugScreen.kt` (Live tab); `app/.../diagnostics/DiagnosticsManager.kt`
+- `data/.../db/Migrations.kt`: every schema change needs one
+- `data/.../db/Entities.kt`: Room schema (v2); exported JSON in `data/schemas/`
 
 ## Rules for the codebase (from the spec, non-negotiable)
 
@@ -99,7 +102,7 @@ Key files:
 | One session log per Connect press | Reconnects stay in the same file (EV lines mark them), so a dropout is visible in one log. |
 | Connection state in a process singleton, no foreground service yet | The foreground service is in M2. Until then the session lives only while the process does, so keep the screen on during tests. |
 | Room enums stored by name. `sample` PK = `(tripId, signalId, timestampMs)` | Compact long-format table. Caveat: two readings of one signal in the same millisecond would collide. M5 must insert with IGNORE/REPLACE or dedupe. |
-| Room schema v1, no migrations | Any entity change needs a version bump and a migration (or a destructive fallback while in development). Schemas are exported to `data/schemas/`. |
+| Room schema with real migrations, no destructive fallback | v2 (M3) added `dtc_event.ecu` and `mode06_result`. The phone's v1 database migrated in place. Copy migration SQL from the exported schema JSON in `data/schemas/` so Room's validation matches. A destructive fallback would wipe learned baselines once M6 exists. |
 | `material-icons-extended` 1.7.8 | The library is deprecated and large, but it's the simplest icon source. R8 strips unused icons in release builds. Swap in vector drawables if build time hurts. |
 | **Demo adapter** (`SimulatedElm327` + `SimulatedCar`) built into the app | Lets every layer above the transport be built and tested before (and between) car tests. It speaks the real byte protocol, so the whole stack runs unchanged. Its values are invented: logs are tagged `_sim` with SIMULATED in the header, the UI shows a SIMULATED badge, and nothing from it may confirm a decode or set `verified: true`. |
 | M2 built before the M1 car log | The developer asked to keep going while the car test was pending. Adapter-specific choices come from the probed `AdapterProfile` (e.g. `ATCRA` only if it worked), so the log should change data, not code. |
@@ -107,6 +110,10 @@ Key files:
 | `7F xx 78` handling: drop the pending frame if the real answer is in the same reply, else ask again (3 tries, 200 ms) | The ELM stops listening at the prompt, so a later answer would be lost. Re-asking a read-only request is harmless. |
 | Bus wake (`0100`) waits 10 s | The first request after `ATSP0` runs a protocol search. After 3 failed wakes with a pinned protocol, the session switches to `ATSP0` for the rest of the session. |
 | Scheduler: earliest-deadline-first with fixed tier periods (fast 333 ms, medium 1 s, slow 15 s) | Under overload every request slows together and none starves. Prefers the current header until another header's request is 1 s overdue (without the grace, header grouping starved other headers; caught by a test). Engine-only requests drop to 5 s while the engine is stopped. |
+| Clear codes has exactly one path: Health dialog → `DiagnosticsManager.clearCodes()` → `ElmSession.clearCodes(userConfirmed = true)` | Spec rule 1. The button shows only while connected and is disabled while the car moves. The terminal still can't send `04` (policy). |
+| DTC descriptions as JSON data (145 codes for this engine and hybrid system), not the full SAE list | Same "definitions are data" rule as the catalog. Unknown codes show their SAE J2012 category. Toyota `P3xxx` texts are from Prius-family service info and carry a caution note: confirm with the Aqua manual. |
+| `DtcEvent`: one row per code per session (not per read) | Codes are re-read every 5 min; recording each read would fill the table with duplicates. "New" = never seen before in the table. |
+| Demo car has a pending `P0303` and cylinder 3 misfires | So Health has something to show. Invented like the rest of the demo. |
 | Session lifetime tied to `SessionService`, session object still in `ConnectionManager` | Screens and the terminal reach the session directly; the service only keeps the process foreground and holds a partial wake lock. If the service can't go foreground, the session still runs while the app is open. |
 | Adaptive icon only (template bitmaps removed) | minSdk 31 always uses `mipmap-anydpi-v26`. The folder **must keep the `-v26` qualifier**: aapt2 failed to find `mipmap/ic_launcher` when it was renamed to plain `mipmap-anydpi`. |
 

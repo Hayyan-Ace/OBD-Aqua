@@ -3,6 +3,7 @@ package com.example.obd_aqua.data.di
 import android.content.Context
 import androidx.room.Room
 import com.example.obd_aqua.data.db.AquaDatabase
+import com.example.obd_aqua.data.db.Migrations
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -17,7 +18,9 @@ object DataModule {
     @Provides
     @Singleton
     fun database(@ApplicationContext context: Context): AquaDatabase =
-        Room.databaseBuilder(context, AquaDatabase::class.java, AquaDatabase.NAME).build()
+        Room.databaseBuilder(context, AquaDatabase::class.java, AquaDatabase.NAME)
+            .addMigrations(*Migrations.ALL)
+            .build()
 
     @Provides fun tripDao(db: AquaDatabase) = db.tripDao()
     @Provides fun sampleDao(db: AquaDatabase) = db.sampleDao()
@@ -25,4 +28,5 @@ object DataModule {
     @Provides fun baselineDao(db: AquaDatabase) = db.baselineDao()
     @Provides fun tripSummaryDao(db: AquaDatabase) = db.tripSummaryDao()
     @Provides fun dtcEventDao(db: AquaDatabase) = db.dtcEventDao()
+    @Provides fun mode06Dao(db: AquaDatabase) = db.mode06Dao()
 }

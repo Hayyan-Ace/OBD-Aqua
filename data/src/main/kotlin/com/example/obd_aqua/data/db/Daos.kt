@@ -80,4 +80,20 @@ interface DtcEventDao {
 
     @Query("SELECT * FROM dtc_event ORDER BY timeMs DESC")
     fun observeAll(): Flow<List<DtcEventEntity>>
+
+    /** When [code] of [type] was first seen, or null if never. */
+    @Query("SELECT MIN(timeMs) FROM dtc_event WHERE code = :code AND type = :type")
+    suspend fun firstSeen(code: String, type: DtcType): Long?
+}
+
+@Dao
+interface Mode06Dao {
+    @Insert
+    suspend fun insertAll(results: List<Mode06ResultEntity>)
+
+    @Query("SELECT * FROM mode06_result WHERE mid = :mid AND tid = :tid AND timeMs >= :sinceMs ORDER BY timeMs")
+    suspend fun history(mid: Int, tid: Int, sinceMs: Long): List<Mode06ResultEntity>
+
+    @Query("SELECT COUNT(*) FROM mode06_result")
+    suspend fun count(): Int
 }

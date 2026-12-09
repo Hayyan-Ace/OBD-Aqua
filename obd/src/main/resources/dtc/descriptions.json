@@ -1,0 +1,754 @@
+{
+ "version": 1,
+ "codes": [
+  {
+   "code": "P0010",
+   "text": "Intake camshaft position actuator circuit (bank 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0011",
+   "text": "Intake camshaft timing over-advanced or system performance (bank 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0012",
+   "text": "Intake camshaft timing over-retarded (bank 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0016",
+   "text": "Crankshaft/camshaft position correlation (bank 1, sensor A)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0031",
+   "text": "Oxygen sensor heater control circuit low (bank 1, sensor 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0032",
+   "text": "Oxygen sensor heater control circuit high (bank 1, sensor 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0037",
+   "text": "Oxygen sensor heater control circuit low (bank 1, sensor 2)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0038",
+   "text": "Oxygen sensor heater control circuit high (bank 1, sensor 2)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0100",
+   "text": "Mass air flow circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0101",
+   "text": "Mass air flow circuit range/performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0102",
+   "text": "Mass air flow circuit low",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0103",
+   "text": "Mass air flow circuit high",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0110",
+   "text": "Intake air temperature sensor circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0111",
+   "text": "Intake air temperature sensor circuit range/performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0112",
+   "text": "Intake air temperature sensor circuit low",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0113",
+   "text": "Intake air temperature sensor circuit high",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0115",
+   "text": "Engine coolant temperature sensor circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0116",
+   "text": "Engine coolant temperature sensor circuit range/performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0117",
+   "text": "Engine coolant temperature sensor circuit low",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0118",
+   "text": "Engine coolant temperature sensor circuit high",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0120",
+   "text": "Throttle/pedal position sensor A circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0121",
+   "text": "Throttle/pedal position sensor A circuit range/performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0122",
+   "text": "Throttle/pedal position sensor A circuit low",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0123",
+   "text": "Throttle/pedal position sensor A circuit high",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0125",
+   "text": "Insufficient coolant temperature for closed-loop fuel control",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0128",
+   "text": "Coolant thermostat: coolant temperature below thermostat regulating temperature",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0130",
+   "text": "Oxygen sensor circuit (bank 1, sensor 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0133",
+   "text": "Oxygen sensor circuit slow response (bank 1, sensor 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0134",
+   "text": "Oxygen sensor circuit no activity detected (bank 1, sensor 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0136",
+   "text": "Oxygen sensor circuit (bank 1, sensor 2)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0137",
+   "text": "Oxygen sensor circuit low voltage (bank 1, sensor 2)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0138",
+   "text": "Oxygen sensor circuit high voltage (bank 1, sensor 2)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0139",
+   "text": "Oxygen sensor circuit slow response (bank 1, sensor 2)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0171",
+   "text": "System too lean (bank 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0172",
+   "text": "System too rich (bank 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0220",
+   "text": "Throttle/pedal position sensor B circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0222",
+   "text": "Throttle/pedal position sensor B circuit low",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0223",
+   "text": "Throttle/pedal position sensor B circuit high",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0300",
+   "text": "Random/multiple cylinder misfire detected",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0301",
+   "text": "Cylinder 1 misfire detected",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0302",
+   "text": "Cylinder 2 misfire detected",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0303",
+   "text": "Cylinder 3 misfire detected",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0304",
+   "text": "Cylinder 4 misfire detected",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0325",
+   "text": "Knock sensor 1 circuit (bank 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0327",
+   "text": "Knock sensor 1 circuit low (bank 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0328",
+   "text": "Knock sensor 1 circuit high (bank 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0335",
+   "text": "Crankshaft position sensor A circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0339",
+   "text": "Crankshaft position sensor A circuit intermittent",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0340",
+   "text": "Camshaft position sensor A circuit (bank 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0351",
+   "text": "Ignition coil A primary/secondary circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0352",
+   "text": "Ignition coil B primary/secondary circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0353",
+   "text": "Ignition coil C primary/secondary circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0354",
+   "text": "Ignition coil D primary/secondary circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0420",
+   "text": "Catalyst system efficiency below threshold (bank 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0441",
+   "text": "Evaporative emission system incorrect purge flow",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0442",
+   "text": "Evaporative emission system leak detected (small leak)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0446",
+   "text": "Evaporative emission system vent control circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0451",
+   "text": "Evaporative emission system pressure sensor range/performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0455",
+   "text": "Evaporative emission system leak detected (large leak)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0456",
+   "text": "Evaporative emission system leak detected (very small leak)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0500",
+   "text": "Vehicle speed sensor A",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0504",
+   "text": "Brake switch A/B correlation",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0505",
+   "text": "Idle air control system",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0560",
+   "text": "System voltage",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0562",
+   "text": "System voltage low",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0563",
+   "text": "System voltage high",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0571",
+   "text": "Brake switch A circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0604",
+   "text": "Internal control module RAM error",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0606",
+   "text": "Control module processor",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0607",
+   "text": "Control module performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0630",
+   "text": "VIN not programmed or mismatch (ECM/PCM)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0657",
+   "text": "Actuator supply voltage A circuit/open",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A08",
+   "text": "DC/DC converter status circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A09",
+   "text": "DC/DC converter status circuit low",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A0F",
+   "text": "Engine failed to start",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A1A",
+   "text": "Generator control module",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A1B",
+   "text": "Drive motor A control module",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A3F",
+   "text": "Drive motor A position sensor circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A4B",
+   "text": "Generator position sensor circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A51",
+   "text": "Drive motor A current sensor circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A60",
+   "text": "Drive motor A phase V current",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A63",
+   "text": "Drive motor A phase W current",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A72",
+   "text": "Generator phase V current",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A75",
+   "text": "Generator phase W current",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A78",
+   "text": "Drive motor A inverter performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A7A",
+   "text": "Generator inverter performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A7F",
+   "text": "Hybrid battery pack deterioration",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A80",
+   "text": "Replace hybrid battery pack",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A90",
+   "text": "Drive motor A performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A92",
+   "text": "Hybrid generator performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A93",
+   "text": "Inverter A cooling system performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A94",
+   "text": "DC/DC converter performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0A9B",
+   "text": "Hybrid battery temperature sensor A circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0AA1",
+   "text": "Hybrid battery positive contactor circuit stuck closed",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0AA4",
+   "text": "Hybrid battery negative contactor circuit stuck closed",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0AA6",
+   "text": "Hybrid battery voltage system isolation fault",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0ABF",
+   "text": "Hybrid battery pack current sensor circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0AC0",
+   "text": "Hybrid battery pack current sensor circuit range/performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0AFA",
+   "text": "Hybrid battery system voltage low",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2102",
+   "text": "Throttle actuator control motor circuit low",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2103",
+   "text": "Throttle actuator control motor circuit high",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2111",
+   "text": "Throttle actuator control system stuck open",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2112",
+   "text": "Throttle actuator control system stuck closed",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2118",
+   "text": "Throttle actuator control motor current range/performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2119",
+   "text": "Throttle actuator control throttle body range/performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2120",
+   "text": "Throttle/pedal position sensor D circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2122",
+   "text": "Throttle/pedal position sensor D circuit low",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2123",
+   "text": "Throttle/pedal position sensor D circuit high",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2125",
+   "text": "Throttle/pedal position sensor E circuit",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2127",
+   "text": "Throttle/pedal position sensor E circuit low",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2128",
+   "text": "Throttle/pedal position sensor E circuit high",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2135",
+   "text": "Throttle/pedal position sensor A/B voltage correlation",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2138",
+   "text": "Throttle/pedal position sensor D/E voltage correlation",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2195",
+   "text": "Oxygen (A/F) sensor signal biased/stuck lean (bank 1, sensor 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2196",
+   "text": "Oxygen (A/F) sensor signal biased/stuck rich (bank 1, sensor 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2237",
+   "text": "Oxygen (A/F) sensor positive current control circuit/open (bank 1, sensor 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2238",
+   "text": "Oxygen (A/F) sensor positive current control circuit low (bank 1, sensor 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2239",
+   "text": "Oxygen (A/F) sensor positive current control circuit high (bank 1, sensor 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2252",
+   "text": "Oxygen (A/F) sensor negative current control circuit low (bank 1, sensor 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2253",
+   "text": "Oxygen (A/F) sensor negative current control circuit high (bank 1, sensor 1)",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P2601",
+   "text": "Coolant pump A control circuit range/performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P3000",
+   "text": "HV battery malfunction",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual."
+  },
+  {
+   "code": "P3004",
+   "text": "Power cable malfunction",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual."
+  },
+  {
+   "code": "P3006",
+   "text": "Battery state of charge uneven",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual."
+  },
+  {
+   "code": "P3009",
+   "text": "High-voltage insulation leak detected",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual."
+  },
+  {
+   "code": "P3011",
+   "text": "HV battery block 1 becomes weak",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual. Block numbering is from the Prius; the Aqua pack has fewer blocks."
+  },
+  {
+   "code": "P3012",
+   "text": "HV battery block 2 becomes weak",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual. Block numbering is from the Prius; the Aqua pack has fewer blocks."
+  },
+  {
+   "code": "P3013",
+   "text": "HV battery block 3 becomes weak",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual. Block numbering is from the Prius; the Aqua pack has fewer blocks."
+  },
+  {
+   "code": "P3014",
+   "text": "HV battery block 4 becomes weak",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual. Block numbering is from the Prius; the Aqua pack has fewer blocks."
+  },
+  {
+   "code": "P3015",
+   "text": "HV battery block 5 becomes weak",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual. Block numbering is from the Prius; the Aqua pack has fewer blocks."
+  },
+  {
+   "code": "P3016",
+   "text": "HV battery block 6 becomes weak",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual. Block numbering is from the Prius; the Aqua pack has fewer blocks."
+  },
+  {
+   "code": "P3017",
+   "text": "HV battery block 7 becomes weak",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual. Block numbering is from the Prius; the Aqua pack has fewer blocks."
+  },
+  {
+   "code": "P3018",
+   "text": "HV battery block 8 becomes weak",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual. Block numbering is from the Prius; the Aqua pack has fewer blocks."
+  },
+  {
+   "code": "P3019",
+   "text": "HV battery block 9 becomes weak",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual. Block numbering is from the Prius; the Aqua pack has fewer blocks."
+  },
+  {
+   "code": "P3020",
+   "text": "HV battery block 10 becomes weak",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual. Block numbering is from the Prius; the Aqua pack has fewer blocks."
+  },
+  {
+   "code": "P3021",
+   "text": "HV battery block 11 becomes weak",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual. Block numbering is from the Prius; the Aqua pack has fewer blocks."
+  },
+  {
+   "code": "P3022",
+   "text": "HV battery block 12 becomes weak",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual. Block numbering is from the Prius; the Aqua pack has fewer blocks."
+  },
+  {
+   "code": "P3023",
+   "text": "HV battery block 13 becomes weak",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual. Block numbering is from the Prius; the Aqua pack has fewer blocks."
+  },
+  {
+   "code": "P3024",
+   "text": "HV battery block 14 becomes weak",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual. Block numbering is from the Prius; the Aqua pack has fewer blocks."
+  },
+  {
+   "code": "P3030",
+   "text": "Battery voltage detection circuit",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual."
+  },
+  {
+   "code": "P3120",
+   "text": "Hybrid transaxle malfunction",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual."
+  },
+  {
+   "code": "P3125",
+   "text": "Converter and inverter assembly malfunction",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual."
+  },
+  {
+   "code": "P3190",
+   "text": "Poor engine power",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual."
+  },
+  {
+   "code": "P3191",
+   "text": "Engine does not start",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual."
+  },
+  {
+   "code": "P3193",
+   "text": "Fuel run out",
+   "source": "Toyota hybrid (Prius-family service information)",
+   "note": "Toyota adds an INF sub-code only visible with Toyota tools; confirm against the Aqua repair manual."
+  }
+ ]
+}

@@ -107,4 +107,21 @@ data class DtcEventEntity(
     val code: String,
     val type: DtcType,
     val freezeFrameJson: String? = null,
+    /** CAN id of the ECU that reported it (`7E8`); null for rows from schema v1. Added in v2. */
+    val ecu: String? = null,
+)
+
+/** One Mode 06 test record (e.g. a cylinder's misfire counter), kept as history for the M6 misfire rule. Added in v2. */
+@Entity(tableName = "mode06_result", indices = [Index("mid", "tid", "timeMs")])
+data class Mode06ResultEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val tripId: Long?,
+    val timeMs: Long,
+    val ecu: String,
+    val mid: Int,
+    val tid: Int,
+    val uasid: Int,
+    val value: Int,
+    val min: Int,
+    val max: Int,
 )

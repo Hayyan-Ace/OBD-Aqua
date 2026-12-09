@@ -122,6 +122,10 @@ class ConnectionManager @Inject constructor(
     private val _terminal = MutableStateFlow<List<TerminalEntry>>(emptyList())
     val terminal: StateFlow<List<TerminalEntry>> = _terminal.asStateFlow()
 
+    private val _activeSession = MutableStateFlow<ElmSession?>(null)
+    /** The session of the current connected attempt, or null. Diagnostics read through it. */
+    val activeSession: StateFlow<ElmSession?> = _activeSession.asStateFlow()
+
     @Volatile private var link: ElmLink? = null
     @Volatile private var session: ElmSession? = null
     @Volatile private var poller: LivePoller? = null
@@ -194,6 +198,11 @@ class ConnectionManager @Inject constructor(
                 label?.let { log?.event("terminal sequence end: $it") }
             }
         }
+    }
+
+    /** Adds an EV line to the current session log (no-op when there is none). */
+    fun logEvent(text: String) {
+        log?.event(text)
     }
 
     fun clearTerminal() {
@@ -293,6 +302,7 @@ class ConnectionManager @Inject constructor(
                 } finally {
                     link = null
                     session = null
+                    _activeSession.value = null
                     poller = null
                     transport = null
                     _live.update { it.copy(sessionState = null, pollState = null) }
@@ -334,6 +344,7 @@ class ConnectionManager @Inject constructor(
         livePoller.setPaused(pausedByUser)
         session = elmSession
         poller = livePoller
+        _activeSession.value = elmSession
 
         fun <T> mirror(flow: Flow<T>, apply: Live.(T) -> Live) =
             scope.launch { flow.collect { value -> _live.update { it.apply(value) } } }

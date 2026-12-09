@@ -35,7 +35,4 @@ fun Placeholder(milestone: String, text: String, modifier: Modifier = Modifier) 
 fun HybridScreen() = Placeholder("M4", "HV block voltages, pack current and temperatures, MG1/MG2 and inverter values.")
 
 @Composable
-fun HealthScreen() = Placeholder("M3 / M6", "Codes, readiness, Mode 06 misfire counts, alerts and learned baselines.")
-
-@Composable
 fun SettingsScreen() = Placeholder("M7", "Units, alert thresholds, poll tiers and auto-connect.")

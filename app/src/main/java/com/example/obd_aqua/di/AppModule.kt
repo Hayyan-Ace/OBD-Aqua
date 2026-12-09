@@ -2,6 +2,7 @@ package com.example.obd_aqua.di
 
 import android.content.Context
 import com.example.obd_aqua.obd.catalog.SignalCatalog
+import com.example.obd_aqua.obd.dtc.DtcDescriptions
 import com.example.obd_aqua.transport.log.SessionLogStore
 import dagger.Module
 import dagger.Provides
@@ -27,6 +28,10 @@ object AppModule {
     @Provides
     @Singleton
     fun signalCatalog(): SignalCatalog = SignalCatalog.fromResources()
+
+    @Provides
+    @Singleton
+    fun dtcDescriptions(): DtcDescriptions = DtcDescriptions.fromResources()
 
     @Provides
     @Singleton

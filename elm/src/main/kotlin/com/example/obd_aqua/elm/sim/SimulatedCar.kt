@@ -21,6 +21,28 @@ class SimulatedCar(private val clock: () -> Long = System::currentTimeMillis) {
 
     var ignitionOn = true
 
+    /**
+     * Codes held by the engine ECU. The demo starts with a pending cylinder 3 misfire and a few
+     * misfires counted on cylinder 3, so the Health screen has something to show. Invented, like the rest.
+     */
+    val storedCodes = mutableListOf<String>()
+    val pendingCodes = mutableListOf("P0303")
+    val permanentCodes = mutableListOf<String>()
+
+    private var freezeFrame: Pair<String, Snapshot>? = null
+    private var monitorsReset = false
+    private var engineOnSinceClearS = 0.0
+    private val misfireCurrent = IntArray(4)
+    private val misfireEwma = intArrayOf(0, 0, 2, 0)
+    private var misfireClock = 0.0
+
+    /** Stores [code] with the MIL on and captures a freeze frame if none is held. */
+    @Synchronized
+    fun storeCode(code: String) {
+        if (code !in storedCodes) storedCodes += code
+        if (freezeFrame == null) freezeFrame = code to snapshotUnlocked()
+    }
+
     data class Snapshot(
         val speedKmh: Double,
         val rpm: Double,
@@ -53,7 +75,9 @@ class SimulatedCar(private val clock: () -> Long = System::currentTimeMillis) {
     private var soc = 58.0
 
     @Synchronized
-    fun snapshot(): Snapshot {
+    fun snapshot(): Snapshot = snapshotUnlocked()
+
+    private fun snapshotUnlocked(): Snapshot {
         advance()
         val n = noise(1.0)
         return Snapshot(
@@ -79,16 +103,75 @@ class SimulatedCar(private val clock: () -> Long = System::currentTimeMillis) {
      * The positive (or negative) reply payload [ecu] gives to [request], or null for no answer.
      * [physical] is true when the request was addressed to this ECU (not the 7DF broadcast).
      */
+    @Synchronized
     fun respond(ecu: String, request: ByteArray, physical: Boolean): ByteArray? {
         if (request.isEmpty()) return null
         val service = request[0].toInt() and 0xFF
+        val args = request.drop(1).map { it.toInt() and 0xFF }
+        val engine = ecu == "7E8"
         return when (service) {
-            0x01 -> mode01(ecu, request.drop(1).map { it.toInt() and 0xFF })
-            0x03, 0x07, 0x0A -> bytes(service + 0x40, 0x00)
-            0x04 -> if (ecu == "7E8") bytes(0x44) else null
-            0x09 -> mode09(ecu, request.getOrNull(1)?.toInt()?.and(0xFF))
+            0x01 -> mode01(ecu, args)
+            0x02 -> if (engine) mode02(args) else null
+            0x03 -> codes(service, if (engine) storedCodes else emptyList())
+            0x07 -> codes(service, if (engine) pendingCodes else emptyList())
+            0x0A -> codes(service, if (engine) permanentCodes else emptyList())
+            0x04 -> {
+                if (engine) clear()
+                bytes(0x44)
+            }
+            0x06 -> if (engine) mode06(args.firstOrNull()) else null
+            0x09 -> mode09(ecu, args.firstOrNull())
             else -> if (physical) bytes(0x7F, service, 0x11) else null
         }
+    }
+
+    private fun codes(service: Int, list: List<String>): ByteArray {
+        val out = mutableListOf(service + 0x40, list.size)
+        list.forEach { code -> encode(code).let { (a, b) -> out += a; out += b } }
+        return out.map { it.toByte() }.toByteArray()
+    }
+
+    /** Service 04: codes, freeze frame and test results go; permanent codes stay; monitors restart. */
+    private fun clear() {
+        storedCodes.clear()
+        pendingCodes.clear()
+        freezeFrame = null
+        monitorsReset = true
+        engineOnSinceClearS = 0.0
+        misfireCurrent.fill(0)
+        misfireEwma.fill(0)
+    }
+
+    private fun mode02(args: List<Int>): ByteArray? {
+        val pid = args.getOrNull(0) ?: return null
+        if (args.getOrNull(1) != 0) return null // frame 0 only
+        val frame = freezeFrame
+        val data: List<Int>? = when {
+            pid == 0x02 -> frame?.first?.let { encode(it).toList() } ?: listOf(0, 0)
+            frame == null -> null
+            pid % 0x20 == 0 -> bitmap(FREEZE_PIDS, pid)
+            pid in FREEZE_PIDS -> pidData("7E8", pid, frame.second)
+            else -> null
+        }
+        return data?.let { (listOf(0x42, pid, 0x00) + it).map { b -> b.toByte() }.toByteArray() }
+    }
+
+    private fun mode06(mid: Int?): ByteArray? {
+        if (mid == null) return null
+        if (mid % 0x20 == 0) return bitmap(MODE06_MIDS, mid)?.let { (listOf(0x46, mid) + it).map { b -> b.toByte() }.toByteArray() }
+        if (mid !in MODE06_MIDS) return null
+        val (ewma, current) = if (mid == 0xA1) misfireEwma.sum() to misfireCurrent.sum()
+        else misfireEwma[mid - 0xA2] to misfireCurrent[mid - 0xA2]
+        val out = mutableListOf(0x46)
+        for ((tid, value) in listOf(0x0B to ewma, 0x0C to current)) {
+            out += listOf(mid, tid, 0x24, value shr 8, value and 0xFF, 0x00, 0x00, 0xFF, 0xFF)
+        }
+        return out.map { it.toByte() }.toByteArray()
+    }
+
+    private fun encode(code: String): Pair<Int, Int> {
+        val a = ("PCBU".indexOf(code[0]) shl 6) or (code[1].digitToInt() shl 4) or code[2].digitToInt(16)
+        return a to ((code[3].digitToInt(16) shl 4) or code[4].digitToInt(16))
     }
 
     private fun mode01(ecu: String, pids: List<Int>): ByteArray? {
@@ -107,7 +190,13 @@ class SimulatedCar(private val clock: () -> Long = System::currentTimeMillis) {
     }
 
     private fun pidData(ecu: String, pid: Int, s: Snapshot): List<Int>? = when (pid) {
-        0x01 -> if (ecu == "7E8") listOf(0x00, 0x07, 0x65, 0x00) else listOf(0x00, 0x00, 0x00, 0x00)
+        0x01 -> if (ecu == "7E8") {
+            // MIL with stored codes; evaporative system incomplete (it needs a long soak), or all after a clear.
+            val a = (if (storedCodes.isNotEmpty()) 0x80 else 0) or storedCodes.size
+            if (monitorsReset) listOf(a, 0x77, 0x65, 0x65) else listOf(a, 0x07, 0x65, 0x04)
+        } else {
+            listOf(0x00, 0x00, 0x00, 0x00)
+        }
         0x04 -> listOf(pct(s.loadPct))
         0x05 -> listOf(byte(s.coolantC + 40))
         0x06 -> listOf(byte(128 + s.stftPct * 128 / 100))
@@ -174,6 +263,14 @@ class SimulatedCar(private val clock: () -> Long = System::currentTimeMillis) {
             rpm += (target + 25 * noise(5.0) - rpm) * 0.3
             load = (18 + max(accel, 0.0) * 6 + speed * 0.25 + 2 * noise(6.0)).coerceIn(12.0, 92.0)
             coolant += (90 - coolant) * 0.025 * dt
+            engineOnSinceClearS += dt
+            if (monitorsReset && engineOnSinceClearS > 120) monitorsReset = false
+            // An occasional cylinder 3 misfire, to give the demo Mode 06 counters something to count.
+            misfireClock += dt
+            if (misfireClock >= 35) {
+                misfireClock = 0.0
+                misfireCurrent[2]++
+            }
             catalyst += (640 - catalyst) * 0.03 * dt
             soc += 0.03 * dt
         } else {
@@ -213,6 +310,8 @@ class SimulatedCar(private val clock: () -> Long = System::currentTimeMillis) {
     companion object {
         const val VIN = "SIMULATED00000001"
         private const val STEP_MS = 100L
+        private val FREEZE_PIDS = setOf(0x02, 0x04, 0x05, 0x06, 0x07, 0x0C, 0x0D, 0x0E, 0x0F, 0x11)
+        private val MODE06_MIDS = setOf(0xA1, 0xA2, 0xA3, 0xA4, 0xA5)
         private const val CYCLE_S = 240.0
 
         private val SUPPORTED: Map<String, Set<Int>> = mapOf(
