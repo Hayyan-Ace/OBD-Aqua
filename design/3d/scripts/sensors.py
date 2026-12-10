@@ -59,8 +59,16 @@ def _connector(bm, center, size=(0.025, 0.02, 0.018), rot=None):
 
 # --------------------------------------------------------------------- intake
 def air_cleaner(bm):
-    box(bm, (-0.28, -1.71, 0.68), (0.32, 0.20, 0.13), bevel=0.02)
-    box(bm, (-0.28, -1.71, 0.75), (0.30, 0.18, 0.02), bevel=0.008)        # lid
+    # resin case, lid with ribs held by four clips, inlet snorkel over the radiator support
+    box(bm, (-0.28, -1.71, 0.665), (0.32, 0.20, 0.10), bevel=0.02, segments=3)
+    box(bm, (-0.28, -1.71, 0.718), (0.326, 0.206, 0.008), bevel=0.003)
+    box(bm, (-0.28, -1.71, 0.742), (0.30, 0.18, 0.04), bevel=0.015, segments=3)
+    for x in (-0.37, -0.28, -0.19):
+        box(bm, (x, -1.71, 0.764), (0.006, 0.16, 0.006), bevel=0.002)
+    for x in (-0.40, -0.16):
+        for y in (-1.812, -1.608):
+            box(bm, (x, y, 0.72), (0.03, 0.008, 0.04), bevel=0.003)
+    tube(bm, [(-0.16, -1.80, 0.70), (-0.16, -1.825, 0.715), (-0.16, -1.84, 0.725)], 0.025, segments=20)
 
 
 def intake_air_duct(bm):
@@ -83,10 +91,18 @@ def throttle_body(bm):
 
 
 def intake_manifold(bm):
-    cyl(bm, (-0.21, -1.565, 0.50), 0.055, 0.44, axis="X", segments=20)  # plenum
+    # resin manifold: plenum along the front of the block with the throttle flange at the
+    # timing (-X) end, four runners curving up and back into the head, head flange
+    cyl(bm, (-0.21, -1.565, 0.50), 0.055, 0.44, axis="X", segments=32)          # plenum
+    cyl(bm, (-0.43, -1.565, 0.50), 0.06, 0.012, axis="X", segments=32)          # throttle flange
     for x in CYL_X:
-        tube(bm, [(x, -1.565, 0.52), (x, -1.61, 0.58), (x, -1.57, 0.66),
-                  (x, -1.47, 0.69), (x, HEAD_FRONT_Y - 0.005, 0.68)], 0.022, segments=10)
+        # kept under the air cleaner (its floor is at z 0.615)
+        tube(bm, [(x, -1.565, 0.53), (x, -1.60, 0.56), (x, -1.606, 0.59), (x, -1.585, 0.625),
+                  (x, -1.55, 0.66), (x, -1.49, 0.685), (x, -1.42, 0.69), (x, HEAD_FRONT_Y - 0.005, 0.68)],
+             0.023, segments=16)
+    box(bm, (-0.21, HEAD_FRONT_Y - 0.008, 0.6775), (0.40, 0.014, 0.045), bevel=0.004)  # head flange
+    for x in (-0.39, -0.21, -0.03):
+        box(bm, (x, -1.53, 0.46), (0.03, 0.05, 0.03), bevel=0.005)              # mounting bosses
 
 
 def intake_vacuum_hoses(bm):
@@ -188,7 +204,7 @@ def egr_pipe(bm):
 # ----------------------------------------------------------------------- evap
 def evap_canister(bm):
     # charcoal canister beside the fuel tank (left side), under the floor
-    box(bm, (0.20, 0.18, 0.28), (0.10, 0.22, 0.11), bevel=0.015)
+    box(bm, (0.225, 0.18, 0.28), (0.10, 0.22, 0.11), bevel=0.015)   # clear of the tank (x <= 0.17)
 
 
 def evap_lines(bm):

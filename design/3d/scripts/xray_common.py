@@ -167,7 +167,7 @@ def mesh_from_bm(bm, name, smooth=False):
     return me
 
 
-def part(name, display_name, system, collection, rgb, builder, rough=0.5, metal=0.0, alpha=1.0, smooth=False):
+def part(name, display_name, system, collection, rgb, builder, rough=0.5, metal=0.0, alpha=1.0, smooth="auto"):
     """Build one part: `builder(bm)` adds its geometry; one material named mat_<id>."""
     bm = bmesh.new()
     builder(bm)

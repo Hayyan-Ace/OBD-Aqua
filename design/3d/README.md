@@ -7,7 +7,7 @@ Source for the 3D "x-ray" view of the developer's own 2013 Toyota Aqua (NHP10): 
   - `xray_common.py`: conventions and shape helpers.
   - `body.py`: the body shell and glass (collection Body), lofted from Toyota's side and plan drawings.
   - `body_details.py`: lamps, grilles, mirrors, roof spoiler, antenna, door handles, fuel lid, Toyota emblems and the AQUA, HYBRID and HYBRID SYNERGY DRIVE badges. Run it after `body.py`, because it projects onto the shell.
-  - `wheels.py`: tyres and wheels (Chassis).
+  - `wheels.py`: tyres, wheels and brakes (Chassis). The 10-spoke wheel design is generic until there is a photo of the car's wheels.
   - `large_parts.py`: engine, hybrid parts, radiator, batteries, fuel tank and exhaust. Set `ONLY = ["engine_bay" | "rear" | "exhaust"]` to build one group.
   - `sensors.py`: sensors, actuators, and the intake, EGR and EVAP parts. Groups: `intake`, `engine`, `exhaust`, `evap`, `wheels`.
 
@@ -25,6 +25,8 @@ exec(compile(open(p).read(), p, "exec"), {"__name__": "__main__", "__file__": p}
 - The body and glass are semi-transparent (blended) so the app can fade them. The body copies the real car, Toyota badges included. The model is for this one car and is not distributed; if that ever changes, the body and badges need replacing.
 - `Scene_Helpers` (camera, sun, ground) is not exported.
 - All positions are approximate until they are checked against photos of the car.
+- Shading is smooth, with edges sharper than 35° kept crisp. Outlines on the body (glass, lamps, grilles) are cut with booleans against rounded outlines (`xray_common.boolean`, Manifold solver).
+- Budget: up to about 500k triangles in total. The model is about 137k now.
 
 ## Where the positions come from
 

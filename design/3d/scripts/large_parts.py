@@ -309,7 +309,12 @@ def hv_cable(bm):
 def fuel_tank(bm):
     # 36 L tank ahead of the HV battery under the front of the rear seat,
     # straddling the exhaust tunnel (ER20L0J underside view p.12)
-    box(bm, (-0.22, 0.24, 0.32), (0.74, 0.46, 0.17), bevel=0.035, segments=3)
+    # saddle tank: a raised tunnel in the underside over the exhaust pipe (x about -0.03)
+    xc.extrude(bm, xc.round_poly([(-0.59, 0.24), (-0.11, 0.24), (-0.09, 0.285), (0.03, 0.285),
+                                  (0.05, 0.24), (0.15, 0.24), (0.15, 0.40), (-0.59, 0.40)], radius=0.04),
+               "Y", 0.015, 0.465, bevel=0.02)
+    cyl(bm, (-0.30, 0.25, 0.408), 0.065, 0.012, axis="Z", segments=32)       # pump / sender flange
+    box(bm, (-0.30, 0.25, 0.42), (0.05, 0.03, 0.02), bevel=0.004)           # connector
     # filler pipe to the fuel lid on the LEFT rear quarter (+X, ER20L0J p.5): under the HV battery
     # fan, then up over the rear wheelhouse
     tube(bm, [(0.12, 0.30, 0.43), (0.35, 0.40, 0.42), (0.52, 0.50, 0.38), (0.66, 0.70, 0.36),
