@@ -1,6 +1,7 @@
 package com.example.obd_aqua.health.trip
 
 import com.example.obd_aqua.health.baseline.RunningStats
+import com.example.obd_aqua.health.hv.BlockResistance
 
 /**
  * Trip figures built from decoded values in time order: live readings as they arrive, or a trip's
@@ -32,6 +33,8 @@ class TripStats(private val maxGapMs: Long = MAX_GAP_MS) {
          * started with the car already READY, which is the usual case.
          */
         val aux12vRestV: Double? = null,
+        /** HV block resistance and rest offsets for this trip; null without enough charge and discharge. */
+        val hvBlocks: BlockResistance.Result? = null,
     )
 
     private var distanceKm = 0.0
@@ -44,6 +47,7 @@ class TripStats(private val maxGapMs: Long = MAX_GAP_MS) {
     private var maxCoolant: Double? = null
     private var ltft = RunningStats()
     private var idleRpm = RunningStats()
+    private val hvBlocks = BlockResistance()
 
     private var lastSpeed: Pair<Long, Double>? = null
     private var lastRpm: Pair<Long, Double>? = null
@@ -55,6 +59,7 @@ class TripStats(private val maxGapMs: Long = MAX_GAP_MS) {
     private val engineRunning: Boolean? get() = lastRpm?.let { it.second > 0 }
 
     fun add(timeMs: Long, signalId: String, value: Double) {
+        hvBlocks.add(timeMs, signalId, value)
         if ((signalId == SPEED || signalId == RPM) && value > 0) sawReady = true
         when (signalId) {
             SPEED -> {
@@ -100,6 +105,9 @@ class TripStats(private val maxGapMs: Long = MAX_GAP_MS) {
         }
     }
 
+    /** The HV block fit so far (null until there is enough charge and discharge). */
+    fun hvBlocks(): BlockResistance.Result? = hvBlocks.result()
+
     fun summary(): Summary {
         val fuelL = if (sawMaf) fuelGrams / PETROL_G_PER_L else null
         return Summary(
@@ -113,6 +121,7 @@ class TripStats(private val maxGapMs: Long = MAX_GAP_MS) {
             idleRpmStdDev = if (idleRpm.n >= MIN_IDLE_READINGS) idleRpm.stdDev else null,
             maxCoolantC = maxCoolant,
             aux12vRestV = firstVoltage?.takeIf { !it.isNaN() && it < READY_ON_V },
+            hvBlocks = hvBlocks.result(),
         )
     }
 

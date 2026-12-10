@@ -7,6 +7,9 @@ import com.example.obd_aqua.data.db.TripDao
 import com.example.obd_aqua.data.db.TripEntity
 import com.example.obd_aqua.data.db.TripSource
 import com.example.obd_aqua.data.db.TripSummaryDao
+import com.example.obd_aqua.data.db.HvBlockDao
+import com.example.obd_aqua.data.db.HvBlockTripEntity
+import com.example.obd_aqua.health.hv.BlockResistance
 import com.example.obd_aqua.data.db.TripSummaryEntity
 import com.example.obd_aqua.di.ApplicationScope
 import com.example.obd_aqua.health.trip.TripStats
@@ -46,6 +49,7 @@ class TripRecorder @Inject constructor(
     private val sampleDao: SampleDao,
     private val summaryDao: TripSummaryDao,
     private val mode06Dao: Mode06Dao,
+    private val hvBlockDao: HvBlockDao,
     @ApplicationScope private val appScope: CoroutineScope,
 ) {
     private val _currentTripId = MutableStateFlow<Long?>(null)
@@ -56,6 +60,11 @@ class TripRecorder @Inject constructor(
     /** Each finished trip (not the dropped short ones), after its figures and summary are written. */
     val ended: SharedFlow<TripEntity> = _ended.asSharedFlow()
 
+    private val _hvBlocks = MutableStateFlow<BlockResistance.Result?>(null)
+    /** HV block resistance fitted so far on the trip being recorded (null until enough data). */
+    val hvBlocks: StateFlow<BlockResistance.Result?> = _hvBlocks.asStateFlow()
+    private var hvBlocksAtMs = 0L
+
     private val lock = Mutex()
     private val tracker = TripTracker()
     private var stats = TripStats()
@@ -65,6 +74,7 @@ class TripRecorder @Inject constructor(
     init {
         appScope.launch {
             closeLeftovers()
+            backfillHvBlocks()
             launch(start = CoroutineStart.UNDISPATCHED) { manager.readings.collect { onReadings(it) } }
             launch {
                 while (true) {
@@ -92,11 +102,16 @@ class TripRecorder @Inject constructor(
                 val entity = TripEntity(startMs = started.startMs, source = source, sessionId = status.sessionId)
                 trip = entity.copy(id = tripDao.insert(entity))
                 stats = TripStats()
+                _hvBlocks.value = null
                 _currentTripId.value = trip!!.id
                 manager.logEvent("trip ${trip!!.id} started (${source.name.lowercase()})")
             }
             val id = trip?.id ?: continue
             stats.add(r.timestampMs, r.signalId, r.value)
+            if (r.signalId == BlockResistance.CURRENT && r.timestampMs - hvBlocksAtMs >= HV_BLOCKS_EVERY_MS) {
+                hvBlocksAtMs = r.timestampMs
+                _hvBlocks.value = stats.hvBlocks()
+            }
             buffer += SampleEntity(id, r.timestampMs, r.signalId, r.value)
         }
         if (buffer.size >= MAX_BUFFER) flushLocked()
@@ -151,8 +166,16 @@ class TripRecorder @Inject constructor(
                 ltftWarmAvg = s.ltftWarmAvg,
                 idleRpmStdDev = s.idleRpmStdDev,
                 aux12vRestV = s.aux12vRestV,
+                hvBlockSpreadRestV = s.hvBlocks?.spreadRestV,
             ),
         )
+        s.hvBlocks?.let { r ->
+            hvBlockDao.upsertAll(
+                (0 until BlockResistance.BLOCKS).map { k ->
+                    HvBlockTripEntity(open.id, k + 1, r.resistanceMOhm[k], r.restOffsetMv[k], r.pairs)
+                },
+            )
+        }
         _ended.tryEmit(finished)
         manager.logEvent(
             "trip ${open.id} ended ($reason): %.2f km, %.0f s engine on, EV share %s, %s L/100 km (estimate)".format(
@@ -160,6 +183,21 @@ class TripRecorder @Inject constructor(
                 s.avgConsumptionLPer100Km?.let { "%.1f".format(it) } ?: "-",
             ),
         )
+    }
+
+    /**
+     * Car trips recorded before the block fit existed (v0.7.0) get it from their stored samples, once.
+     * A trip without enough charge and discharge is looked at again at each start; there are few.
+     */
+    private suspend fun backfillHvBlocks() {
+        for (id in hvBlockDao.tripsToBackfill()) {
+            val rebuilt = TripStats()
+            sampleDao.forTrip(id).forEach { rebuilt.add(it.timestampMs, it.signalId, it.value) }
+            val r = rebuilt.hvBlocks() ?: continue
+            hvBlockDao.upsertAll((0 until BlockResistance.BLOCKS).map { k -> HvBlockTripEntity(id, k + 1, r.resistanceMOhm[k], r.restOffsetMv[k], r.pairs) })
+            summaryDao.get(id)?.let { summaryDao.upsert(it.copy(hvBlockSpreadRestV = r.spreadRestV)) }
+            manager.logEvent("trip $id: HV block resistance filled in from its samples (${r.pairs} readings)")
+        }
     }
 
     /** Trips left open when the process died: close them from their stored samples. */
@@ -173,6 +211,7 @@ class TripRecorder @Inject constructor(
     }
 
     companion object {
+        const val HV_BLOCKS_EVERY_MS = 5_000L
         const val FLUSH_MS = 1_500L
         const val MAX_BUFFER = 2_000
         const val MIN_TRIP_MS = 30_000L

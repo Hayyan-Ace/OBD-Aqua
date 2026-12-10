@@ -18,6 +18,9 @@ import com.example.obd_aqua.health.baseline.BaselineModel
 import com.example.obd_aqua.health.baseline.BaselineSignals
 import com.example.obd_aqua.health.baseline.RunningStats
 import com.example.obd_aqua.health.trend.Trends
+import com.example.obd_aqua.health.hv.BlockResistance
+import com.example.obd_aqua.health.hv.BlockTrend
+import com.example.obd_aqua.data.db.HvBlockDao
 import com.example.obd_aqua.obd.catalog.SignalCatalog
 import com.example.obd_aqua.obd.dtc.DtcDescriptions
 import com.example.obd_aqua.obd.dtc.DtcType
@@ -64,6 +67,7 @@ class HealthMonitor @Inject constructor(
     private val tripDao: TripDao,
     private val baselineDao: BaselineDao,
     private val summaryDao: TripSummaryDao,
+    private val hvBlockDao: HvBlockDao,
     private val sampleDao: SampleDao,
     private val notifier: AlertNotifier,
     @ApplicationScope private val appScope: CoroutineScope,
@@ -191,6 +195,17 @@ class HealthMonitor @Inject constructor(
         val history = all.filter { it.startMs < trip.startMs }.map { it.summary.figures() }
         val drafts = Trends.check(latest.figures(), history, settings.value, trip.endMs ?: trip.startMs)
         save(drafts, TripSource.CAR, forTrip = trip.id)
+        checkBlocks(trip)
+    }
+
+    /** HV block resistance across car trips, up to and including [trip] (only if it was measured). */
+    private suspend fun checkBlocks(trip: TripEntity) {
+        val byTrip = hvBlockDao.carHistory().filter { it.startMs <= trip.startMs }.groupBy { it.row.tripId }
+        if (trip.id !in byTrip) return
+        val series = byTrip.values.sortedBy { it.first().startMs }.map { rows ->
+            rows.sortedBy { it.row.block }.map { it.row.resistanceMOhm }.takeIf { it.size == BlockResistance.BLOCKS }
+        }
+        save(BlockTrend.check(series, settings.value, trip.endMs ?: trip.startMs), TripSource.CAR, forTrip = trip.id)
     }
 
     /**

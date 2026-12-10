@@ -43,5 +43,17 @@ object Migrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+    /** v5 (M4): per-trip HV block resistance. */
+    val MIGRATION_4_5 = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `hv_block_trip` (`tripId` INTEGER NOT NULL, `block` INTEGER NOT NULL, " +
+                    "`resistanceMOhm` REAL NOT NULL, `restOffsetMv` REAL NOT NULL, `pairs` INTEGER NOT NULL, " +
+                    "PRIMARY KEY(`tripId`, `block`), FOREIGN KEY(`tripId`) REFERENCES `trip`(`id`) " +
+                    "ON UPDATE NO ACTION ON DELETE CASCADE )",
+            )
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 }

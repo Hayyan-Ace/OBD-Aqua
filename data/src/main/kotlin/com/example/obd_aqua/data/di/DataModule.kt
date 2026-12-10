@@ -27,6 +27,7 @@ object DataModule {
     @Provides fun alertDao(db: AquaDatabase) = db.alertDao()
     @Provides fun baselineDao(db: AquaDatabase) = db.baselineDao()
     @Provides fun tripSummaryDao(db: AquaDatabase) = db.tripSummaryDao()
+    @Provides fun hvBlockDao(db: AquaDatabase) = db.hvBlockDao()
     @Provides fun dtcEventDao(db: AquaDatabase) = db.dtcEventDao()
     @Provides fun mode06Dao(db: AquaDatabase) = db.mode06Dao()
 }

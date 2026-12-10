@@ -57,4 +57,7 @@ data class HealthSettings(
     // Layer 4: trends
     val trendZ: Double = 2.0,
     val trendMinTrips: Int = 5,
+    /** HV block resistance trend: rise (mΩ against the pack) over the last [hvBlockRecentTrips] trips that alerts. */
+    val hvBlockRiseMOhm: Double = 3.0,
+    val hvBlockRecentTrips: Int = 3,
 )

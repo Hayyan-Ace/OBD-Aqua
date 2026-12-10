@@ -30,6 +30,7 @@ object Rules {
     const val FUEL_TRIM_LIMIT = "fuel_trim_limit"
     const val CATALYST_HOT = "catalyst_hot"
     const val HV_BLOCK_SPREAD = "hv_block_spread"
+    const val HV_BLOCK_RESISTANCE = "hv_block_resistance"
     const val HV_BATTERY_TEMP = "hv_battery_temp"
     const val BASELINE_ANOMALY = "baseline_anomaly"
     const val TREND = "trend"

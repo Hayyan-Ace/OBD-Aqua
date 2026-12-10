@@ -196,3 +196,36 @@ interface Mode06Dao {
     @Query("DELETE FROM mode06_result WHERE timeMs BETWEEN :fromMs AND :toMs")
     suspend fun deleteBetween(fromMs: Long, toMs: Long): Int
 }
+
+@Dao
+interface HvBlockDao {
+    @Upsert
+    suspend fun upsertAll(rows: List<HvBlockTripEntity>)
+
+    @Query("SELECT * FROM hv_block_trip WHERE tripId = :tripId ORDER BY block")
+    suspend fun forTrip(tripId: Long): List<HvBlockTripEntity>
+
+    @Query("SELECT * FROM hv_block_trip")
+    suspend fun all(): List<HvBlockTripEntity>
+
+    /** Finished car trips with HV block samples but no block rows (recorded before v0.7.0). */
+    @Query(
+        "SELECT trip.id FROM trip WHERE trip.source = 'CAR' AND trip.endMs IS NOT NULL " +
+            "AND EXISTS (SELECT 1 FROM sample WHERE sample.tripId = trip.id AND sample.signalId = 'hv_block_v_01') " +
+            "AND NOT EXISTS (SELECT 1 FROM hv_block_trip WHERE hv_block_trip.tripId = trip.id)",
+    )
+    suspend fun tripsToBackfill(): List<Long>
+
+    /** Finished car trips' block rows with their start times, oldest first (Layer 4 history). */
+    @Query(
+        "SELECT hv_block_trip.*, trip.startMs AS startMs FROM hv_block_trip JOIN trip ON trip.id = hv_block_trip.tripId " +
+            "WHERE trip.source = 'CAR' AND trip.endMs IS NOT NULL ORDER BY trip.startMs, hv_block_trip.block",
+    )
+    suspend fun carHistory(): List<HvBlockTripWithTime>
+
+    @Query(
+        "SELECT hv_block_trip.*, trip.startMs AS startMs FROM hv_block_trip JOIN trip ON trip.id = hv_block_trip.tripId " +
+            "WHERE trip.source = 'CAR' AND trip.endMs IS NOT NULL ORDER BY trip.startMs, hv_block_trip.block",
+    )
+    fun observeCarHistory(): Flow<List<HvBlockTripWithTime>>
+}

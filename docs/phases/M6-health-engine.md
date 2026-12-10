@@ -36,7 +36,7 @@ Never feed a Toyota signal into Layer 2 baselines until it is marked `verified: 
 - [x] Hysteresis and a per-signal cooldown to avoid alert spam
 - [x] Learning period: the first 10 drives or 5 h of engine-on time are learning only (Layer 1 still applies); UI shows learning progress per signal
 - [x] "This is normal" on each anomaly alert folds the window into the baseline and widens the bin's tolerance (`RunningStats.merge`)
-- [ ] Baseline first: long and short fuel trims, idle RPM standard deviation, MAF per engine revolution, timing advance at a given load, coolant warm-up slope, catalyst temperature, HV block spread, HV current vs pack voltage (internal-resistance proxy). **Partly:** fuel trims, MAF per revolution, timing (binned by load) and catalyst are learned; idle RPM spread is a Layer 4 trend; the coolant warm-up slope and the two HV ones are not done (HV waits for M4)
+- [ ] Baseline first: long and short fuel trims, idle RPM standard deviation, MAF per engine revolution, timing advance at a given load, coolant warm-up slope, catalyst temperature, HV block spread, HV current vs pack voltage (internal-resistance proxy). **Partly:** fuel trims, MAF per revolution, timing (binned by load) and catalyst are learned; idle RPM spread is a Layer 4 trend; the coolant warm-up slope is not done; HV block spread is a Layer 1 rule and the internal-resistance proxy is a per-block Layer 4 trend (M4, `hv/BlockTrend`)
 
 ### Layer 3: engine-start signature (experimental, last, behind a setting)
 - [ ] MG1 cranks the engine. For every start, record MG1 torque or speed and engine RPM until the RPM settles

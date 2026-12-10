@@ -37,7 +37,14 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.example.obd_aqua.data.db.HvBlockDao
+import com.example.obd_aqua.health.HealthSettings
+import com.example.obd_aqua.health.hv.BlockResistance
 import com.example.obd_aqua.obd.catalog.SignalCatalog
+import com.example.obd_aqua.trips.TripRecorder
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import com.example.obd_aqua.obd.poll.LivePoller
 import com.example.obd_aqua.obd.poll.Reading
 import com.example.obd_aqua.session.ConnectionManager
@@ -59,9 +66,23 @@ import kotlin.math.abs
 class HybridViewModel @Inject constructor(
     private val manager: ConnectionManager,
     val catalog: SignalCatalog,
+    trips: TripRecorder,
+    hvBlockDao: HvBlockDao,
 ) : ViewModel() {
     val status = manager.status
     val live = manager.live
+
+    /** This trip's block resistance fit, updated every few seconds while recording. */
+    val thisTrip: StateFlow<BlockResistance.Result?> = trips.hvBlocks
+
+    /** Per block: resistance per earlier car trip (mΩ against the pack), oldest first. */
+    val pastTrips: StateFlow<List<List<Double>>> = hvBlockDao.observeCarHistory()
+        .map { rows ->
+            rows.groupBy { it.row.tripId }.values.sortedBy { it.first().startMs }
+                .map { trip -> trip.sortedBy { it.row.block }.map { it.row.resistanceMOhm } }
+                .filter { it.size == BlockResistance.BLOCKS }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Recent values of the hybrid signals, since this screen was first opened. */
     private val _history = MutableStateFlow<Map<String, List<Pair<Long, Double>>>>(emptyMap())
@@ -99,6 +120,8 @@ fun HybridScreen(viewModel: HybridViewModel = hiltViewModel()) {
     val status by viewModel.status.collectAsStateWithLifecycle()
     val live by viewModel.live.collectAsStateWithLifecycle()
     val history by viewModel.history.collectAsStateWithLifecycle()
+    val thisTrip by viewModel.thisTrip.collectAsStateWithLifecycle()
+    val pastTrips by viewModel.pastTrips.collectAsStateWithLifecycle()
     val now by produceState(viewModel.now()) {
         while (true) {
             value = viewModel.now()
@@ -111,11 +134,20 @@ fun HybridScreen(viewModel: HybridViewModel = hiltViewModel()) {
     fun fresh(id: String) = r[id]?.takeIf { polling && now - it.timestampMs < HybridViewModel.STALE_MS }
 
     if (HybridViewModel.HYBRID_IDS.none { it in r }) {
-        Placeholder(
-            "Hybrid",
-            if (status.phase == Phase.CONNECTED) "Waiting for the hybrid ECU (7E2/7EA)…"
-            else "Connect to the car to see the HV battery blocks, current, temperatures and motor speeds.",
-        )
+        val waiting = if (status.phase == Phase.CONNECTED) "Waiting for the hybrid ECU (7E2/7EA)…"
+        else "Connect to the car to see the HV battery blocks, current, temperatures and motor speeds."
+        if (pastTrips.isEmpty()) {
+            Placeholder("Hybrid", waiting)
+        } else {
+            // Not live, but earlier drives' block resistance is still worth seeing.
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                HybridCard { Text(waiting, style = MaterialTheme.typography.bodyMedium) }
+                ResistanceCard(thisTrip, pastTrips)
+            }
+        }
         return
     }
 
@@ -139,6 +171,7 @@ fun HybridScreen(viewModel: HybridViewModel = hiltViewModel()) {
             history = selectedBlock?.let { history[it] }.orEmpty(),
             now = now,
         )
+        ResistanceCard(thisTrip, pastTrips)
         ValuesCard(
             "Temperatures",
             HybridViewModel.TEMPS.mapNotNull { id -> r[id]?.let { id to it } },
@@ -283,6 +316,67 @@ private fun BlocksCard(
         } else {
             Text(
                 "Tap a block to see its history.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+    }
+}
+
+/**
+ * Each block's internal resistance relative to the pack average (from [BlockResistance]): this trip so
+ * far, and the average over earlier car trips. A block that keeps rising gets a Watch alert (BlockTrend).
+ */
+@Composable
+private fun ResistanceCard(thisTrip: BlockResistance.Result?, pastTrips: List<List<Double>>) {
+    HybridCard {
+        Text("Block resistance", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "How much more (+) or less (−) each block's voltage moves with the current than the pack's average " +
+                "block, in mΩ. Rising resistance is how a NiMH block usually starts to age. You get an alert when " +
+                "a block keeps rising over ${HealthSettings().hvBlockRecentTrips} drives.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (thisTrip == null && pastTrips.isEmpty()) {
+            Text(
+                "Measured while driving, once the battery has both charged and discharged.",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            return@HybridCard
+        }
+        val usual = if (pastTrips.isEmpty()) null else List(BlockResistance.BLOCKS) { k -> pastTrips.map { it[k] }.average() }
+        val highest = (thisTrip?.resistanceMOhm ?: usual)?.let { v -> v.indices.maxBy { v[it] } }
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+            Text("Block", style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(56.dp))
+            Text("This drive", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+            Text(
+                if (usual == null) "Usual" else "Usual (${pastTrips.size} ${if (pastTrips.size == 1) "drive" else "drives"})",
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        for (k in 0 until BlockResistance.BLOCKS) {
+            val weight = if (k == highest) FontWeight.SemiBold else FontWeight.Normal
+            Row(Modifier.fillMaxWidth().padding(top = 2.dp)) {
+                Text("${k + 1}", style = Mono.copy(fontWeight = weight), modifier = Modifier.width(56.dp))
+                Text(
+                    thisTrip?.let { String.format(Locale.US, "%+.1f", it.resistanceMOhm[k]) } ?: "—",
+                    style = Mono.copy(fontWeight = weight),
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    usual?.let { String.format(Locale.US, "%+.1f", it[k]) } ?: "—",
+                    style = Mono.copy(fontWeight = weight),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        thisTrip?.let {
+            Text(
+                "This drive: ${it.pairs} readings" + (it.spreadRestV?.let { v -> String.format(Locale.US, ", spread at rest %.2f V", v) } ?: ""),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp),

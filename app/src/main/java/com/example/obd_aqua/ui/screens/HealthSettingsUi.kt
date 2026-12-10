@@ -49,6 +49,7 @@ private val THRESHOLDS = listOf(
     Threshold("Misfire rise per trip", "", { it.misfireRisePerTrip.toDouble() }, { s, v -> s.copy(misfireRisePerTrip = v.toInt()) }, 1.0..100.0),
     Threshold("HV block spread at rest", "V", { it.hvBlockSpreadRestV }, { s, v -> s.copy(hvBlockSpreadRestV = v) }, 0.1..2.0),
     Threshold("HV block spread under load", "V", { it.hvBlockSpreadLoadV }, { s, v -> s.copy(hvBlockSpreadLoadV = v) }, 0.2..3.0),
+    Threshold("HV block resistance rise", "mΩ", { it.hvBlockRiseMOhm }, { s, v -> s.copy(hvBlockRiseMOhm = v) }, 1.0..20.0),
     Threshold("HV battery too hot", "°C", { it.hvBatteryMaxC }, { s, v -> s.copy(hvBatteryMaxC = v) }, 35.0..70.0),
     Threshold("HV battery sensor spread", "°C", { it.hvBatterySpreadC }, { s, v -> s.copy(hvBatterySpreadC = v) }, 2.0..20.0),
     Threshold("Baseline anomaly at", "σ", { it.anomalyZ }, { s, v -> s.copy(anomalyZ = v) }, 2.5..10.0),

@@ -11,6 +11,7 @@ import com.example.obd_aqua.data.db.BaselineBinEntity
 import com.example.obd_aqua.data.db.TripEntity
 import com.example.obd_aqua.data.db.TripSource
 import com.example.obd_aqua.data.db.TripSummaryEntity
+import com.example.obd_aqua.data.db.HvBlockTripEntity
 import com.example.obd_aqua.elm.AdapterProfile
 import com.example.obd_aqua.health.HealthMonitor
 import com.example.obd_aqua.health.HealthPrefs
@@ -91,6 +92,10 @@ class Backup @Inject constructor(
         val startTimeToStableMs: Double? = null,
         val startPeakMg1: Double? = null,
         val aux12vRestV: Double? = null,
+        /** Added in v0.7 (M4): HV block resistance (mΩ) and rest offset (mV) per block 1–10. */
+        val hvBlockResistanceMOhm: List<Double>? = null,
+        val hvBlockRestOffsetMv: List<Double>? = null,
+        val hvBlockPairs: Int? = null,
     )
 
     data class Result(val baselines: Int, val trips: Int, val adapter: String?)
@@ -98,6 +103,7 @@ class Backup @Inject constructor(
     suspend fun write(uri: Uri): Result = withContext(Dispatchers.IO) {
         val saved = prefs.current()
         val summaries = db.tripSummaryDao().all().associateBy { it.tripId }
+        val blocks = db.hvBlockDao().all().groupBy { it.tripId }.mapValues { (_, rows) -> rows.sortedBy { it.block } }
         val file = File(
             createdAtMs = System.currentTimeMillis(),
             app = context.packageManager.getPackageInfo(context.packageName, 0).let { "${it.packageName} ${it.versionName}" },
@@ -112,6 +118,9 @@ class Backup @Inject constructor(
                     t.alertCount, t.sessionId,
                     listOf(s?.misfireEwmaCyl1, s?.misfireEwmaCyl2, s?.misfireEwmaCyl3, s?.misfireEwmaCyl4),
                     s?.ltftWarmAvg, s?.idleRpmStdDev, s?.hvBlockSpreadRestV, s?.startTimeToStableMs, s?.startPeakMg1, s?.aux12vRestV,
+                    hvBlockResistanceMOhm = blocks[t.id]?.map { it.resistanceMOhm },
+                    hvBlockRestOffsetMv = blocks[t.id]?.map { it.restOffsetMv },
+                    hvBlockPairs = blocks[t.id]?.firstOrNull()?.pairs,
                 )
             },
         )
@@ -144,6 +153,11 @@ class Backup @Inject constructor(
                         t.hvBlockSpreadRestV, t.startTimeToStableMs, t.startPeakMg1, t.aux12vRestV,
                     ),
                 )
+                val r = t.hvBlockResistanceMOhm
+                val o = t.hvBlockRestOffsetMv
+                if (r != null && o != null && r.size == o.size) {
+                    db.hvBlockDao().upsertAll(r.indices.map { k -> HvBlockTripEntity(id, k + 1, r[k], o[k], t.hvBlockPairs ?: 0) })
+                }
                 trips++
             }
         }

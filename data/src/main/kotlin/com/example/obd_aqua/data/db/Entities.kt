@@ -1,6 +1,7 @@
 package com.example.obd_aqua.data.db
 
 import androidx.room.ColumnInfo
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -107,6 +108,31 @@ data class TripSummaryEntity(
     val startTimeToStableMs: Double? = null,
     val startPeakMg1: Double? = null,
     val aux12vRestV: Double? = null,
+)
+
+/**
+ * One HV battery block on one trip (v5, M4): its internal resistance relative to the pack average and
+ * its voltage difference at 0 A, fitted from the trip's block voltages against the pack current.
+ */
+@Entity(
+    tableName = "hv_block_trip",
+    primaryKeys = ["tripId", "block"],
+    foreignKeys = [ForeignKey(entity = TripEntity::class, parentColumns = ["id"], childColumns = ["tripId"], onDelete = ForeignKey.CASCADE)],
+)
+data class HvBlockTripEntity(
+    val tripId: Long,
+    /** 1–10. */
+    val block: Int,
+    val resistanceMOhm: Double,
+    val restOffsetMv: Double,
+    /** Block/current reading pairs the fit used. */
+    val pairs: Int,
+)
+
+/** An [HvBlockTripEntity] with its trip's start time. */
+data class HvBlockTripWithTime(
+    @Embedded val row: HvBlockTripEntity,
+    val startMs: Long,
 )
 
 /** A trouble code as read, with its freeze frame (service 02) when there is one. */

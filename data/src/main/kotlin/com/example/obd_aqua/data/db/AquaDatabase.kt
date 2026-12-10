@@ -12,8 +12,9 @@ import androidx.room.RoomDatabase
         TripSummaryEntity::class,
         DtcEventEntity::class,
         Mode06ResultEntity::class,
+        HvBlockTripEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class AquaDatabase : RoomDatabase() {
@@ -24,6 +25,7 @@ abstract class AquaDatabase : RoomDatabase() {
     abstract fun tripSummaryDao(): TripSummaryDao
     abstract fun dtcEventDao(): DtcEventDao
     abstract fun mode06Dao(): Mode06Dao
+    abstract fun hvBlockDao(): HvBlockDao
 
     companion object {
         const val NAME = "aqua.db"
