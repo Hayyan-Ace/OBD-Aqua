@@ -77,7 +77,7 @@ class HealthViewModel @Inject constructor(
 private val Mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 15.sp)
 
 @Composable
-fun HealthScreen(viewModel: HealthViewModel = hiltViewModel()) {
+fun HealthScreen(onShowOnCar: (String) -> Unit = {}, viewModel: HealthViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val status by viewModel.status.collectAsStateWithLifecycle()
     val live by viewModel.live.collectAsStateWithLifecycle()
@@ -103,6 +103,7 @@ fun HealthScreen(viewModel: HealthViewModel = hiltViewModel()) {
                     accent = AlertColors.warning,
                     newCodes = state.newCodes,
                     descriptions = viewModel.descriptions,
+                    onShowOnCar = onShowOnCar,
                 )
             }
         }
@@ -115,6 +116,7 @@ fun HealthScreen(viewModel: HealthViewModel = hiltViewModel()) {
                     accent = AlertColors.critical,
                     newCodes = state.newCodes,
                     descriptions = viewModel.descriptions,
+                    onShowOnCar = onShowOnCar,
                 )
             }
         }
@@ -127,6 +129,7 @@ fun HealthScreen(viewModel: HealthViewModel = hiltViewModel()) {
                     accent = AlertColors.watch,
                     newCodes = state.newCodes,
                     descriptions = viewModel.descriptions,
+                    onShowOnCar = onShowOnCar,
                 )
             }
         }
@@ -252,6 +255,7 @@ private fun CodeSection(
     accent: Color,
     newCodes: Set<String>,
     descriptions: DtcDescriptions,
+    onShowOnCar: (String) -> Unit,
 ) {
     SectionCard(title, accent = if (read.codes.isEmpty()) null else accent) {
         Text(explanation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -275,6 +279,7 @@ private fun CodeSection(
                 }
                 Text(entry?.text ?: DtcDescriptions.category(code), style = MaterialTheme.typography.bodyLarge)
                 entry?.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                TextButton(onClick = { onShowOnCar(code) }, contentPadding = PaddingValues(0.dp)) { Text("Show on car") }
             }
         }
     }

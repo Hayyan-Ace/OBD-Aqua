@@ -3,6 +3,7 @@ package com.example.obd_aqua.ui.nav
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Settings
@@ -19,6 +20,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object DebugRoute
 @Serializable data object SettingsRoute
 @Serializable data class TripRoute(val id: Long)
+/** The 3D x-ray view; [code] highlights the parts that trouble code points to. */
+@Serializable data class XrayRoute(val code: String? = null)
 
 /** A screen reachable from the bottom bar or the top bar. */
 data class Destination(val route: Any, val label: String, val icon: ImageVector)
@@ -31,6 +34,7 @@ val BottomDestinations = listOf(
 )
 
 val TopBarDestinations = listOf(
+    Destination(XrayRoute(), "X-ray", Icons.Filled.DirectionsCar),
     Destination(ConnectRoute, "Connect", Icons.Filled.Bluetooth),
     Destination(DebugRoute, "Debug", Icons.Filled.Terminal),
     Destination(SettingsRoute, "Settings", Icons.Filled.Settings),

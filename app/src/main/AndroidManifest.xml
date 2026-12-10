@@ -18,6 +18,11 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- SceneView (the 3D x-ray view) declares these for remote models and haptics. The model is a
+         local asset and nothing here vibrates, so the app stays offline as before. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.VIBRATE" tools:node="remove" />
+
     <application
         android:name=".AquaApp"
         android:allowBackup="true"

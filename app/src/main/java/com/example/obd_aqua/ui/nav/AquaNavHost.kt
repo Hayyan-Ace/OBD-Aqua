@@ -34,6 +34,7 @@ import com.example.obd_aqua.ui.screens.HybridScreen
 import com.example.obd_aqua.ui.screens.SettingsScreen
 import com.example.obd_aqua.ui.screens.TripDetailScreen
 import com.example.obd_aqua.ui.screens.TripsScreen
+import com.example.obd_aqua.ui.screens.XrayScreen
 import com.example.obd_aqua.session.ConnectionManager
 import com.example.obd_aqua.ui.theme.AlertColors
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -103,12 +104,15 @@ fun AquaNavHost(viewModel: NavViewModel = hiltViewModel()) {
                 DashboardScreen(onOpenConnect = { navController.navigate(ConnectRoute) { launchSingleTop = true } })
             }
             composable<HybridRoute> { HybridScreen() }
-            composable<HealthRoute> { HealthScreen() }
+            composable<HealthRoute> {
+                HealthScreen(onShowOnCar = { code -> navController.navigate(XrayRoute(code)) })
+            }
             composable<TripsRoute> { TripsScreen(onOpenTrip = { navController.navigate(TripRoute(it)) }) }
             composable<TripRoute> { TripDetailScreen(onDeleted = { navController.popBackStack() }) }
             composable<ConnectRoute> { ConnectScreen() }
             composable<DebugRoute> { DebugScreen() }
             composable<SettingsRoute> { SettingsScreen() }
+            composable<XrayRoute> { XrayScreen() }
         }
     }
 }

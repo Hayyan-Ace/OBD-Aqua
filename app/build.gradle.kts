@@ -51,6 +51,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.datastore.preferences)
+    implementation(libs.sceneview)
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
