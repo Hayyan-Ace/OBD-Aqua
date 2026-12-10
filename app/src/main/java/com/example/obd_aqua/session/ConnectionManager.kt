@@ -516,8 +516,28 @@ class ConnectionManager @Inject constructor(
         const val MAX_FRAMES = 500
         const val MAX_TERMINAL = 300
 
-        /** The M1 car test, in order. */
-        val M1_TEST = listOf("ATZ", "ATI", "AT@1", "ATRV", "ATSP0", "0100", "ATDPN")
+        /**
+         * The adapter check, in order. No `ATZ`: the v1.5 clone sometimes doesn't answer it from the
+         * terminal (car log 2026-12-09), and `ATI` gives the same banner.
+         */
+        val M1_TEST = listOf("ATI", "AT@1", "ATRV", "ATDPN", "0100", "0142")
+
+        /**
+         * Can this adapter reach one ECU? The clone said OK to ATSH/ATCRA and changed nothing (car log
+         * 2026-12-09). Tries the header with and without spaces, the CAN filter and mask instead of
+         * ATCRA, then the Toyota service 21 blocks for M4, addressed and broadcast. All read-only;
+         * the last `0100` shows both ECUs answer again; the session re-initialises afterwards.
+         */
+        val ADDRESSING_TEST = listOf(
+            "ATSH7E0", "0100",
+            "ATSH 7E0", "0100",
+            "ATSH7DF", "ATCF7E8", "ATCM7FF", "0100",
+            "ATAR", "ATSH7E0", "2101",
+            "ATSH7E2", "2181", "2187", "2198",
+            "ATSH7DF", "2181", "2101",
+            // Open the mask again (it would hide 7EA) and back to defaults before the re-init.
+            "ATCM000", "ATD", "0100",
+        )
 
         /**
          * Terminal commands get more room than the spec's 1.5 s: the first OBD request after

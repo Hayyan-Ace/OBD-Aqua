@@ -46,8 +46,59 @@ class ElmSessionTest {
         assertEquals("A6", profile.protocol)
         assertEquals("6", profile.pinnableProtocol)
         assertTrue(profile.craSupported)
-        assertEquals(ElmSession.PROBE, profile.entries.map { it.command })
+        assertEquals(ElmSession.PROBE, profile.entries.take(ElmSession.PROBE.size).map { it.command })
+        assertEquals(ProbeOutcome.OK, profile.outcome(AdapterProfile.HEADER_TEST))
+        assertEquals(ProbeOutcome.OK, profile.outcome(AdapterProfile.FILTER_TEST))
+        assertEquals(ProbeOutcome.OK, profile.outcome(AdapterProfile.COUNT_TEST))
+        assertTrue(profile.headerSwitchWorks)
+        assertTrue(profile.responseCountWorks)
+        assertEquals(AdapterProfile.VERSION, profile.version)
         assertEquals(ElmSession.DEFAULT_HEADER, r.session.currentHeader)
+    }
+
+    @Test
+    fun `clone that says OK to ATSH and ATCRA but ignores them is caught by the probe`() = runTest {
+        // The developer's v1.5 clone, car log 2026-12-09.
+        val r = rig(SimulatedElm327.Config(ignoresHeaderAndFilter = true))
+        assertTrue(r.session.ensureReady())
+        val profile = saved.last()
+        assertEquals(ProbeOutcome.OK, profile.outcome("ATCRA7EA"))
+        assertEquals(ProbeOutcome.IGNORED, profile.outcome(AdapterProfile.HEADER_TEST))
+        assertEquals(ProbeOutcome.IGNORED, profile.outcome(AdapterProfile.FILTER_TEST))
+        assertFalse(profile.headerSwitchWorks)
+        assertFalse(profile.craSupported)
+        assertTrue("ATSH ignored" in profile.summary())
+        // A physical request still gets only its ECU, filtered in software, without an ATSH round trip.
+        events.clear()
+        assertEquals(listOf("7EA"), r.session.request("7E2", "0100").messages().map { it.ecu })
+        assertTrue(events.any { "adapter ignores ATSH" in it })
+    }
+
+    @Test
+    fun `response count stops after the expected number of answers`() = runTest {
+        val r = rig()
+        r.session.ensureReady()
+        val both = r.session.request("7DF", "0100", expectedResponses = 2).messages()
+        assertEquals(listOf("7E8", "7EA"), both.map { it.ecu })
+        val first = r.session.request("7DF", "0100", expectedResponses = 1).messages()
+        assertEquals(1, first.size)
+    }
+
+    @Test
+    fun `adapter without response count gets plain requests`() = runTest {
+        val r = rig(SimulatedElm327.Config(responseCount = false))
+        r.session.ensureReady()
+        assertEquals(ProbeOutcome.REJECTED, saved.last().outcome(AdapterProfile.COUNT_TEST))
+        assertEquals(2, r.session.request("7DF", "0100", expectedResponses = 1).messages().size)
+    }
+
+    @Test
+    fun `profile from an older probe is probed again`() = runTest {
+        val old = AdapterProfile(protocol = "A6", entries = listOf(ProbeEntry("ATI", ProbeOutcome.ANSWERED, "x")))
+        val r = rig(profile = old)
+        assertTrue(r.session.ensureReady())
+        assertEquals(AdapterProfile.VERSION, saved.last().version)
+        assertTrue(events.any { it == "probe start" })
     }
 
     @Test
@@ -101,6 +152,7 @@ class ElmSessionTest {
             firmware = "ELM327 v2.1",
             protocol = "8",
             entries = listOf(ProbeEntry("ATI", ProbeOutcome.ANSWERED, "ELM327 v2.1")),
+            version = AdapterProfile.VERSION,
         )
         val r = rig(profile = known)
         repeat(ElmSession.WAKE_FAILURES_BEFORE_AUTO) { assertFalse(r.session.ensureReady()) }
@@ -111,9 +163,12 @@ class ElmSessionTest {
 
     @Test
     fun `saved protocol is pinned on the next connect`() = runTest {
-        val known = AdapterProfile(protocol = "A6", entries = listOf(ProbeEntry("ATI", ProbeOutcome.ANSWERED, "x")))
+        val known = AdapterProfile(
+            protocol = "A6", entries = listOf(ProbeEntry("ATI", ProbeOutcome.ANSWERED, "x")), version = AdapterProfile.VERSION,
+        )
         val r = rig(profile = known)
         assertTrue(r.session.ensureReady())
+        assertFalse(events.any { it == "probe start" })
         assertTrue(events.any { "protocol pinned 6" in it })
         // ATSP6 means no SEARCHING... on the first request.
         assertEquals("6", saved.last().protocol)
@@ -144,8 +199,11 @@ class ElmSessionTest {
 
     @Test
     fun `hung request times out, is interrupted, and the next one works`() = runTest {
-        // OBD request 1 is the bus wake; request 2 gets no answer at all.
-        val r = rig(SimulatedElm327.Config(silentEvery = 2))
+        // OBD request 1 is the bus wake; request 2 gets no answer at all. A current profile: no probe.
+        val known = AdapterProfile(
+            protocol = "A6", entries = listOf(ProbeEntry("ATI", ProbeOutcome.ANSWERED, "x")), version = AdapterProfile.VERSION,
+        )
+        val r = rig(SimulatedElm327.Config(silentEvery = 2), profile = known)
         r.session.ensureReady()
         assertEquals(ObdResult.LinkFailure(ElmReply.Outcome.TimedOut), r.session.request("7DF", "010D"))
         r.session.request("7DF", "010D").messages()

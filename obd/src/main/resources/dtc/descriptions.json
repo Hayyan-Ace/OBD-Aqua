@@ -272,6 +272,23 @@
    "source": "SAE J2012"
   },
   {
+   "code": "P043E",
+   "text": "Evaporative emission system leak detection reference orifice low flow",
+   "source": "SAE J2012",
+   "note": "Toyota leak-check module (pump, vent valve and pressure sensor in one unit at the canister)."
+  },
+  {
+   "code": "P043F",
+   "text": "Evaporative emission system leak detection reference orifice high flow",
+   "source": "SAE J2012",
+   "note": "Toyota leak-check module (pump, vent valve and pressure sensor in one unit at the canister)."
+  },
+  {
+   "code": "P0440",
+   "text": "Evaporative emission system malfunction",
+   "source": "SAE J2012"
+  },
+  {
    "code": "P0441",
    "text": "Evaporative emission system incorrect purge flow",
    "source": "SAE J2012"
@@ -282,13 +299,51 @@
    "source": "SAE J2012"
   },
   {
+   "code": "P0443",
+   "text": "Evaporative emission system purge control valve circuit",
+   "source": "SAE J2012",
+   "note": "Toyota: the purge VSV (vacuum switching valve) circuit is open or shorted, as seen by the engine ECU. Check the VSV connector and wiring first, then the valve's resistance. The engine runs normally; it affects emissions and the EVAP monitor, and keeps the check-engine light on."
+  },
+  {
+   "code": "P0444",
+   "text": "Evaporative emission system purge control valve circuit open",
+   "source": "SAE J2012",
+   "note": "Toyota EVAP: the purge VSV sits between the charcoal canister and the intake. Check its connector and wiring before replacing the valve."
+  },
+  {
+   "code": "P0445",
+   "text": "Evaporative emission system purge control valve circuit shorted",
+   "source": "SAE J2012",
+   "note": "Toyota EVAP: the purge VSV sits between the charcoal canister and the intake. Check its connector and wiring before replacing the valve."
+  },
+  {
    "code": "P0446",
    "text": "Evaporative emission system vent control circuit",
    "source": "SAE J2012"
   },
   {
+   "code": "P0450",
+   "text": "Evaporative emission system pressure sensor/switch circuit",
+   "source": "SAE J2012"
+  },
+  {
    "code": "P0451",
    "text": "Evaporative emission system pressure sensor range/performance",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0452",
+   "text": "Evaporative emission system pressure sensor/switch low",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0453",
+   "text": "Evaporative emission system pressure sensor/switch high",
+   "source": "SAE J2012"
+  },
+  {
+   "code": "P0454",
+   "text": "Evaporative emission system pressure sensor/switch intermittent",
    "source": "SAE J2012"
   },
   {
@@ -600,6 +655,30 @@
    "code": "P2253",
    "text": "Oxygen (A/F) sensor negative current control circuit high (bank 1, sensor 1)",
    "source": "SAE J2012"
+  },
+  {
+   "code": "P2401",
+   "text": "Evaporative emission system leak detection pump control circuit low",
+   "source": "SAE J2012",
+   "note": "Toyota leak-check module."
+  },
+  {
+   "code": "P2402",
+   "text": "Evaporative emission system leak detection pump control circuit high",
+   "source": "SAE J2012",
+   "note": "Toyota leak-check module."
+  },
+  {
+   "code": "P2419",
+   "text": "Evaporative emission system switching valve control circuit low",
+   "source": "SAE J2012",
+   "note": "Toyota leak-check module vent valve."
+  },
+  {
+   "code": "P2420",
+   "text": "Evaporative emission system switching valve control circuit high",
+   "source": "SAE J2012",
+   "note": "Toyota leak-check module vent valve."
   },
   {
    "code": "P2601",

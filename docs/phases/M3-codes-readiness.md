@@ -62,3 +62,5 @@ Toyota's own DTC read on `7E2` and `7E3` for non-emission hybrid codes. Verify t
 ## Open questions this answers
 
 Whether Mode 06 `A2`–`A5` answer through this adapter on this ECU.
+
+**First answer (car log 2026-12-09):** `7E8` answers `0600` with an empty bitmap (`46 00 00 00 00 00`), so it announces no Mode 06 tests; likely a Japanese-market (JOBD) ECU. Since v0.5 the app asks `06A2`–`06A5` once directly when the bitmap is empty; the next log shows if they answer anyway. If not, the M6 misfire rule needs another source (Toyota service 21 on `7E0`, open question 6). Codes, pending codes and the freeze frame read fine (`P0443`). Permanent codes (`0A`) get no answer: not supported on this car.

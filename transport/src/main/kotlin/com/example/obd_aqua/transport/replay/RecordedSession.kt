@@ -28,6 +28,8 @@ class RecordedSession(
         val replyAfterMs: Long,
     ) {
         val isAt: Boolean get() = command.startsWith("AT")
+        /** [command] without an ELM327 response count (`01042` → `0104`). */
+        val request: String get() = requestOf(command)
         val hasPrompt: Boolean get() = reply.contains('>'.code.toByte())
         val replyText: String get() = String(reply, Charsets.ISO_8859_1)
         override fun toString() = "Exchange($txMs $canHeader $command -> ${FrameEscaping.escape(reply)})"
@@ -43,6 +45,15 @@ class RecordedSession(
 
     companion object {
         const val DEFAULT_HEADER = "7DF"
+
+        /**
+         * An OBD request with an odd number of hex digits ends in an ELM327 response count
+         * (`01042`: return after 2 answers); the request itself is the even part.
+         */
+        fun requestOf(command: String): String =
+            if (!command.startsWith("AT") && command.length % 2 == 1 && command.length >= 3 &&
+                command.all { it in "0123456789ABCDEF" }
+            ) command.dropLast(1) else command
 
         fun read(files: List<File>): RecordedSession =
             parse(files.asSequence().flatMap { f -> f.bufferedReader(Charsets.UTF_8).useLines { it.toList() } })

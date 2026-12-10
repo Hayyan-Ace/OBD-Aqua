@@ -7,10 +7,14 @@ import com.example.obd_aqua.obd.catalog.SignalDefinition
  * Decides which request to send next. Each request (one header + request, which may feed several
  * signals) has a period from its fastest signal's tier and is due one period after it was last sent.
  *
- * The next request is the most overdue one, preferring the current header so header switches
- * (a round trip each) are grouped, until a request on another header is [HEADER_GRACE_MS] late.
- * When the link is too slow for every period, all requests slow down together and none starves:
- * a slow-tier request still comes up once its due time is oldest.
+ * The next request is the one most overdue *relative to its period* (time since last sent ÷
+ * period), preferring the current header so header switches (a round trip each) are grouped, until
+ * a request on another header is [HEADER_GRACE_MS] late. When the link is too slow for every period,
+ * each request keeps a share proportional to its rate: fast signals stay about three times as fresh
+ * as medium ones, and nothing starves because every ratio keeps growing while it waits.
+ *
+ * (Before v0.5 it picked the oldest due time. On the car, when the adapter slowed to ~3 requests/s,
+ * that degraded to a plain round robin and speed and RPM refreshed only every 4 s.)
  */
 class PollScheduler(private val periods: Map<PollTier, Long> = DEFAULT_PERIODS_MS) {
 
@@ -64,11 +68,17 @@ class PollScheduler(private val periods: Map<PollTier, Long> = DEFAULT_PERIODS_M
         val due = entries.mapNotNull { e -> dueAt(e)?.takeIf { it <= nowMs }?.let { e to it } }
         if (due.isEmpty()) return null
         due.forEach { (e, _) -> if (e.lastPolledMs == null && e.waitingSinceMs == null) e.waitingSinceMs = nowMs }
-        val oldest = due.minBy { it.second }
+        // Never-polled requests first (in the order they were listed), then by lateness ratio.
+        fun urgency(e: Entry): Double {
+            val last = e.lastPolledMs ?: return Double.MAX_VALUE
+            return (nowMs - last).toDouble() / periodOf(e.item)!!
+        }
+        val best = due.maxBy { urgency(it.first) }
         // Stay on the current header unless a request elsewhere has waited too long.
-        val waited = nowMs - if (oldest.second == NEVER_POLLED) oldest.first.waitingSinceMs!! else oldest.second
-        if (oldest.first.item.header == currentHeader || waited > HEADER_GRACE_MS) return oldest.first.item
-        return due.filter { it.first.item.header == currentHeader }.minByOrNull { it.second }?.first?.item ?: oldest.first.item
+        val waited = nowMs - if (best.second == NEVER_POLLED) best.first.waitingSinceMs!! else best.second
+        if (best.first.item.header == currentHeader || waited > HEADER_GRACE_MS) return best.first.item
+        return due.filter { it.first.item.header == currentHeader }.maxByOrNull { urgency(it.first) }?.first?.item
+            ?: best.first.item
     }
 
     /** When the next request becomes due, or null if nothing is polled. */

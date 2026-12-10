@@ -65,9 +65,24 @@ class PollSchedulerTest {
         val s = PollScheduler().apply { setItems(PollScheduler.itemsFor(listOf(rpm, speed, blocks) + many) { true }) }
         // 200 ms per request = 5 requests/s for a demand of 6 + 10 + 0.07 per second.
         val counts = simulate(s, durationMs = 120_000, requestMs = 200)
-        assertTrue(counts.getValue("2181") >= 4, "slow tier starved: $counts")
+        // Proportional shares: at ~3x overload a 15 s request comes round about every 45 s.
+        assertTrue(counts.getValue("2181") >= 2, "slow tier starved: $counts")
         many.forEach { assertTrue(counts.getValue(it.request) >= 20, "medium starved: $counts") }
         assertTrue(counts.getValue("010C") > counts.getValue("0120"), "fast should still beat medium: $counts")
+    }
+
+    @Test
+    fun `overloaded link keeps fast signals about three times fresher than medium`() {
+        // The car log of 2026-12-09: after a stray frame the adapter took ~335 ms per request.
+        val medium = (0 until 6).map { def("m$it", "01%02X".format(0x20 + it), PollTier.MEDIUM) }
+        val load = def("load", "0104", PollTier.FAST)
+        val s = PollScheduler().apply { setItems(PollScheduler.itemsFor(listOf(rpm, speed, load) + medium) { true }) }
+        val counts = simulate(s, durationMs = 60_000, requestMs = 335)
+        val fast = counts.getValue("010D").toDouble()
+        val slow = counts.getValue("0120").toDouble()
+        assertEquals(3.0, fast / slow, 0.5, "fast/medium ratio: $counts")
+        // 60 s / 335 ms = 179 requests; speed's share is 3/15 of them, about one every 1.7 s.
+        assertTrue(fast >= 33, "speed polled too rarely: $counts")
     }
 
     @Test

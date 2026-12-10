@@ -199,7 +199,7 @@ class DiagnosticsManager @Inject constructor(
         }
         manager.logEvent(
             "diagnostics: codes " + reads.entries.joinToString(" | ") { (type, read) ->
-                "${type.name.lowercase()} ${read.codes.ifEmpty { listOf("none") }.joinToString(" ")}" + (read.error?.let { " (error $it)" } ?: "")
+                "${type.name.lowercase()} ${read.codes.ifEmpty { listOf(if (read.noAnswer) "no answer" else "none") }.joinToString(" ")}" + (read.error?.let { " (error $it)" } ?: "")
             },
         )
         _state.update {

@@ -122,7 +122,7 @@ fun HealthScreen(viewModel: HealthViewModel = hiltViewModel()) {
             item {
                 CodeSection(
                     title = "Permanent codes",
-                    explanation = if (permanent.codes.isEmpty()) "None." else "Only the ECU can clear these, after the fault stops showing over several drive cycles.",
+                    explanation = if (permanent.noAnswer) "No ECU answers this request: the car most likely doesn't support permanent codes (common on Japanese-market cars)." else if (permanent.codes.isEmpty()) "None." else "Only the ECU can clear these, after the fault stops showing over several drive cycles.",
                     read = permanent,
                     accent = AlertColors.watch,
                     newCodes = state.newCodes,

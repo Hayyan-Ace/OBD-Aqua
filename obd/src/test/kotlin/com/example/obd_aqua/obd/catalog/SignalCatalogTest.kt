@@ -18,7 +18,10 @@ class SignalCatalogTest {
     @Test
     fun `bundled standard catalog loads`() {
         assertEquals(15, catalog.signals.size)
-        assertTrue(catalog.signals.none { it.verified }, "Nothing is verified until a car log confirms it")
+        // Spec rule 4: a signal is verified only by a car log, and the note says which one.
+        catalog.signals.filter { it.verified }.forEach {
+            assertTrue(it.notes?.contains("car log") == true, "${it.id} is verified without naming the car log")
+        }
     }
 
     @Test

@@ -166,7 +166,8 @@ class ReplayTransport(
         }
         val past = list.getOrNull(before)
         val next = list.getOrNull(before + 1)
-        if (command.startsWith("AT")) return past ?: next
+        // AT replies and the supported-PID bitmaps (0100, 0120 …) don't change during a drive.
+        if (command.startsWith("AT") || isStatic(RecordedSession.requestOf(command))) return past ?: next
         return when {
             past != null && now - past.txMs <= maxGapMs -> past
             next != null && next.txMs - now <= maxGapMs -> next
@@ -174,8 +175,14 @@ class ReplayTransport(
         }
     }
 
+    private fun isStatic(request: String): Boolean {
+        if (request.length != 4 || !request.startsWith("01") && !request.startsWith("06") && !request.startsWith("09")) return false
+        val pid = request.substring(2).toIntOrNull(16) ?: return false
+        return pid % 0x20 == 0
+    }
+
     private fun keyOf(header: String?, command: String) =
-        if (command.startsWith("AT")) command else "$header $command"
+        if (command.startsWith("AT")) command else "$header ${RecordedSession.requestOf(command)}"
 
     private fun fallback(command: String) = if (command.startsWith("AT")) "OK\r\r>" else "NO DATA\r\r>"
 

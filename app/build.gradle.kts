@@ -16,8 +16,8 @@ android {
         applicationId = "com.example.obd_aqua"
         minSdk = 31
         targetSdk = 37
-        versionCode = 5
-        versionName = "0.4.0-m5"
+        versionCode = 6
+        versionName = "0.5.0"
     }
 
     buildTypes {

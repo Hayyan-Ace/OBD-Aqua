@@ -6,20 +6,20 @@ A personal, sideloaded Android app that reads live data from a **2013 Toyota Aqu
 - **Per-milestone requirements:** [`docs/phases/`](docs/phases/). Reference formats are in [`docs/reference/`](docs/reference/).
 - **Repo:** `git@github.com:Hayyan-Ace/OBD-Aqua.git`, branch `main`.
 
-## Status (2026-12-09)
+## Status (2026-12-10)
 
 | Milestone | State | Notes |
 | --- | --- | --- |
 | [M0 Scaffold](docs/phases/M0-scaffold.md) | Done | Modules, Hilt, Compose shell, Room schema v1, catalog JSON, JVM tests |
-| [M1 Transport and terminal](docs/phases/M1-transport-terminal.md) | Built, **waiting on the car test** | Installed on the phone; no adapter connected yet |
-| [M2 ELM session and live data](docs/phases/M2-elm-session-live-data.md) | Built against the demo adapter, **waiting on the car test** | v0.2.0-m2 installed. Tier tuning and the screen boost wait for real throughput numbers |
-| [M3 Codes and readiness](docs/phases/M3-codes-readiness.md) | Built against the demo adapter, **waiting on the car test** | v0.3.0-m3 installed. End-of-trip Mode 06 read waits for M5 trips |
+| [M1 Transport and terminal](docs/phases/M1-transport-terminal.md) | Done: first car test 2026-12-09 | Results in the M1 doc ("Car test results") |
+| [M2 ELM session and live data](docs/phases/M2-elm-session-live-data.md) | Done: works on the car | v0.5.0 fixes from the car log (probe by effect, response count, slow-reply watchdog, rate-share scheduler). The screen boost still has no caller |
+| [M3 Codes and readiness](docs/phases/M3-codes-readiness.md) | Done: codes, freeze frame and readiness confirmed on the car (`P0443`) | Mode 06 bitmap is empty on this ECU; v0.5 asks `A2`–`A5` directly. Clear codes not tried on the car |
 | [M4 Toyota data](docs/phases/M4-toyota-data.md) | Planned | |
-| [M5 Trips, replay and export](docs/phases/M5-trips-replay-export.md) | Built against the demo adapter and replays, **waiting on car logs** | v0.4.0-m5 installed. Fixtures need car logs; restore not yet tried on the phone |
+| [M5 Trips, replay and export](docs/phases/M5-trips-replay-export.md) | Built; first car fixture added | Restore not yet tried on the phone |
 | [M6 Health engine](docs/phases/M6-health-engine.md) | Planned | |
 | [M7 Polish](docs/phases/M7-polish.md) | Planned | |
 
-**Immediate next step:** the developer runs the combined M1 + M2 + M3 car test (Connect, wait for "Live", Debug → Run M1 test, Health at idle, drive ~10 min, Health → Read now, Logs → share; steps in the M1 doc) and sends the zipped session log. It answers the adapter firmware, rejected AT commands, probe results, protocol, socket method, which ECUs answer Mode 01 and the real request rate. It also shows whether `7E8` reports Mode 06 misfire MIDs `A2`–`A5`. Record the answers in `docs/phases/M1-transport-terminal.md` under "Car test results" and tick or adjust the M2/M3 items. Each car log also goes into `obd/src/test/resources/fixtures/` as a regression fixture (see the M5 doc). Until then, work that doesn't depend on the adapter (M6 rule logic and alerts, M7 polish, the M4 discovery tooling) can go ahead against the demo adapter and replays; M4 decodes need car logs for the Toyota offsets.
+**Immediate next step:** the second car test with v0.5.0: connect and drive, then Debug → **Addressing test** with the car READY, then Logs → share. It tells whether the response count and the slow-reply watchdog fix throughput, whether `06A2`–`06A5` answer directly, and above all whether this clone can reach the hybrid ECU's service 21 blocks at all. The clone says OK to `ATSH`/`ATCRA` and ignores them, which blocks M4 unless broadcast service 21 or the `ATCF`/`ATCM` filter works; otherwise M4 needs a better adapter. Record the answers in the M1 doc and add the log as a fixture. Work that doesn't depend on the adapter (M6 rule logic and alerts, M7 polish) can go ahead against replays of the car fixture.
 
 ## How to work on this project
 
@@ -113,7 +113,7 @@ Key files:
 | `ElmSession` shares one lock between the poller and the terminal | A terminal sequence runs with the adapter to itself. AT commands that change settings mark the session for re-init, which also re-reads the PID bitmaps. Read-only AT commands (`ATRV`, `ATI`, `AT@1`, `ATDP`, `ATDPN`, …) don't. |
 | `7F xx 78` handling: drop the pending frame if the real answer is in the same reply, else ask again (3 tries, 200 ms) | The ELM stops listening at the prompt, so a later answer would be lost. Re-asking a read-only request is harmless. |
 | Bus wake (`0100`) waits 10 s | The first request after `ATSP0` runs a protocol search. After 3 failed wakes with a pinned protocol, the session switches to `ATSP0` for the rest of the session. |
-| Scheduler: earliest-deadline-first with fixed tier periods (fast 333 ms, medium 1 s, slow 15 s) | Under overload every request slows together and none starves. Prefers the current header until another header's request is 1 s overdue (without the grace, header grouping starved other headers; caught by a test). Engine-only requests drop to 5 s while the engine is stopped. |
+| Scheduler: fixed tier periods (fast 333 ms, medium 1 s, slow 15 s); the next request is the one most overdue relative to its period | Under overload each request keeps a share proportional to its rate and none starves. (Earliest-deadline-first, before v0.5, became a round robin on the car at 3 req/s: speed every 4 s.) Prefers the current header until another header's request is 1 s overdue (without the grace, header grouping starved other headers; caught by a test). Engine-only requests drop to 5 s while the engine is stopped. |
 | Clear codes has exactly one path: Health dialog → `DiagnosticsManager.clearCodes()` → `ElmSession.clearCodes(userConfirmed = true)` | Spec rule 1. The button shows only while connected and is disabled while the car moves. The terminal still can't send `04` (policy). |
 | DTC descriptions as JSON data (145 codes for this engine and hybrid system), not the full SAE list | Same "definitions are data" rule as the catalog. Unknown codes show their SAE J2012 category. Toyota `P3xxx` texts are from Prius-family service info and carry a caution note: confirm with the Aqua manual. |
 | `DtcEvent`: one row per code per session (not per read) | Codes are re-read every 5 min; recording each read would fill the table with duplicates. "New" = never seen before in the table. |
@@ -139,21 +139,22 @@ Key files:
 - **`BLUETOOTH_SCAN`** is requested only to call `cancelDiscovery()` (declared `neverForLocation`). If denied, the cancel is skipped.
 - **USB debugging** had to be enabled on the phone (Developer options) before adb could see it.
 - **`adb shell pm grant` is blocked** on this OnePlus (needs "Disable permission monitoring" in Developer options). Runtime permission prompts have to be answered on the phone. Notifications were allowed for the app on 2026-12-09 while testing the session notification.
-- **The phone already has an "OBDII" device paired** (`01:23:45:67:89:BA`). It is probably the ELM327 clone; the address looks like a clone default.
+- **The adapter** is the paired "OBDII" (`01:23:45:67:89:BA`): an **ELM327 v1.5 clone** (sold as v2.1). It says `OK` to `ATSH` and `ATCRA` and ignores both, so every request is broadcast and replies are filtered by ECU in software (`AdapterProfile.headerSwitchWorks`). `ATRV` reads ~2.7 V high; use PID `0142`. `ATZ` is not a real reset and once didn't answer from the terminal. After a stray frame its adaptive timing got stuck at ~335 ms per reply (see the M1 doc).
 - **CAN only:** `ObdResponse` assumes CAN with `ATCAF1` (headers 3 or 8 hex digits). A non-CAN protocol with headers on would be mis-parsed. The Aqua is CAN, so this only matters if `ATDPN` says otherwise.
-- **Multi-PID Mode 01 requests** (`010C0D05…`) are not used yet. They could multiply throughput, but clones often get them wrong. Try them once real throughput is known.
+- **Multi-PID Mode 01 requests** (`010C0D05…`) are not used yet. They could multiply throughput, but clones often get them wrong. Try them after the response count has been tried on the car.
+- **Response count** (`01042`): sent only when the probe saw `01001` stop after one ECU. `ServicePolicy` allows a trailing count digit (1–F) on read services only; replay and `LogDecoder` strip it (`RecordedSession.requestOf`).
 
 ## Open questions (settle from car logs)
 
 From the spec. Record answers in the relevant phase doc.
 
-1. Adapter firmware string from `ATI` and `AT@1`, and which AT commands it rejects.
-2. Protocol reported by `ATDPN` (expected ISO 15765-4 CAN 11-bit 500 kbps, `ATSP6`).
-3. Whether `ATCRA` works, or replies must be filtered in software.
-4. Real throughput in requests per second (sets the poll tiers).
-5. Whether Mode 06 `A2`–`A5` answer through this adapter on this ECU.
+1. Adapter firmware string from `ATI` and `AT@1`, and which AT commands it rejects. **Answered:** `ELM327 v1.5` / `OBDII to RS232 Interpreter`; rejects nothing, but ignores `ATSH` and `ATCRA`.
+2. Protocol reported by `ATDPN` (expected ISO 15765-4 CAN 11-bit 500 kbps, `ATSP6`). **Answered:** `A6`.
+3. Whether `ATCRA` works, or replies must be filtered in software. **Answered:** software filter; `ATCRA` is ignored. `ATCF`/`ATCM` untested (Addressing test).
+4. Real throughput in requests per second (sets the poll tiers). **Answered:** ~12/s, ~3/s after the clone's timing got stuck.
+5. Whether Mode 06 `A2`–`A5` answer through this adapter on this ECU. **Partly:** the `0600` bitmap is empty; direct `06A2`–`06A5` untried.
 6. Whether `7E0` mode 21 exposes per-cylinder misfire counts, and where.
 7. Exact byte offsets for `2181 2187 2198 2161 2162` on this car, and the sign of current during regen.
 8. Whether `7E3` answers at all.
 9. Engine history: was it rebuilt or replaced after the piston failure? Baselines should start from after the repair.
-10. Which RFCOMM socket method this adapter accepts.
+10. Which RFCOMM socket method this adapter accepts. **Answered:** SECURE.

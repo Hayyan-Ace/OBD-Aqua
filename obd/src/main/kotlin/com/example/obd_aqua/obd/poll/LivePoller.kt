@@ -132,7 +132,7 @@ class LivePoller(
                 continue
             }
             scheduler.markPolled(item, now)
-            val result = requester.request(item.header, item.request)
+            val result = requester.request(item.header, item.request, expectedResponses = expectedResponses(item))
             val done = clock()
             record(item, result, done - now, done)
             when (result) {
@@ -151,6 +151,13 @@ class LivePoller(
                 }
             }
         }
+    }
+
+    /** How many ECUs said they support a broadcast Mode 01 PID; null when unknown. */
+    private fun expectedResponses(item: PollScheduler.Item): Int? {
+        if (item.header != "7DF" || item.request.length != 4 || !item.request.startsWith("01")) return null
+        val pid = item.request.substring(2).toIntOrNull(16) ?: return null
+        return _support.value?.ecusFor(pid)?.size?.takeIf { it > 0 }
     }
 
     private fun publish(item: PollScheduler.Item, result: ObdResult.Messages, now: Long) {

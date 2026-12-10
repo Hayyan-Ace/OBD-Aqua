@@ -62,22 +62,38 @@ M2 and M3 are built too, so one session in the car covers all three milestones.
 
 ## Car test results
 
-_Not run yet. Fill in from the log:_
+First car log: `session_20261209_221603` (2026-12-09, v0.4.0-m5, about 7 minutes of driving, 2470 requests). Kept as the regression fixture `obd/src/test/resources/fixtures/car_20261209_221603.log`.
 
 | Question | Answer | Log |
 | --- | --- | --- |
-| Socket method that worked | | |
-| `ATI` / `AT@1` firmware strings | | |
-| `ATRV` voltage (ignition on / READY) | | |
-| `0100` reply (supported PIDs 01–20) and timing | | |
-| `ATDPN` protocol | | |
-| Anything rejected with `?` | | |
-| Drops or reconnects | | |
-| Probe results (`EV probe` lines), `ATCRA` support | | |
-| ECUs answering `0100` and their PIDs (`EV supported PIDs`) | | |
-| Requests per second while polling | | |
-| Codes (stored, pending, permanent) and readiness | | |
-| Mode 06 MIDs from `7E8`; do `A2`–`A5` answer? | | |
+| Socket method that worked | `SECURE` (`createRfcommSocketToServiceRecord`), first try, connected in 1.9 s | `EV socket SECURE: connected` |
+| `ATI` / `AT@1` firmware strings | `ELM327 v1.5` / `OBDII to RS232 Interpreter`: a v1.5 clone, not v2.1 as sold. `ATZ` answers `OKELM327 v1.5` in ~90 ms, so it isn't a real reset | probe lines |
+| `ATRV` voltage (ignition on / READY) | 16.9–17.0 V while PID `0142` says 14.1–14.3 V: the clone's ATRV reads ~2.7 V high. Use `0142` | `ATRV` replies |
+| `0100` reply and timing | `7E8 41 00 BE 3F A8 13`, `7EA 41 00 98 3A 80 13`; ~140 ms | |
+| `ATDPN` protocol | `A6` (auto, found ISO 15765-4 CAN 11-bit 500 kbps), pinned with `ATSP6` after that | |
+| Anything rejected with `?` | Nothing. **But `ATSH` and `ATCRA` say `OK` and do nothing**: after `ATSH7E0` + `ATCRA7E8`, `020000` was answered by both `7E8` and `7EA`. Every request goes out broadcast; only the software filter kept values right | `020000` replies after `ATSH7E0` |
+| Drops or reconnects | None | |
+| Probe results, `ATCRA` support | v0.4 recorded "ATCRA works" from the `OK`; wrong (above). v0.5 probes by effect (`ATSH7E0 then 0100`, `ATCRA7E8 then 0100`, `01001`) | `EV probe` |
+| ECUs answering `0100` and their PIDs | `7E8` engine: 01 03 04 05 06 07 0B 0C 0D 0E 0F 10 11 13 15 1C 1F 20 21 24 2C 2E 30 31 33 34 3C 3E 40 42 43 44 45 47 4C 4D 4E. `7EA` hybrid: 01 04 05 0B 0C 0D 0F 11 1C 1F 20 21 30 31 33 40 42 46 49 4A 4D 4E 5B 60 65. `7E9` sent one stray frame | `EV supported PIDs` |
+| Requests per second while polling | ~12/s (median 75 ms) for the first 160 s. Then, right after a duplicated frame and a stray `7E9` frame, **every request took ~335 ms (~3/s) until the end**: the clone's adaptive timing stuck on a long wait | latency per 20 s window |
+| Codes and readiness | Stored and pending `P0443` (EVAP purge VSV circuit) from `7E8`, MIL on; freeze frame read (load 85 %, 1407 rpm, 45 km/h, coolant 72 °C). Permanent codes (`0A`): no ECU answers, so not supported. Readiness: all supported monitors complete | `EV diagnostics` |
+| Mode 06 MIDs from `7E8`; do `A2`–`A5` answer? | `0600` answered `46 00 00 00 00 00`: no MIDs announced. `A2`–`A5` not tried directly; v0.5 asks them once when the bitmap is empty | `0600` reply |
+
+### What changed because of it (v0.5.0)
+
+- **Probe by effect.** `ATSH` and `ATCRA` are tested by sending `0100` and checking who answers. Profile version 2; old profiles are probed again. When `ATSH` is ignored, the session stops sending it (no wasted round trip) and filters replies in software.
+- **Response count.** If the adapter honours `01001`, broadcast Mode 01 requests carry the number of ECUs that support the PID (`01042`), so the adapter returns as soon as they answered instead of waiting out its timer. This avoids the ~335 ms wait.
+- **Slow-reply watchdog.** If the median reply time over 21 requests stays above 250 ms, the session re-sends `ATST32`/`ATAT1`, and if still slow a minute later, re-initialises. Both steps are logged.
+- **Scheduler.** It picks the request most overdue relative to its period, so under overload fast signals stay ~3× fresher than medium ones (before: a round robin, speed every ~4 s at 3 req/s).
+- **Catalog.** The 15 standard signals are `verified: true`, each noting the log values that confirmed it. Intake air, catalyst, module voltage and long-term fuel trim moved to the slow tier (15 s).
+- **Codes.** `P0443` and the other EVAP codes are in the description table. Permanent codes show "not supported" instead of "None".
+- **Terminal.** The M1 test no longer sends `ATZ` (no answer from the terminal; the lone CR then repeated `0105`). New **Addressing test** button for M4 (below).
+
+### Next car test
+
+1. Connect and drive as before; check that `EV adapter profile` now says `ATSH ignored` (or not) and whether `response count works`.
+2. Debug → **Addressing test**, with the car READY. It tries `ATSH` with spaces, the CAN filter and mask (`ATCF`/`ATCM`) in place of `ATCRA`, and the Toyota service 21 blocks addressed and broadcast. It tells whether M4 can reach the hybrid ECU with this adapter at all.
+3. Logs → share.
 
 ## Deviations from the spec
 

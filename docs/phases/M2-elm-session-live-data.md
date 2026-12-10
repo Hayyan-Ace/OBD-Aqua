@@ -47,7 +47,7 @@ ATCAF1       CAN auto-formatting on
 - [x] Gate engine-derived signals on engine running (RPM > 0): `Reading.engineGated`; the dashboard dims engine-only values while the engine is stopped
 
 ### Poll scheduler
-- [ ] Measure real throughput (requests per second) and fill tiers by priority. **Partly:** throughput is measured and shown; tiers have fixed periods (fast 333 ms, medium 1 s, slow 15 s). When the link is too slow, every request slows down together and none starves. Tuning waits for real numbers.
+- [x] Measure real throughput (requests per second) and fill tiers by priority. First car log: ~12 req/s, falling to ~3 req/s when the clone's adaptive timing got stuck (see M1 "Car test results"). Tiers keep their periods (fast 333 ms, medium 1 s, slow 15 s); four slowly changing signals moved to slow. Under overload the scheduler shares by rate (most overdue relative to its period), so fast signals stay ~3× fresher than medium, and broadcast requests carry a response count when the adapter supports it.
   - Fast (2–4 Hz): RPM, speed, load, HV current
   - Medium (1 Hz): coolant, fuel trims, MAF, timing, SOC, 12 V
   - Slow (every 10–30 s): block voltages, battery temperatures, inverter temperature, Mode 06 counters (later milestones)
@@ -93,7 +93,7 @@ What to look for in the log:
 - [x] Typed error parsing, `7F xx 78` handling, header-attributed multi-ECU replies (`ObdResponseTest`, `ElmSessionTest`)
 - [x] Init and probe against a scripted bad clone (rejects listed AT commands, drops a frame, random timeouts, prints `SEARCHING...`) (`ElmSessionTest`, `LivePollerTest`)
 - [x] Scheduler fairness and tier minimums (`PollSchedulerTest`; the overload test caught a starvation bug in header grouping, fixed with the 1 s grace)
-- [ ] Replay of the real car log as a regression fixture (M5, once the log exists)
+- [x] Replay of the real car log as a regression fixture (`car_20261209_221603`)
 
 ## Open questions this answers
 

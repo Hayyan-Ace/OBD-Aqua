@@ -26,7 +26,7 @@ object LogDecoder {
         val out = mutableListOf<Decoded>()
         for (ex in recording.exchanges) {
             if (ex.command.isEmpty() || ex.isAt) continue
-            val defs = byRequest[ex.canHeader to ex.command] ?: continue
+            val defs = byRequest[ex.canHeader to ex.request] ?: continue
             val raw = ex.replyText.substringBefore('>')
             val result = ObdResponse.parseLines(ElmLink.cleanLines(ex.command, raw), ex.headersOn) as? ObdResult.Messages ?: continue
             val want = ElmSession.responseIdFor(ex.canHeader)

@@ -50,6 +50,13 @@ class SimulatedElm327(
         val responsePendingEvery: Int = 0,
         /** Byte that fills CAN frames up to 8 bytes. */
         val padding: Int = 0x00,
+        /**
+         * Answers `OK` to `ATSH` and `ATCRA` but goes on broadcasting to every ECU and passing every
+         * reply, like the developer's v1.5 clone (car log 2026-12-09).
+         */
+        val ignoresHeaderAndFilter: Boolean = false,
+        /** Understands a trailing response count (`010C2`: return after 2 answers). */
+        val responseCount: Boolean = true,
     )
 
     private val _state = MutableStateFlow<TransportState>(TransportState.Disconnected)
@@ -160,9 +167,15 @@ class SimulatedElm327(
             a.startsWith("SP") || a.startsWith("TP") -> setProtocol(a.drop(2))
             a == "DPN" -> listOf(if (autoProtocol) "A${if (protocolFound) protocol else "0"}" else protocol)
             a == "DP" -> listOf((if (autoProtocol) "AUTO, " else "") + if (protocol == "6") "ISO 15765-4 (CAN 11/500)" else "protocol $protocol")
-            a.startsWith("SH") && HEADER.matches(a.drop(2)) -> { header = a.drop(2); listOf("OK") }
+            a.startsWith("SH") && HEADER.matches(a.drop(2)) -> {
+                if (!config.ignoresHeaderAndFilter) header = a.drop(2)
+                listOf("OK")
+            }
             a == "CRA" -> { receiveFilter = null; listOf("OK") }
-            a.startsWith("CRA") && HEADER.matches(a.drop(3)) -> { receiveFilter = a.drop(3); listOf("OK") }
+            a.startsWith("CRA") && HEADER.matches(a.drop(3)) -> {
+                if (!config.ignoresHeaderAndFilter) receiveFilter = a.drop(3)
+                listOf("OK")
+            }
             else -> listOf("?")
         }
     }
@@ -178,8 +191,16 @@ class SimulatedElm327(
     }
 
     /** Lines for an OBD request, or null when the adapter stays silent (no prompt until interrupted). */
-    private suspend fun obd(command: String): List<String>? {
-        if (command.length % 2 != 0 || command.any { it !in HEX }) return listOf("?")
+    private suspend fun obd(typed: String): List<String>? {
+        if (typed.any { it !in HEX }) return listOf("?")
+        // An odd last digit is the ELM327 response count: stop after that many answers.
+        var maxAnswers = Int.MAX_VALUE
+        var command = typed
+        if (typed.length % 2 != 0) {
+            if (!config.responseCount || typed.length < 3 || typed.last() == '0') return listOf("?")
+            maxAnswers = typed.last().digitToInt(16)
+            command = typed.dropLast(1)
+        }
         val request = ByteArray(command.length / 2) { command.substring(2 * it, 2 * it + 2).toInt(16).toByte() }
         obdCount++
         val out = mutableListOf<String>()
@@ -209,7 +230,7 @@ class SimulatedElm327(
             answers = listOf(answers.first().first to byteArrayOf(0x7F, request[0], 0x78))
         }
         if (answers.isEmpty()) return out + "NO DATA"
-        for ((ecu, payload) in answers) out += format(ecu, payload)
+        for ((ecu, payload) in answers.take(maxAnswers)) out += format(ecu, payload)
         delay(5L * (out.size - 1))
         return out
     }

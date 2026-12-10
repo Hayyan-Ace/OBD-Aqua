@@ -19,7 +19,9 @@ object ServicePolicy {
         if (compact.isEmpty()) return PolicyDecision.Rejected("Empty command")
         if (compact.startsWith("AT")) return PolicyDecision.Allowed
 
-        if (compact.length % 2 != 0 || !compact.all { it in HEX_DIGITS }) {
+        // An odd last digit is an ELM327 response count (`01042`), not part of the request.
+        val withCount = compact.length % 2 != 0 && compact.length >= 3 && compact.last() != '0'
+        if ((compact.length % 2 != 0 && !withCount) || !compact.all { it in HEX_DIGITS }) {
             return PolicyDecision.Rejected("Not an AT command or a hex OBD request: $command")
         }
         val service = compact.substring(0, 2).toInt(16)

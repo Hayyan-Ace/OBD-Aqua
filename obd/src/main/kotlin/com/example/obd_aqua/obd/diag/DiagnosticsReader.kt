@@ -9,8 +9,17 @@ import com.example.obd_aqua.obd.dtc.DtcDecoder
 import com.example.obd_aqua.obd.dtc.DtcType
 import com.example.obd_aqua.obd.mode01.PidSupport
 
-/** Codes of one type, per answering ECU. [error] is set when the read itself failed. */
-data class CodeRead(val type: DtcType, val byEcu: Map<String, List<String>>, val error: String? = null) {
+/**
+ * Codes of one type, per answering ECU. [error] is set when the read itself failed. [noAnswer]: no
+ * ECU answered at all (`NO DATA`); on CAN an ECU that supports the service answers even with no
+ * codes, so this usually means the car doesn't support it (the Aqua and service `0A`).
+ */
+data class CodeRead(
+    val type: DtcType,
+    val byEcu: Map<String, List<String>>,
+    val error: String? = null,
+    val noAnswer: Boolean = false,
+) {
     val codes: List<String> get() = byEcu.values.flatten().distinct()
 }
 
@@ -37,7 +46,7 @@ class DiagnosticsReader(
                 result.messages.mapNotNull { m -> DtcDecoder.decode(m.payload, type)?.let { ecuOf(m) to it } }.toMap(),
             )
             // Some ECUs stay silent instead of answering "no codes".
-            is ObdResult.Error -> if (result.error == ElmError.NO_DATA) CodeRead(type, emptyMap())
+            is ObdResult.Error -> if (result.error == ElmError.NO_DATA) CodeRead(type, emptyMap(), noAnswer = true)
             else CodeRead(type, emptyMap(), result.error.text)
             else -> CodeRead(type, emptyMap(), describe(result))
         }
@@ -101,6 +110,16 @@ class DiagnosticsReader(
                 val p = m.payload
                 if (p.size < 6 || p[0] != 0x46.toByte() || p[1].toInt() and 0xFF != base) continue
                 byEcu.getOrPut(ecuOf(m)) { sortedSetOf() } += PidSupport.decodeBits(p, 2, base)
+            }
+        }
+        // Some ECUs answer the 0600 bitmap with all zeros (the Aqua's engine ECU did, car log
+        // 2026-12-09) yet may still answer a MID asked for directly. Ask the misfire MIDs once.
+        if (byEcu.values.none { mids -> Mode06.misfireMids().any { it in mids } }) {
+            for (mid in Mode06.misfireMids()) {
+                val result = requester.request(BROADCAST, "06%02X".format(mid)) as? ObdResult.Messages ?: continue
+                for (m in result.messages) {
+                    if (Mode06.parse(m.payload)?.any { it.mid == mid } == true) byEcu.getOrPut(ecuOf(m)) { sortedSetOf() } += mid
+                }
             }
         }
         return byEcu

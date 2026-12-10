@@ -18,7 +18,17 @@ interface ObdRequester {
     /** Initialises the adapter and wakes the bus if needed. False while the car does not answer. */
     suspend fun ensureReady(): Boolean
 
-    suspend fun request(header: String, request: String, timeoutMs: Long = ElmLink.OBD_TIMEOUT_MS): ObdResult
+    /**
+     * [expectedResponses]: how many ECUs are known to answer (from the PID bitmaps). If the adapter
+     * understands a response count, a broadcast request returns as soon as that many answered
+     * instead of waiting out the reply timeout.
+     */
+    suspend fun request(
+        header: String,
+        request: String,
+        timeoutMs: Long = ElmLink.OBD_TIMEOUT_MS,
+        expectedResponses: Int? = null,
+    ): ObdResult
 
     /** The car stopped answering: wake the bus again before the next request. */
     fun markBusLost()
@@ -61,6 +71,40 @@ class ElmSession(
     private var pinnedProtocol: String? = null
     private var wakeFailures = 0
     private var lastDpn: String? = null
+    private var headerWarned = false
+    private val recentLatency = ArrayDeque<Long>()
+    private var slowRecoveries = 0
+    private var lastSlowRecoveryMs = Long.MIN_VALUE / 2
+
+    /**
+     * Car log 2026-12-09: after a stray frame the clone's adaptive timing settled on waiting ~335 ms
+     * after every reply (about 75 ms before) and stayed there. When answered requests stay that slow,
+     * first re-send the timing settings, then (if still slow) re-initialise. Each step is logged so
+     * the next car log shows which one helps.
+     */
+    private suspend fun watchLatency(elapsedMs: Long) {
+        recentLatency.addLast(elapsedMs)
+        if (recentLatency.size > LATENCY_WINDOW) recentLatency.removeFirst()
+        if (recentLatency.size < LATENCY_WINDOW) return
+        val median = recentLatency.sorted()[LATENCY_WINDOW / 2]
+        if (median < SLOW_REPLY_MS) {
+            slowRecoveries = 0
+            return
+        }
+        val now = clock()
+        if (now - lastSlowRecoveryMs < SLOW_RECOVERY_INTERVAL_MS) return
+        lastSlowRecoveryMs = now
+        recentLatency.clear()
+        slowRecoveries++
+        if (slowRecoveries == 1) {
+            onEvent("replies slow (median $median ms over $LATENCY_WINDOW requests): re-sending ATST32 and ATAT1")
+            expectOk("ATST32")
+            if (_profile.value?.adaptiveTimingSupported != false) expectOk("ATAT1")
+        } else {
+            onEvent("replies still slow (median $median ms): re-initialising the adapter")
+            needsInit = true
+        }
+    }
 
     override suspend fun ensureReady(): Boolean = lock.withLock {
         if (needsInit) runInit()
@@ -68,7 +112,8 @@ class ElmSession(
             _state.value = State.WAITING_FOR_CAR
             return@withLock false
         }
-        if (_profile.value?.entries.isNullOrEmpty() || probeRequested) runProbe()
+        val known = _profile.value
+        if (known == null || known.entries.isEmpty() || !known.isCurrent || probeRequested) runProbe()
         _state.value = State.READY
         true
     }
@@ -90,15 +135,23 @@ class ElmSession(
     /** Runs [block] with the adapter to itself; the poller waits. */
     suspend fun <T> exclusive(block: suspend (ElmLink) -> T): T = lock.withLock { block(link) }
 
-    override suspend fun request(header: String, request: String, timeoutMs: Long): ObdResult =
-        lock.withLock { requestLocked(header, request, timeoutMs) }
+    override suspend fun request(header: String, request: String, timeoutMs: Long, expectedResponses: Int?): ObdResult =
+        lock.withLock { requestLocked(header, request, timeoutMs, expectedResponses) }
 
-    private suspend fun requestLocked(header: String, request: String, timeoutMs: Long): ObdResult {
+    private suspend fun requestLocked(header: String, request: String, timeoutMs: Long, expectedResponses: Int? = null): ObdResult {
         if (needsInit) return ObdResult.NotReady
         if (!selectHeader(header)) return ObdResult.Error(ElmError.UNKNOWN_COMMAND, "ATSH$header")
+        // The count only makes sense for a broadcast the adapter really sends as one.
+        val wire = if (
+            expectedResponses != null && expectedResponses in 1..9 && header == DEFAULT_HEADER &&
+            _profile.value?.responseCountWorks == true && request.length % 2 == 0
+        ) "$request$expectedResponses" else request
         var pendingRetries = 0
         while (true) {
-            val result = filterByEcu(header, ObdResponse.parse(link.send(request, timeoutMs), headersOn))
+            val reply = link.send(wire, timeoutMs)
+            val parsed = ObdResponse.parse(reply, headersOn)
+            if (parsed is ObdResult.Messages) watchLatency(reply.elapsedMs)
+            val result = filterByEcu(header, parsed)
             if (result !is ObdResult.Messages) return result
             val rest = result.messages.filterNot { it.isResponsePending }
             if (rest.size == result.messages.size) return result
@@ -197,8 +250,10 @@ class ElmSession(
         }
         // The probe changed the header and filter; put them back.
         expectOk("ATSH$DEFAULT_HEADER")
+        expectOk("ATCRA")
         currentHeader = DEFAULT_HEADER
         currentFilter = null
+        val checks = runEffectChecks()
 
         fun answer(cmd: String) = entries.firstOrNull { it.command == cmd && it.outcome == ProbeOutcome.ANSWERED }?.reply
         val dpn = answer("ATDPN") ?: lastDpn ?: _profile.value?.protocol
@@ -208,10 +263,84 @@ class ElmSession(
                 firmware = answer("ATI"),
                 firmwareDetail = answer("AT@1"),
                 protocol = dpn,
-                entries = entries,
+                entries = entries + checks,
                 probedAtMs = clock(),
+                version = AdapterProfile.VERSION,
             ),
         )
+    }
+
+    /**
+     * Checks what header switching, the receive filter and a response count really do, using the
+     * ECUs that answer `0100` broadcast. A clone can say OK to `ATSH`/`ATCRA` and change nothing.
+     * Needs at least two answering ECUs; with one, header and filter stay [ProbeOutcome.UNTESTED].
+     */
+    private suspend fun runEffectChecks(): List<ProbeEntry> {
+        fun responders(reply: ElmReply): List<String>? =
+            (ObdResponse.parse(reply, headersOn) as? ObdResult.Messages)?.messages
+                ?.filter { it.payload.size >= 2 && it.payload[0] == 0x41.toByte() && it.payload[1] == 0.toByte() }
+                ?.mapNotNull { it.ecu }
+        val all = responders(link.send("0100"))
+        val entries = mutableListOf<ProbeEntry>()
+        fun record(name: String, outcome: ProbeOutcome, detail: String) {
+            onEvent("probe $name -> $outcome ($detail)")
+            entries += ProbeEntry(name, outcome, detail)
+        }
+        if (all == null || all.isEmpty() || !headersOn) {
+            val why = if (!headersOn) "headers off" else "no answer to 0100"
+            record(AdapterProfile.HEADER_TEST, ProbeOutcome.UNTESTED, why)
+            record(AdapterProfile.FILTER_TEST, ProbeOutcome.UNTESTED, why)
+            record(AdapterProfile.COUNT_TEST, ProbeOutcome.UNTESTED, why)
+            return entries
+        }
+        val engine = "7E8"
+        val target = if (engine in all) engine else all.first()
+        val physical = "%03X".format(target.toInt(16) - 8)
+        if (all.size < 2) {
+            record(AdapterProfile.HEADER_TEST, ProbeOutcome.UNTESTED, "only $all answer 0100")
+            record(AdapterProfile.FILTER_TEST, ProbeOutcome.UNTESTED, "only $all answer 0100")
+        } else {
+            val headerOk = expectOk("ATSH$physical")
+            val viaHeader = if (headerOk) responders(link.send("0100")) else null
+            expectOk("ATSH$DEFAULT_HEADER")
+            record(
+                AdapterProfile.HEADER_TEST,
+                when {
+                    !headerOk -> ProbeOutcome.REJECTED
+                    viaHeader == null -> ProbeOutcome.FAILED
+                    viaHeader.any { it != target } -> ProbeOutcome.IGNORED
+                    else -> ProbeOutcome.OK
+                },
+                "broadcast answered by $all; ATSH$physical answered by ${viaHeader ?: "nothing"}",
+            )
+            val filterOk = expectOk("ATCRA$target")
+            val viaFilter = if (filterOk) responders(link.send("0100")) else null
+            expectOk("ATCRA")
+            record(
+                AdapterProfile.FILTER_TEST,
+                when {
+                    !filterOk -> ProbeOutcome.REJECTED
+                    viaFilter == null -> ProbeOutcome.FAILED
+                    viaFilter.any { it != target } -> ProbeOutcome.IGNORED
+                    else -> ProbeOutcome.OK
+                },
+                "ATCRA$target let through ${viaFilter ?: "nothing"}",
+            )
+        }
+        val counted = link.send(AdapterProfile.COUNT_TEST)
+        val viaCount = responders(counted)
+        record(
+            AdapterProfile.COUNT_TEST,
+            when {
+                counted.lines.any { it.trim() == "?" } -> ProbeOutcome.REJECTED
+                viaCount == null -> ProbeOutcome.FAILED
+                viaCount.size == 1 && all.size > 1 -> ProbeOutcome.OK
+                viaCount.size == 1 -> ProbeOutcome.UNTESTED
+                else -> ProbeOutcome.IGNORED
+            },
+            "answered by ${viaCount ?: counted.lines} in ${counted.elapsedMs} ms",
+        )
+        return entries
     }
 
     private fun updateProfile(profile: AdapterProfile) {
@@ -222,6 +351,14 @@ class ElmSession(
 
     private suspend fun selectHeader(header: String): Boolean {
         if (header == currentHeader) return true
+        if (_profile.value?.headerSwitchWorks == false) {
+            // The adapter would say OK and still broadcast: skip the round trip. filterByEcu keeps
+            // only the addressed ECU's replies.
+            if (!headerWarned) onEvent("adapter ignores ATSH: '$header' requests go out broadcast, replies filtered in software")
+            headerWarned = true
+            currentHeader = header
+            return true
+        }
         if (!expectOk("ATSH$header")) return false
         currentHeader = header
         if (_profile.value?.craSupported == true) {
@@ -264,6 +401,9 @@ class ElmSession(
         const val MAX_PENDING_RETRIES = 3
         const val PENDING_RETRY_DELAY_MS = 200L
         const val WAKE_FAILURES_BEFORE_AUTO = 3
+        const val LATENCY_WINDOW = 21
+        const val SLOW_REPLY_MS = 250L
+        const val SLOW_RECOVERY_INTERVAL_MS = 60_000L
 
         /** The capability probe from the spec, in order. */
         val PROBE = listOf("ATI", "AT@1", "ATRV", "ATDPN", "ATSH7E2", "ATCRA7EA", "ATCRA", "ATST32", "ATAT1", "ATS0")

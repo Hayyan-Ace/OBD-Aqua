@@ -32,6 +32,19 @@ class ServicePolicyTest {
         assertEquals(PolicyDecision.Allowed, ServicePolicy.check("04", clearCodesConfirmed = true))
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["01042", "01001", "010C1", "0100F"])
+    fun `a trailing ELM327 response count is allowed on read services`(cmd: String) {
+        assertEquals(PolicyDecision.Allowed, ServicePolicy.check(cmd))
+    }
+
+    @Test
+    fun `a response count does not open other services`() {
+        assertTrue(ServicePolicy.check("041", clearCodesConfirmed = true) is PolicyDecision.Rejected)
+        assertTrue(ServicePolicy.check("2E01001") is PolicyDecision.Rejected)
+        assertTrue(ServicePolicy.check("01040") is PolicyDecision.Rejected)
+    }
+
     @Test
     fun `clear codes with trailing bytes is rejected even when confirmed`() {
         assertTrue(ServicePolicy.check("0401", clearCodesConfirmed = true) is PolicyDecision.Rejected)
