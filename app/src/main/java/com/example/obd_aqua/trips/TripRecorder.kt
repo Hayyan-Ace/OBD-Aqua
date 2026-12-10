@@ -17,7 +17,10 @@ import com.example.obd_aqua.session.ConnectionManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
@@ -48,6 +51,10 @@ class TripRecorder @Inject constructor(
     private val _currentTripId = MutableStateFlow<Long?>(null)
     /** The trip being recorded, or null. */
     val currentTripId: StateFlow<Long?> = _currentTripId.asStateFlow()
+
+    private val _ended = MutableSharedFlow<TripEntity>(extraBufferCapacity = 8)
+    /** Each finished trip (not the dropped short ones), after its figures and summary are written. */
+    val ended: SharedFlow<TripEntity> = _ended.asSharedFlow()
 
     private val lock = Mutex()
     private val tracker = TripTracker()
@@ -119,17 +126,16 @@ class TripRecorder @Inject constructor(
             return
         }
         val s = stats.summary()
-        tripDao.upsert(
-            open.copy(
-                endMs = endMs,
-                distanceKm = s.distanceKm,
-                engineOnS = s.engineOnS,
-                evShare = s.evShare,
-                avgConsumptionLPer100Km = s.avgConsumptionLPer100Km,
-                fuelL = s.fuelL,
-                maxSpeedKmh = s.maxSpeedKmh,
-            ),
+        val finished = open.copy(
+            endMs = endMs,
+            distanceKm = s.distanceKm,
+            engineOnS = s.engineOnS,
+            evShare = s.evShare,
+            avgConsumptionLPer100Km = s.avgConsumptionLPer100Km,
+            fuelL = s.fuelL,
+            maxSpeedKmh = s.maxSpeedKmh,
         )
+        tripDao.upsert(finished)
         // The last Mode 06 read of the trip stands in for the end-of-trip read: the adapter is
         // usually gone by the time a trip is known to have ended.
         val misfire = mode06Dao.forTrip(open.id)
@@ -144,8 +150,10 @@ class TripRecorder @Inject constructor(
                 misfireEwmaCyl4 = misfire[Mode06.MID_MISFIRE_CYL1 + 3],
                 ltftWarmAvg = s.ltftWarmAvg,
                 idleRpmStdDev = s.idleRpmStdDev,
+                aux12vRestV = s.aux12vRestV,
             ),
         )
+        _ended.tryEmit(finished)
         manager.logEvent(
             "trip ${open.id} ended ($reason): %.2f km, %.0f s engine on, EV share %s, %s L/100 km (estimate)".format(
                 s.distanceKm, s.engineOnS, s.evShare?.let { "%.0f%%".format(it * 100) } ?: "-",

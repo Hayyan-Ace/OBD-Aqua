@@ -39,13 +39,28 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.example.obd_aqua.health.HealthMonitor
+import com.example.obd_aqua.health.HealthSettings
 import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val backup: Backup,
     private val export: TripExport,
+    private val health: HealthMonitor,
 ) : ViewModel() {
+
+    val healthSettings = health.settings
+
+    fun saveHealthSettings(s: HealthSettings) = run("Saving thresholds") {
+        health.saveSettings(s)
+        "Thresholds saved"
+    }
+
+    fun restartLearning() = run("Restart") {
+        health.restartLearning()
+        "Baselines cleared; learning again from the next car trip"
+    }
 
     data class Message(val text: String, val error: Boolean = false)
 
@@ -78,6 +93,7 @@ class SettingsViewModel @Inject constructor(
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val healthSettings by viewModel.healthSettings.collectAsStateWithLifecycle()
     var restoreUri by remember { mutableStateOf<Uri?>(null) }
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri?.let(viewModel::backUp)
@@ -88,7 +104,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         item {
             Section("Learned data") {
                 Text(
-                    "A backup holds the chosen adapter and its profile, the baselines and every finished car trip's " +
+                    "A backup holds the chosen adapter and its profile, the baselines, the alert thresholds and every finished car trip's " +
                         "summary, so a reset phone doesn't start learning from zero. Samples, logs and demo or replay " +
                         "trips are not included.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -117,9 +133,14 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
             item { Text(m.text, style = MaterialTheme.typography.bodyMedium, color = if (m.error) AlertColors.critical else AlertColors.ok) }
         }
         item {
+            Section("Alerts and baselines") {
+                HealthSettingsSection(healthSettings, onSave = viewModel::saveHealthSettings, onRestartLearning = viewModel::restartLearning)
+            }
+        }
+        item {
             Section("Coming in M7") {
                 Text(
-                    "Units, alert thresholds, poll rates, auto-connect and keep-screen-on.",
+                    "Units, poll rates, auto-connect and keep-screen-on.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

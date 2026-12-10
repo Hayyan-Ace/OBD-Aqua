@@ -198,6 +198,23 @@ class ElmSessionTest {
     }
 
     @Test
+    fun `slow replies get timing re-sent, then one re-init, then the session leaves it`() = runTest {
+        // Every reply takes ~350 ms, like the clone after its adaptive timing got stuck (car log 2026-12-09).
+        val known = AdapterProfile(
+            protocol = "A6", entries = listOf(ProbeEntry("ATI", ProbeOutcome.ANSWERED, "x")), version = AdapterProfile.VERSION,
+        )
+        val r = rig(SimulatedElm327.Config(obdDelayMs = 350), profile = known)
+        repeat(1_500) {
+            r.session.ensureReady()
+            r.session.request("7DF", "010D")
+        }
+        assertEquals(1, events.count { "re-sending ATST32 and ATAT1" in it })
+        assertEquals(1, events.count { "re-initialising the adapter" in it })
+        assertEquals(1, events.count { "leaving the adapter as it is" in it })
+        assertEquals(2, r.session.generation)
+    }
+
+    @Test
     fun `hung request times out, is interrupted, and the next one works`() = runTest {
         // OBD request 1 is the bus wake; request 2 gets no answer at all. A current profile: no probe.
         val known = AdapterProfile(

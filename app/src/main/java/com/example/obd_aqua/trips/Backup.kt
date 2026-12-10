@@ -12,6 +12,10 @@ import com.example.obd_aqua.data.db.TripEntity
 import com.example.obd_aqua.data.db.TripSource
 import com.example.obd_aqua.data.db.TripSummaryEntity
 import com.example.obd_aqua.elm.AdapterProfile
+import com.example.obd_aqua.health.HealthMonitor
+import com.example.obd_aqua.health.HealthPrefs
+import com.example.obd_aqua.health.HealthSettings
+import kotlinx.coroutines.flow.first
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -22,7 +26,8 @@ import javax.inject.Singleton
 
 /**
  * A JSON backup of what the app has learned and how it is set up, so a phone reset or reinstall
- * doesn't start it from zero: the chosen adapter and its probed profile, the baselines, and the
+ * doesn't start it from zero: the chosen adapter and its probed profile, the baselines, the health
+ * thresholds and when the baselines started, and the
  * finished car trips with their summaries (the long-term trends). Samples, logs and demo or replay
  * trips are not included.
  *
@@ -35,6 +40,8 @@ class Backup @Inject constructor(
     private val db: AquaDatabase,
     private val prefs: AdapterPrefs,
     private val profiles: AdapterProfileStore,
+    private val healthPrefs: HealthPrefs,
+    private val health: HealthMonitor,
 ) {
     @Serializable
     data class File(
@@ -45,13 +52,25 @@ class Backup @Inject constructor(
         val adapter: Adapter? = null,
         val baselines: List<Baseline> = emptyList(),
         val trips: List<Trip> = emptyList(),
+        /** Added in v0.6 (M6); absent in older backups. */
+        val healthSettings: HealthSettings? = null,
+        val baselineStartMs: Long? = null,
     )
 
     @Serializable
     data class Adapter(val address: String, val name: String, val socketMethod: String? = null, val profile: AdapterProfile? = null)
 
     @Serializable
-    data class Baseline(val signalId: String, val binKey: String, val n: Long, val mean: Double, val m2: Double, val frozen: Boolean, val updatedAtMs: Long)
+    data class Baseline(
+        val signalId: String,
+        val binKey: String,
+        val n: Long,
+        val mean: Double,
+        val m2: Double,
+        val frozen: Boolean,
+        val updatedAtMs: Long,
+        val toleranceScale: Double = 1.0,
+    )
 
     @Serializable
     data class Trip(
@@ -83,7 +102,9 @@ class Backup @Inject constructor(
             createdAtMs = System.currentTimeMillis(),
             app = context.packageManager.getPackageInfo(context.packageName, 0).let { "${it.packageName} ${it.versionName}" },
             adapter = saved?.let { Adapter(it.address, it.name, it.method?.name, profiles.get(it.address)) },
-            baselines = db.baselineDao().all().map { Baseline(it.signalId, it.binKey, it.n, it.mean, it.m2, it.frozen, it.updatedAtMs) },
+            baselines = db.baselineDao().all().map { Baseline(it.signalId, it.binKey, it.n, it.mean, it.m2, it.frozen, it.updatedAtMs, it.toleranceScale) },
+            healthSettings = healthPrefs.current(),
+            baselineStartMs = healthPrefs.baselineStartMs.first(),
             trips = db.tripDao().all().filter { it.source == TripSource.CAR && it.endMs != null }.sortedBy { it.startMs }.map { t ->
                 val s = summaries[t.id]
                 Trip(
@@ -105,7 +126,7 @@ class Backup @Inject constructor(
         require(file.version <= VERSION) { "backup is from a newer app version (${file.version})" }
         var trips = 0
         db.withTransaction {
-            db.baselineDao().upsert(file.baselines.map { BaselineBinEntity(it.signalId, it.binKey, it.n, it.mean, it.m2, it.frozen, it.updatedAtMs) })
+            db.baselineDao().upsert(file.baselines.map { BaselineBinEntity(it.signalId, it.binKey, it.n, it.mean, it.m2, it.frozen, it.updatedAtMs, it.toleranceScale) })
             val existing = db.tripDao().all().mapTo(HashSet()) { it.startMs to it.source }
             for (t in file.trips) {
                 if ((t.startMs to TripSource.CAR) in existing) continue
@@ -126,6 +147,9 @@ class Backup @Inject constructor(
                 trips++
             }
         }
+        file.healthSettings?.let { healthPrefs.save(it) }
+        file.baselineStartMs?.let { healthPrefs.setBaselineStart(it) }
+        health.reloadBaselines()
         file.adapter?.let { a ->
             prefs.select(a.address, a.name)
             a.socketMethod?.let { m -> runCatching { SocketMethod.valueOf(m) }.getOrNull() }?.let { prefs.rememberMethod(a.address, it) }

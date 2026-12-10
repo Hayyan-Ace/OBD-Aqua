@@ -1,0 +1,584 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 4,
+    "identityHash": "a2b48f521a644c71e365ebddc5c34a8a",
+    "entities": [
+      {
+        "tableName": "trip",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `startMs` INTEGER NOT NULL, `endMs` INTEGER, `distanceKm` REAL, `engineOnS` REAL, `evShare` REAL, `avgConsumptionLPer100Km` REAL, `alertCount` INTEGER NOT NULL, `source` TEXT NOT NULL DEFAULT 'CAR', `sessionId` TEXT, `fuelL` REAL, `maxSpeedKmh` REAL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startMs",
+            "columnName": "startMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endMs",
+            "columnName": "endMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "distanceKm",
+            "columnName": "distanceKm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "engineOnS",
+            "columnName": "engineOnS",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "evShare",
+            "columnName": "evShare",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "avgConsumptionLPer100Km",
+            "columnName": "avgConsumptionLPer100Km",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "alertCount",
+            "columnName": "alertCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "source",
+            "columnName": "source",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'CAR'"
+          },
+          {
+            "fieldPath": "sessionId",
+            "columnName": "sessionId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fuelL",
+            "columnName": "fuelL",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "maxSpeedKmh",
+            "columnName": "maxSpeedKmh",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "sample",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`tripId` INTEGER NOT NULL, `timestampMs` INTEGER NOT NULL, `signalId` TEXT NOT NULL, `value` REAL NOT NULL, PRIMARY KEY(`tripId`, `signalId`, `timestampMs`), FOREIGN KEY(`tripId`) REFERENCES `trip`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "tripId",
+            "columnName": "tripId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timestampMs",
+            "columnName": "timestampMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "signalId",
+            "columnName": "signalId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "value",
+            "columnName": "value",
+            "affinity": "REAL",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "tripId",
+            "signalId",
+            "timestampMs"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_sample_tripId_timestampMs",
+            "unique": false,
+            "columnNames": [
+              "tripId",
+              "timestampMs"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_sample_tripId_timestampMs` ON `${TABLE_NAME}` (`tripId`, `timestampMs`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "trip",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "tripId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "alert",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `tripId` INTEGER, `timeMs` INTEGER NOT NULL, `level` TEXT NOT NULL, `ruleId` TEXT NOT NULL, `signalId` TEXT, `binKey` TEXT, `expectedLow` REAL, `expectedHigh` REAL, `actual` REAL, `message` TEXT NOT NULL, `windowStartMs` INTEGER, `windowEndMs` INTEGER, `feedback` TEXT, FOREIGN KEY(`tripId`) REFERENCES `trip`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tripId",
+            "columnName": "tripId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "timeMs",
+            "columnName": "timeMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "level",
+            "columnName": "level",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ruleId",
+            "columnName": "ruleId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "signalId",
+            "columnName": "signalId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "binKey",
+            "columnName": "binKey",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "expectedLow",
+            "columnName": "expectedLow",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "expectedHigh",
+            "columnName": "expectedHigh",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "actual",
+            "columnName": "actual",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "message",
+            "columnName": "message",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "windowStartMs",
+            "columnName": "windowStartMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "windowEndMs",
+            "columnName": "windowEndMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "feedback",
+            "columnName": "feedback",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_alert_tripId",
+            "unique": false,
+            "columnNames": [
+              "tripId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_alert_tripId` ON `${TABLE_NAME}` (`tripId`)"
+          },
+          {
+            "name": "index_alert_timeMs",
+            "unique": false,
+            "columnNames": [
+              "timeMs"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_alert_timeMs` ON `${TABLE_NAME}` (`timeMs`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "trip",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "tripId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "baseline_bin",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`signalId` TEXT NOT NULL, `binKey` TEXT NOT NULL, `n` INTEGER NOT NULL, `mean` REAL NOT NULL, `m2` REAL NOT NULL, `frozen` INTEGER NOT NULL, `updatedAtMs` INTEGER NOT NULL, `toleranceScale` REAL NOT NULL DEFAULT 1.0, PRIMARY KEY(`signalId`, `binKey`))",
+        "fields": [
+          {
+            "fieldPath": "signalId",
+            "columnName": "signalId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "binKey",
+            "columnName": "binKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "n",
+            "columnName": "n",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mean",
+            "columnName": "mean",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "m2",
+            "columnName": "m2",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "frozen",
+            "columnName": "frozen",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtMs",
+            "columnName": "updatedAtMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "toleranceScale",
+            "columnName": "toleranceScale",
+            "affinity": "REAL",
+            "notNull": true,
+            "defaultValue": "1.0"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "signalId",
+            "binKey"
+          ]
+        }
+      },
+      {
+        "tableName": "trip_summary",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`tripId` INTEGER NOT NULL, `misfireEwmaCyl1` REAL, `misfireEwmaCyl2` REAL, `misfireEwmaCyl3` REAL, `misfireEwmaCyl4` REAL, `ltftWarmAvg` REAL, `idleRpmStdDev` REAL, `hvBlockSpreadRestV` REAL, `startTimeToStableMs` REAL, `startPeakMg1` REAL, `aux12vRestV` REAL, PRIMARY KEY(`tripId`), FOREIGN KEY(`tripId`) REFERENCES `trip`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "tripId",
+            "columnName": "tripId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "misfireEwmaCyl1",
+            "columnName": "misfireEwmaCyl1",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "misfireEwmaCyl2",
+            "columnName": "misfireEwmaCyl2",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "misfireEwmaCyl3",
+            "columnName": "misfireEwmaCyl3",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "misfireEwmaCyl4",
+            "columnName": "misfireEwmaCyl4",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "ltftWarmAvg",
+            "columnName": "ltftWarmAvg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "idleRpmStdDev",
+            "columnName": "idleRpmStdDev",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "hvBlockSpreadRestV",
+            "columnName": "hvBlockSpreadRestV",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "startTimeToStableMs",
+            "columnName": "startTimeToStableMs",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "startPeakMg1",
+            "columnName": "startPeakMg1",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "aux12vRestV",
+            "columnName": "aux12vRestV",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "tripId"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "trip",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "tripId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "dtc_event",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `tripId` INTEGER, `timeMs` INTEGER NOT NULL, `code` TEXT NOT NULL, `type` TEXT NOT NULL, `freezeFrameJson` TEXT, `ecu` TEXT, FOREIGN KEY(`tripId`) REFERENCES `trip`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tripId",
+            "columnName": "tripId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "timeMs",
+            "columnName": "timeMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "code",
+            "columnName": "code",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "freezeFrameJson",
+            "columnName": "freezeFrameJson",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ecu",
+            "columnName": "ecu",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_dtc_event_code",
+            "unique": false,
+            "columnNames": [
+              "code"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_dtc_event_code` ON `${TABLE_NAME}` (`code`)"
+          },
+          {
+            "name": "index_dtc_event_tripId",
+            "unique": false,
+            "columnNames": [
+              "tripId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_dtc_event_tripId` ON `${TABLE_NAME}` (`tripId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "trip",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "tripId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "mode06_result",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `tripId` INTEGER, `timeMs` INTEGER NOT NULL, `ecu` TEXT NOT NULL, `mid` INTEGER NOT NULL, `tid` INTEGER NOT NULL, `uasid` INTEGER NOT NULL, `value` INTEGER NOT NULL, `min` INTEGER NOT NULL, `max` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tripId",
+            "columnName": "tripId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "timeMs",
+            "columnName": "timeMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ecu",
+            "columnName": "ecu",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mid",
+            "columnName": "mid",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tid",
+            "columnName": "tid",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "uasid",
+            "columnName": "uasid",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "value",
+            "columnName": "value",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "min",
+            "columnName": "min",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "max",
+            "columnName": "max",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_mode06_result_mid_tid_timeMs",
+            "unique": false,
+            "columnNames": [
+              "mid",
+              "tid",
+              "timeMs"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_mode06_result_mid_tid_timeMs` ON `${TABLE_NAME}` (`mid`, `tid`, `timeMs`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a2b48f521a644c71e365ebddc5c34a8a')"
+    ]
+  }
+}

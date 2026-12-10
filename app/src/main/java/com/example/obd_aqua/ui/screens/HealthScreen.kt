@@ -77,7 +77,16 @@ class HealthViewModel @Inject constructor(
 private val Mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 15.sp)
 
 @Composable
-fun HealthScreen(onShowOnCar: (String) -> Unit = {}, viewModel: HealthViewModel = hiltViewModel()) {
+fun HealthScreen(
+    onShowOnCar: (String) -> Unit = {},
+    onOpenAlert: (Long) -> Unit = {},
+    viewModel: HealthViewModel = hiltViewModel(),
+    insights: HealthInsightsViewModel = hiltViewModel(),
+) {
+    val alerts by insights.alerts.collectAsStateWithLifecycle()
+    val learning by insights.learning.collectAsStateWithLifecycle()
+    val progress by insights.progress.collectAsStateWithLifecycle()
+    val history by insights.history.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val status by viewModel.status.collectAsStateWithLifecycle()
     val live by viewModel.live.collectAsStateWithLifecycle()
@@ -92,6 +101,7 @@ fun HealthScreen(onShowOnCar: (String) -> Unit = {}, viewModel: HealthViewModel 
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item { Summary(state, status, polling, onReadNow = viewModel::readNow) }
+        item { AlertsCard(alerts, onOpen = onOpenAlert) }
 
         state.pending?.let { pending ->
             item {
@@ -152,6 +162,9 @@ fun HealthScreen(onShowOnCar: (String) -> Unit = {}, viewModel: HealthViewModel 
             item { ReadinessCard(state.readiness) }
         }
         item { MisfireCard(state) }
+        item { LearningCard(learning, progress, insights.reference) }
+        item { TrendsCard(history) }
+        item { ReferenceCard(insights.reference) }
         if (polling) {
             item {
                 Column(Modifier.padding(top = 8.dp)) {

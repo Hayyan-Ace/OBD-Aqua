@@ -6,7 +6,7 @@ A personal, sideloaded Android app that reads live data from a **2013 Toyota Aqu
 - **Per-milestone requirements:** [`docs/phases/`](docs/phases/). Reference formats are in [`docs/reference/`](docs/reference/).
 - **Repo:** `git@github.com:Hayyan-Ace/OBD-Aqua.git`, branch `main`.
 
-## Status (2026-12-10)
+## Status (2026-12-10, evening)
 
 | Milestone | State | Notes |
 | --- | --- | --- |
@@ -16,10 +16,10 @@ A personal, sideloaded Android app that reads live data from a **2013 Toyota Aqu
 | [M3 Codes and readiness](docs/phases/M3-codes-readiness.md) | Done: codes, freeze frame and readiness confirmed on the car (`P0443`) | Mode 06 bitmap is empty on this ECU; v0.5 asks `A2`–`A5` directly. Clear codes not tried on the car |
 | [M4 Toyota data](docs/phases/M4-toyota-data.md) | Planned | |
 | [M5 Trips, replay and export](docs/phases/M5-trips-replay-export.md) | Built; first car fixture added | Restore not yet tried on the phone |
-| [M6 Health engine](docs/phases/M6-health-engine.md) | Planned | |
+| [M6 Health engine](docs/phases/M6-health-engine.md) | Built (v0.6.0-m6), **waiting on a week of car driving** | Layers 1, 2 and 4, alerts and notifications, "This is normal", thresholds in Settings. Layer 3 and the HV rules wait for M4 signals |
 | [M7 Polish](docs/phases/M7-polish.md) | Planned | |
 
-**Immediate next step:** the second car test with v0.5.0: connect and drive, then Debug → **Addressing test** with the car READY, then Logs → share. It tells whether the response count and the slow-reply watchdog fix throughput, whether `06A2`–`06A5` answer directly, and above all whether this clone can reach the hybrid ECU's service 21 blocks at all. The clone says OK to `ATSH`/`ATCRA` and ignores them, which blocks M4 unless broadcast service 21 or the `ATCF`/`ATCM` filter works; otherwise M4 needs a better adapter. Record the answers in the M1 doc and add the log as a fixture. Work that doesn't depend on the adapter (M6 rule logic and alerts, M7 polish) can go ahead against replays of the car fixture.
+**Immediate next step:** the second car test with v0.6.0-m6 (the v0.5 adapter fixes plus M6): connect and drive, then Debug → **Addressing test** with the car READY, then Logs → share. It tells whether the response count and the slow-reply watchdog fix throughput, whether `06A2`–`06A5` answer directly, and above all whether this clone can reach the hybrid ECU's service 21 blocks at all. The clone says OK to `ATSH`/`ATCRA` and ignores them, which blocks M4 unless broadcast service 21 or the `ATCF`/`ATCM` filter works; otherwise M4 needs a better adapter. Record the answers in the M1 doc and add the log as a fixture. Then keep driving normally for a week so M6 learns baselines (10 car drives or 5 engine hours), and review alerts and baselines together. Before that, set Settings → Alerts and baselines → Restart learning if the engine repair date matters (open question 9). M7 polish can go ahead against replays.
 
 ## How to work on this project
 
@@ -47,7 +47,7 @@ The Gradle daemon runs on JDK 25 (`gradle/gradle-daemon-jvm.properties`). Module
 :app  (Android: Compose UI, Hilt, Bluetooth, ConnectionManager, DataStore)
   ├── :data       (Android library: Room DB v3, DAOs, migrations, Hilt DataModule)
   │     └── :health
-  └── :health     (pure Kotlin: alert levels, Welford stats, trip boundaries and figures, CSV; rules and baselines later)
+  └── :health     (pure Kotlin: HealthEngine with Layer 1 rules, learned baselines, anomaly detector, trends; reference values JSON; trip boundaries and figures, CSV)
         └── :obd        (pure Kotlin: signal catalog JSON, formula language, supported PIDs, PollScheduler, LivePoller, DTC/readiness/freeze frame/Mode 06 in dtc/ and diag/, LogDecoder in replay/)
               └── :elm        (pure Kotlin: ElmLink, ServicePolicy, ObdResponse parser, ElmSession, AdapterProfile, demo adapter in sim/)
                     └── :transport  (pure Kotlin: ObdTransport, raw frame log, session log store, RecordedSession + ReplayTransport in replay/)
@@ -57,6 +57,7 @@ The Gradle daemon runs on JDK 25 (`gradle/gradle-daemon-jvm.properties`). Module
 - `ObdTransport` is the seam: `BluetoothSppTransport` (in `:app`), `SimulatedElm327` (the demo adapter, `:elm/sim`) and `ReplayTransport` (`:transport/replay`) implement it. `LoggingTransport` wraps any transport so every byte is logged first.
 - Per connected attempt: transport → `LoggingTransport` → `ElmLink` (one command in flight) → `ElmSession` (init, bus wake, probe, header switching, `7F xx 78` retries, one lock shared with the terminal) → `LivePoller` (bitmaps, `PollScheduler`, decode via `SignalCatalog`, stats).
 - `DiagnosticsManager` (`:app`, singleton, created with the app) reads codes, readiness, freeze frame and Mode 06 through the active session once polling starts, then Mode 06 every 45 s and codes every 5 min, and stores them in Room.
+- `HealthMonitor` (`:app`, singleton, created with the app) runs `HealthEngine` on the readings, new codes and Mode 06 reads: alerts go to Room and notifications (`AlertNotifier`), learned bins are saved every 10 s, and a finished car trip is checked against its own history.
 - `TripRecorder` (`:app`, singleton, created with the app) turns `ConnectionManager.readings` into trips and samples in Room, tagged with their `TripSource` (CAR, DEMO, REPLAY).
 - `ConnectionManager` (`:app`, process singleton) owns the session: one log per Connect press, reconnect backoff, the terminal, and a `Live` state flow that the dashboard and Debug → Live read. `SessionService` (foreground, `connectedDevice`) starts with Connect and stops when the session ends.
 
@@ -77,7 +78,9 @@ Key files:
 - `app/.../session/ConnectionManager.kt`, `SessionService.kt`, `app/.../bluetooth/BluetoothSppTransport.kt`, `AdapterProfileStore.kt`
 - `app/.../ui/screens/DashboardScreen.kt`, `HealthScreen.kt`, `DebugScreen.kt` (Live tab); `app/.../diagnostics/DiagnosticsManager.kt`
 - `data/.../db/Migrations.kt`: every schema change needs one
-- `data/.../db/Entities.kt`: Room schema (v3); exported JSON in `data/schemas/`
+- `data/.../db/Entities.kt`: Room schema (v4); exported JSON in `data/schemas/`
+- `health/.../HealthEngine.kt`, `rules/HardRules.kt`, `baseline/` (`OperatingBin`, `BaselineSignals`, `BaselineModel`, `AnomalyDetector`), `trend/Trends.kt`, `HealthSettings.kt`; `health/src/main/resources/health/reference.json` (Toyota and owner-reported reference values with sources)
+- `app/.../health/HealthMonitor.kt`, `AlertNotifier.kt`, `HealthPrefs.kt`; `app/.../ui/screens/HealthInsights.kt` (Alerts, Baselines, Trends, Reference cards and the alert page), `HealthSettingsUi.kt`
 - `app/.../ui/screens/XrayScreen.kt`: 3D x-ray view (SceneView); `obd/.../xray/XrayMap.kt`: code → ranked parts; assets in `app/src/main/assets/models/` are generated by `design/3d/scripts/` (see `design/3d/README.md`)
 
 ## Rules for the codebase (from the spec, non-negotiable)
@@ -107,7 +110,7 @@ Key files:
 | One session log per Connect press | Reconnects stay in the same file (EV lines mark them), so a dropout is visible in one log. |
 | Connection state in a process singleton, no foreground service yet | The foreground service is in M2. Until then the session lives only while the process does, so keep the screen on during tests. |
 | Room enums stored by name. `sample` PK = `(tripId, signalId, timestampMs)` | Compact long-format table. Caveat: two readings of one signal in the same millisecond would collide. M5 must insert with IGNORE/REPLACE or dedupe. |
-| Room schema with real migrations, no destructive fallback | v2 (M3) added `dtc_event.ecu` and `mode06_result`; v3 (M5) added `trip.source`, `sessionId`, `fuelL`, `maxSpeedKmh`. The phone's database migrated in place each time. Copy migration SQL from the exported schema JSON in `data/schemas/` so Room's validation matches. A destructive fallback would wipe learned baselines once M6 exists. |
+| Room schema with real migrations, no destructive fallback | v2 (M3) added `dtc_event.ecu` and `mode06_result`; v3 (M5) added `trip.source`, `sessionId`, `fuelL`, `maxSpeedKmh`; v4 (M6) added `baseline_bin.toleranceScale`. The phone's database migrated in place each time. Copy migration SQL from the exported schema JSON in `data/schemas/` so Room's validation matches. A destructive fallback would wipe learned baselines once M6 exists. |
 | `material-icons-extended` 1.7.8 | The library is deprecated and large, but it's the simplest icon source. R8 strips unused icons in release builds. Swap in vector drawables if build time hurts. |
 | **Demo adapter** (`SimulatedElm327` + `SimulatedCar`) built into the app | Lets every layer above the transport be built and tested before (and between) car tests. It speaks the real byte protocol, so the whole stack runs unchanged. Its values are invented: logs are tagged `_sim` with SIMULATED in the header, the UI shows a SIMULATED badge, and nothing from it may confirm a decode or set `verified: true`. |
 | M2 built before the M1 car log | The developer asked to keep going while the car test was pending. Adapter-specific choices come from the probed `AdapterProfile` (e.g. `ATCRA` only if it worked), so the log should change data, not code. |
@@ -121,6 +124,12 @@ Key files:
 | Replay matches commands by time, not position | The scheduler never asks in the recorded order. Each command gets the recorded reply to the same command (same CAN header) nearest the replay clock; nothing within 30 s → `NO DATA`, an unrecorded AT command → `OK`. Every miss is logged once in the replay's own `_replay` log. |
 | A replay runs on the recording's clock | `ConnectionManager.now()` is the replay clock during a replay; the poller, readings, trips and dashboard staleness use it, so a 10× replay still gives real durations and distances. |
 | Every trip carries a `TripSource` (CAR, DEMO, REPLAY) | Only CAR trips may ever feed baselines (M6). A change of source ends the open trip. Codes and Mode 06 results are written to Room only for CAR; demo rows from before v0.4 are removed at start by time range of the `_sim` logs. |
+| Health engine in `:health`, run by `HealthMonitor` | Pure Kotlin so every rule is a JVM test, including the car fixture through the whole engine (`CarFixtureHealthTest`). |
+| Only CAR data teaches baselines; replays are scored, the demo never is | Spec rule 4 and the `TripSource` decision. The demo's invented values against the car's baselines would be noise. |
+| Layer 2 learns only verified signals (and values derived from them), only with the engine running | Spec rules 4 and 5. `HealthEngine.trusted` checks `verified`; `maf_per_rev` is trusted when MAF and RPM are. |
+| Learned bins skip samples beyond 3 σ, and use a per-signal minimum σ | A developing fault must not become "normal"; a very steady bin (LTFT moves in 0.78 % steps) must not alert on one step. |
+| Reference values are data with a source and confidence | The developer asked for official values. Only some are Toyota-published; the file says which. They set some rule defaults and are shown beside the baselines, never as the baseline. |
+| Slow-reply watchdog: timing re-sent, then one re-init, then it gives up for the session | A replay of the car log showed it re-initialising every minute when slowness persists. |
 | Trips under 30 s are dropped | Connect tests and quick checks aren't drives. |
 | Fixtures are checked with `LogDecoder`, not a full replay | Decoding each recorded reply is deterministic; a full replay depends on scheduling. `ReplayTest` also replays each fixture to make sure it still runs end to end. |
 | Charts: small custom Canvas chart, no library | One dependency fewer, and it does what's needed: min/max thinning, dropout breaks, a shared cursor and engine-off shading. |

@@ -26,6 +26,12 @@ class TripStats(private val maxGapMs: Long = MAX_GAP_MS) {
         val ltftWarmAvg: Double?,
         val idleRpmStdDev: Double?,
         val maxCoolantC: Double?,
+        /**
+         * The first 12 V reading, if the trip began before READY (below [READY_ON_V], so the DC-DC
+         * converter wasn't charging yet): the auxiliary battery's own voltage. Null when the trip
+         * started with the car already READY, which is the usual case.
+         */
+        val aux12vRestV: Double? = null,
     )
 
     private var distanceKm = 0.0
@@ -43,10 +49,13 @@ class TripStats(private val maxGapMs: Long = MAX_GAP_MS) {
     private var lastRpm: Pair<Long, Double>? = null
     private var lastMaf: Pair<Long, Double>? = null
     private var coolant: Double? = null
+    private var firstVoltage: Double? = null
+    private var sawReady = false
 
     private val engineRunning: Boolean? get() = lastRpm?.let { it.second > 0 }
 
     fun add(timeMs: Long, signalId: String, value: Double) {
+        if ((signalId == SPEED || signalId == RPM) && value > 0) sawReady = true
         when (signalId) {
             SPEED -> {
                 lastSpeed?.let { (t, v) ->
@@ -86,6 +95,7 @@ class TripStats(private val maxGapMs: Long = MAX_GAP_MS) {
                 coolant = value
                 maxCoolant = maxOf(maxCoolant ?: value, value)
             }
+            VOLTAGE -> if (firstVoltage == null) firstVoltage = if (!sawReady) value else Double.NaN
             LTFT -> if (engineRunning == true && (coolant ?: 0.0) >= WARM_COOLANT_C) ltft = ltft.add(value)
         }
     }
@@ -102,6 +112,7 @@ class TripStats(private val maxGapMs: Long = MAX_GAP_MS) {
             ltftWarmAvg = if (ltft.n > 0) ltft.mean else null,
             idleRpmStdDev = if (idleRpm.n >= MIN_IDLE_READINGS) idleRpm.stdDev else null,
             maxCoolantC = maxCoolant,
+            aux12vRestV = firstVoltage?.takeIf { !it.isNaN() && it < READY_ON_V },
         )
     }
 
@@ -119,5 +130,8 @@ class TripStats(private val maxGapMs: Long = MAX_GAP_MS) {
         const val MAF = "maf"
         const val COOLANT = "coolant_temp"
         const val LTFT = "ltft_b1"
+        const val VOLTAGE = "module_voltage"
+        /** At or above this the DC-DC converter is charging, so the battery's own voltage is hidden. */
+        const val READY_ON_V = 13.0
     }
 }

@@ -88,21 +88,29 @@ class ElmSession(
         if (recentLatency.size < LATENCY_WINDOW) return
         val median = recentLatency.sorted()[LATENCY_WINDOW / 2]
         if (median < SLOW_REPLY_MS) {
-            slowRecoveries = 0
+            // Fast again: a later slowdown gets the full recovery again, unless it already gave up.
+            if (slowRecoveries < 3) slowRecoveries = 0
             return
         }
+        if (slowRecoveries >= 3) return
         val now = clock()
         if (now - lastSlowRecoveryMs < SLOW_RECOVERY_INTERVAL_MS) return
         lastSlowRecoveryMs = now
         recentLatency.clear()
         slowRecoveries++
-        if (slowRecoveries == 1) {
-            onEvent("replies slow (median $median ms over $LATENCY_WINDOW requests): re-sending ATST32 and ATAT1")
-            expectOk("ATST32")
-            if (_profile.value?.adaptiveTimingSupported != false) expectOk("ATAT1")
-        } else {
-            onEvent("replies still slow (median $median ms): re-initialising the adapter")
-            needsInit = true
+        when (slowRecoveries) {
+            1 -> {
+                onEvent("replies slow (median $median ms over $LATENCY_WINDOW requests): re-sending ATST32 and ATAT1")
+                expectOk("ATST32")
+                if (_profile.value?.adaptiveTimingSupported != false) expectOk("ATAT1")
+            }
+            2 -> {
+                onEvent("replies still slow (median $median ms): re-initialising the adapter")
+                needsInit = true
+            }
+            // Neither helped: re-initialising every minute would only cost polling time.
+            3 -> onEvent("replies stay slow (median $median ms); leaving the adapter as it is for this session")
+            else -> Unit
         }
     }
 

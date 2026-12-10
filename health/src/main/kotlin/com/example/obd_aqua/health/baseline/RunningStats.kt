@@ -32,6 +32,17 @@ data class RunningStats(val n: Long = 0, val mean: Double = 0.0, val m2: Double 
         return RunningStats(count, newMean, newM2)
     }
 
+    /**
+     * Exponentially weighted update for a learned bin: the mean and variance follow slow change
+     * (wear) with weight [alpha] per sample; [n] stays as it was when the bin was learned.
+     */
+    fun ewma(x: Double, alpha: Double): RunningStats {
+        val delta = x - mean
+        val newMean = mean + alpha * delta
+        val newVar = (1 - alpha) * (variance + alpha * delta * delta)
+        return RunningStats(n, newMean, newVar * (n - 1).coerceAtLeast(1))
+    }
+
     /** Distance of [x] from the mean in standard deviations, or null while the bin has no spread yet. */
     fun zScore(x: Double): Double? {
         val sd = stdDev

@@ -15,6 +15,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -26,6 +27,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.obd_aqua.ui.screens.AlertDetailScreen
 import com.example.obd_aqua.ui.screens.ConnectScreen
 import com.example.obd_aqua.ui.screens.DashboardScreen
 import com.example.obd_aqua.ui.screens.DebugScreen
@@ -42,7 +44,11 @@ import javax.inject.Inject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AquaNavHost(viewModel: NavViewModel = hiltViewModel()) {
+fun AquaNavHost(
+    openAlert: Long? = null,
+    onAlertOpened: () -> Unit = {},
+    viewModel: NavViewModel = hiltViewModel(),
+) {
     val status by viewModel.status.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -51,13 +57,20 @@ fun AquaNavHost(viewModel: NavViewModel = hiltViewModel()) {
     val currentDestination = all.firstOrNull { d -> current?.hasRoute(d.route::class) == true }
     val onBottomTab = currentDestination in BottomDestinations
     val onTrip = current?.hasRoute(TripRoute::class) == true
+    val onAlert = current?.hasRoute(AlertRoute::class) == true
+    LaunchedEffect(openAlert) {
+        if (openAlert != null) {
+            navController.navigate(AlertRoute(openAlert)) { launchSingleTop = true }
+            onAlertOpened()
+        }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (onTrip) "Trip" else currentDestination?.label ?: "Aqua OBD") },
+                title = { Text(if (onTrip) "Trip" else if (onAlert) "Alert" else currentDestination?.label ?: "Aqua OBD") },
                 navigationIcon = {
-                    if (!onBottomTab && (currentDestination != null || onTrip)) {
+                    if (!onBottomTab && (currentDestination != null || onTrip || onAlert)) {
                         IconButton(onClick = { navController.popBackStack() }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
@@ -105,10 +118,14 @@ fun AquaNavHost(viewModel: NavViewModel = hiltViewModel()) {
             }
             composable<HybridRoute> { HybridScreen() }
             composable<HealthRoute> {
-                HealthScreen(onShowOnCar = { code -> navController.navigate(XrayRoute(code)) })
+                HealthScreen(
+                    onShowOnCar = { code -> navController.navigate(XrayRoute(code)) },
+                    onOpenAlert = { navController.navigate(AlertRoute(it)) },
+                )
             }
             composable<TripsRoute> { TripsScreen(onOpenTrip = { navController.navigate(TripRoute(it)) }) }
             composable<TripRoute> { TripDetailScreen(onDeleted = { navController.popBackStack() }) }
+            composable<AlertRoute> { AlertDetailScreen() }
             composable<ConnectRoute> { ConnectScreen() }
             composable<DebugRoute> { DebugScreen() }
             composable<SettingsRoute> { SettingsScreen() }

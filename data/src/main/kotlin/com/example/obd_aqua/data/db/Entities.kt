@@ -86,6 +86,8 @@ data class BaselineBinEntity(
     val m2: Double,
     val frozen: Boolean,
     val updatedAtMs: Long,
+    /** Widened by "This is normal" (1 = as learned). Added in v4. */
+    @ColumnInfo(defaultValue = "1.0") val toleranceScale: Double = 1.0,
 )
 
 /** Layer 4 trend fields, one row per finished trip. Null where the trip had no data for a field. */
@@ -137,4 +139,16 @@ data class Mode06ResultEntity(
     val value: Int,
     val min: Int,
     val max: Int,
+)
+
+/** A trip summary with its trip's start time, for trend charts. */
+data class TripSummaryWithTime(
+    @androidx.room.Embedded val summary: TripSummaryEntity,
+    val startMs: Long,
+)
+
+/** An alert with the source of its trip (null when the trip was deleted). */
+data class AlertWithSource(
+    @androidx.room.Embedded val alert: AlertEntity,
+    val source: TripSource?,
 )

@@ -35,6 +35,16 @@ interface TripDao {
     @Query("DELETE FROM trip WHERE id = :id")
     suspend fun delete(id: Long)
 
+    /** Finished car trips since [fromMs]: the learning period counts these. */
+    @Query("SELECT COUNT(*) FROM trip WHERE source = 'CAR' AND endMs IS NOT NULL AND startMs >= :fromMs")
+    fun observeCarTripsSince(fromMs: Long): Flow<Int>
+
+    @Query("SELECT COALESCE(SUM(engineOnS), 0) FROM trip WHERE source = 'CAR' AND endMs IS NOT NULL AND startMs >= :fromMs")
+    fun observeCarEngineSecondsSince(fromMs: Long): Flow<Double>
+
+    @Query("UPDATE trip SET alertCount = alertCount + 1 WHERE id = :id")
+    suspend fun countAlert(id: Long)
+
     @Query("DELETE FROM trip WHERE source = :source AND endMs IS NOT NULL")
     suspend fun deleteFinished(source: TripSource): Int
 }
@@ -80,6 +90,28 @@ interface AlertDao {
 
     @Query("SELECT * FROM alert ORDER BY timeMs")
     suspend fun all(): List<AlertEntity>
+
+    @Query("SELECT alert.*, trip.source AS source FROM alert LEFT JOIN trip ON trip.id = alert.tripId ORDER BY alert.timeMs DESC")
+    fun observeWithSource(): Flow<List<AlertWithSource>>
+
+    @Query("SELECT alert.*, trip.source AS source FROM alert LEFT JOIN trip ON trip.id = alert.tripId WHERE alert.id = :id")
+    fun observeWithSource(id: Long): Flow<AlertWithSource?>
+
+    @Query("SELECT * FROM alert WHERE id = :id")
+    fun observe(id: Long): Flow<AlertEntity?>
+
+    @Query("SELECT * FROM alert WHERE id = :id")
+    suspend fun get(id: Long): AlertEntity?
+
+    /** Cylinders the misfire rule flagged on the last finished car trip before [beforeMs]. */
+    @Query(
+        "SELECT alert.signalId FROM alert JOIN trip ON trip.id = alert.tripId WHERE alert.ruleId = 'misfire' AND trip.id = " +
+            "(SELECT id FROM trip WHERE source = 'CAR' AND endMs IS NOT NULL AND startMs < :beforeMs ORDER BY startMs DESC LIMIT 1)",
+    )
+    suspend fun misfireSignalsOfLastCarTrip(beforeMs: Long): List<String>
+
+    @Query("DELETE FROM alert WHERE id = :id")
+    suspend fun delete(id: Long)
 }
 
 @Dao
@@ -92,6 +124,12 @@ interface BaselineDao {
 
     @Query("SELECT * FROM baseline_bin")
     suspend fun all(): List<BaselineBinEntity>
+
+    @Query("SELECT * FROM baseline_bin")
+    fun observeAll(): Flow<List<BaselineBinEntity>>
+
+    @Query("DELETE FROM baseline_bin")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -107,6 +145,19 @@ interface TripSummaryDao {
 
     @Query("SELECT * FROM trip_summary")
     suspend fun all(): List<TripSummaryEntity>
+
+    /** Summaries of finished car trips with their start times, oldest first (Layer 4 history). */
+    @Query(
+        "SELECT trip_summary.*, trip.startMs AS startMs FROM trip_summary JOIN trip ON trip.id = trip_summary.tripId " +
+            "WHERE trip.source = 'CAR' AND trip.endMs IS NOT NULL ORDER BY trip.startMs",
+    )
+    fun observeCarHistory(): Flow<List<TripSummaryWithTime>>
+
+    @Query(
+        "SELECT trip_summary.*, trip.startMs AS startMs FROM trip_summary JOIN trip ON trip.id = trip_summary.tripId " +
+            "WHERE trip.source = 'CAR' AND trip.endMs IS NOT NULL ORDER BY trip.startMs",
+    )
+    suspend fun carHistory(): List<TripSummaryWithTime>
 }
 
 @Dao

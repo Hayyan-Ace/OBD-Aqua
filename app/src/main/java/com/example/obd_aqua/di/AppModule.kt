@@ -1,6 +1,7 @@
 package com.example.obd_aqua.di
 
 import android.content.Context
+import com.example.obd_aqua.health.reference.ReferenceRanges
 import com.example.obd_aqua.obd.catalog.SignalCatalog
 import com.example.obd_aqua.obd.dtc.DtcDescriptions
 import com.example.obd_aqua.obd.xray.XrayMap
@@ -33,6 +34,10 @@ object AppModule {
     @Provides
     @Singleton
     fun dtcDescriptions(): DtcDescriptions = DtcDescriptions.fromResources()
+
+    @Provides
+    @Singleton
+    fun referenceRanges(): ReferenceRanges = ReferenceRanges.fromResources()
 
     /** The x-ray model's parts list and trouble-code map, shipped as assets next to the model. */
     @Provides

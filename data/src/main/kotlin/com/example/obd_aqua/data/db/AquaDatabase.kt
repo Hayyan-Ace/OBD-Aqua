@@ -13,7 +13,7 @@ import androidx.room.RoomDatabase
         DtcEventEntity::class,
         Mode06ResultEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class AquaDatabase : RoomDatabase() {

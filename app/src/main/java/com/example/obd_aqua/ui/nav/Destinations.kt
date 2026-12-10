@@ -20,6 +20,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object DebugRoute
 @Serializable data object SettingsRoute
 @Serializable data class TripRoute(val id: Long)
+/** One alert with its evidence chart. */
+@Serializable data class AlertRoute(val id: Long)
 /** The 3D x-ray view; [code] highlights the parts that trouble code points to. */
 @Serializable data class XrayRoute(val code: String? = null)
 
