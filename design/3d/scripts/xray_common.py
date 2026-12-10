@@ -150,13 +150,20 @@ def tube(bm, points, radius, segments=12):
     return [v for r in rings for v in r]
 
 
+SMOOTH_ANGLE = 35.0   # degrees: "auto" shading keeps edges sharper than this crisp
+
+
 def mesh_from_bm(bm, name, smooth=False):
+    """smooth: False (flat), True (all smooth) or "auto" (smooth, with edges over SMOOTH_ANGLE sharp)."""
+    from math import radians
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
     for p in me.polygons:
-        p.use_smooth = smooth
+        p.use_smooth = bool(smooth)
+    if smooth == "auto":
+        me.set_sharp_from_angle(angle=radians(SMOOTH_ANGLE))
     return me
 
 
@@ -279,3 +286,59 @@ def boolean(mesh, cutter_mesh, operation, keep_cutter_faces=False):
         for i in sorted(idx, reverse=True):
             out.materials.pop(index=i)
     return out
+
+
+# ------------------------------------------------------------------ detail helpers
+def extrude(bm, poly, axis, lo, hi, bevel=0.0):
+    """A 2D outline extruded along an axis (see prism), with the cap edges optionally bevelled."""
+    me = prism([poly], axis, lo, hi)
+    t = bmesh.new()
+    t.from_mesh(me)
+    bpy.data.meshes.remove(me)
+    if bevel:
+        ax = {"X": 0, "Y": 1, "Z": 2}[axis]
+        t.normal_update()
+        caps = {f for f in t.faces if abs(f.normal[ax]) > 0.99}
+        edges = [e for e in t.edges if any(f in caps for f in e.link_faces)]
+        bmesh.ops.bevel(t, geom=edges, offset=bevel, segments=2, affect="EDGES", profile=0.5,
+                        clamp_overlap=True)
+    _append(bm, t)
+
+
+def bolt_ring(bm, center, axis, radius, count, bolt_r=0.006, length=0.008, phase=0.0):
+    """Bolt heads on a circle around `axis` through `center` (hex heads, 6 sides)."""
+    from math import cos, sin, pi
+    cx, cy, cz = center
+    for k in range(count):
+        a = phase + 2 * pi * k / count
+        u, v = radius * cos(a), radius * sin(a)
+        c = {"X": (cx, cy + u, cz + v), "Y": (cx + u, cy, cz + v), "Z": (cx + u, cy + v, cz)}[axis]
+        cylinder(bm, c, bolt_r, length, axis=axis, segments=6)
+
+
+def text_mesh(body, size, extrude=0.0015, font=None):
+    """Mesh of a text string, centred on the origin in the XY plane (reading along +X)."""
+    cu = bpy.data.curves.new("_xray_text", "FONT")
+    cu.body = body
+    cu.size = size
+    cu.extrude = extrude
+    cu.align_x = "CENTER"
+    cu.align_y = "CENTER"
+    if font:
+        cu.font = font
+    ob = bpy.data.objects.new("_xray_text", cu)
+    bpy.context.scene.collection.objects.link(ob)
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    bpy.data.objects.remove(ob, do_unlink=True)
+    bpy.data.curves.remove(cu)
+    return me
+
+
+def append_mesh(bm, me, matrix):
+    """Append a mesh to `bm` through a 4x4 matrix and delete the mesh."""
+    t = bmesh.new()
+    t.from_mesh(me)
+    bmesh.ops.transform(t, matrix=matrix, verts=t.verts)
+    _append(bm, t)
+    bpy.data.meshes.remove(me)

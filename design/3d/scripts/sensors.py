@@ -167,8 +167,9 @@ def sensor_o2_b1s2(bm):
 
 def egr_cooler(bm):
     # small water-cooled EGR cooler behind the block, fed from the exhaust side
-    cyl(bm, (-0.04, -1.095, 0.52), 0.028, 0.15, axis="X", segments=14)
-    tube(bm, [(0.025, -1.095, 0.54), (0.03, -1.10, 0.64), (0.005, -1.10, 0.70)], 0.012, segments=10)
+    # ends at x 0.0, short of the transaxle's bell flange
+    cyl(bm, (-0.06, -1.095, 0.52), 0.028, 0.12, axis="X", segments=20)
+    tube(bm, [(-0.008, -1.095, 0.54), (-0.004, -1.10, 0.64), (0.0, -1.10, 0.70)], 0.012, segments=12)
 
 
 def egr_valve(bm):
