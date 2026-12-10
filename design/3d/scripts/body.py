@@ -5,16 +5,18 @@ manual ER20L0J (2011-12): the side elevation on p.5 (scaled from the wheel
 centres = 2550 mm wheelbase, heights normalised to the official 1445 mm) and the
 plan view on p.14 (widths). Official dimensions 3995 x 1695 x 1445 mm.
 
-The shell is a loft of cross-sections every 25 mm along Y. Each section is
+The shell is a loft of cross-sections every 20 mm along Y. Each section is
 built from per-station values interpolated from the tables below:
     zb   underside / sill line          wb   maximum half width (plan view)
     zsh  shoulder: beltline / fender top wsh  half width at the shoulder
     zt   centreline top (side silhouette) wdt  half width at the window top
 Front faces -Y, +X is the car's LEFT side, origin on the ground between axles.
 
-Faces are tagged for the glass objects using the traced window outline (DLO),
-the B-pillar, the rear door division bar, and the windshield and back glass
-ranges. `body_details.py` adds lamps, grilles, mirrors, spoiler and badges.
+Each section is a Catmull-Rom curve through its control points. The glass is
+cut out with exact booleans against prisms of smoothed outlines: the traced
+window opening (DLO) split at the B-pillar and the rear door division bar, the
+windshield in plan view and the back glass in rear view. The uncut closed shell
+is kept as the mesh `_body_closed` (fake user, not exported) for body_details.py. `body_details.py` adds lamps, grilles, mirrors, spoiler and badges.
 """
 import importlib
 import os
@@ -30,7 +32,7 @@ import xray_common as xc  # noqa: E402
 importlib.reload(xc)
 
 Y_FRONT, Y_REAR = -2.078, 1.916
-STEP = 0.025
+STEP = 0.02
 
 # ---- centreline top: traced every 25 mm (antenna removed), plus nose and hatch
 ZT = [(-2.078, 0.64), (-2.065, 0.68), (-2.05, 0.705), (-2.03, 0.727), (-2.015, 0.742)] + [
@@ -92,9 +94,13 @@ DLO = [(-0.875, 0.925), (-0.5, 0.915), (0.0, 0.94), (0.5, 0.96), (0.93, 0.985), 
        (-0.82, 1.05), (-0.87, 0.97)]
 
 
-def b_pillar(z):
-    t = max(0.0, min(1.0, (z - 0.94) / 0.44))
-    return 0.12 + 0.07 * t, 0.235 + 0.035 * t
+# B-pillar edges and the rear door division bar (side view, linear in z)
+def b_pillar_front(z):
+    return 0.12 + 0.07 * (z - 0.94) / 0.44
+
+
+def b_pillar_rear(z):
+    return 0.235 + 0.035 * (z - 0.94) / 0.44
 
 
 DIVISION_BAR = (0.875, 0.93)   # rear door glass / fixed quarter glass
@@ -119,20 +125,15 @@ def smoothed(table, ys, window):
     return out
 
 
-def inside(poly, y, z):
-    c = False
-    for (y0, z0), (y1, z1) in zip(poly, poly[1:] + poly[:1]):
-        if (z0 > z) != (z1 > z) and y < (y1 - y0) * (z - z0) / (z1 - z0) + y0:
-            c = not c
-    return c
-
-
 def stations():
     n = int(round((Y_REAR - Y_FRONT) / STEP))
     return [Y_FRONT + (Y_REAR - Y_FRONT) * i / n for i in range(n + 1)]
 
 
 def half_section(zb, wb, zsh, wsh, zt, wdt):
+    """Control points of one half cross-section, bottom centre -> top centre."""
+    zsh = max(zsh, zb + 0.07)       # keep the tiny end sections from folding over
+    zt = max(zt, zsh + 0.012)
     wsh = min(wsh, wb - 0.015)
     wdt = min(wdt, wsh - 0.01)
     h = max(zt - zsh, 0.004)
@@ -157,41 +158,38 @@ def half_section(zb, wb, zsh, wsh, zt, wdt):
         (0.33 * wre, zt - 0.0015),
         (0.0, zt),
     ]
-    return pts                                  # 16 points, segments 0..14
+    return pts
 
 
-SIDE_GLASS_SEGS = range(6, 11)
-TOP_SEGS = (12, 13, 14)
+def catmull(pts, sub):
+    """Catmull-Rom through the control points (open curve, ends mirrored so x stays 0 at the centre)."""
+    ext = [(-pts[1][0], pts[1][1])] + pts + [(-pts[-2][0], pts[-2][1])]
+    out = []
+    for i in range(1, len(ext) - 2):
+        p0, p1, p2, p3 = ext[i - 1], ext[i], ext[i + 1], ext[i + 2]
+        for k in range(sub):
+            t = k / sub
+            t2, t3 = t * t, t * t * t
+            out.append(tuple(0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2
+                                    + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3) for j in (0, 1)))
+    out.append(pts[-1])
+    out[0] = (0.0, out[0][1])
+    return out
 
 
-# material slots: 0 shell, 1 windshield, 2 back glass, 3 side glass right, 4 side glass left
-def classify(seg, side, yc, xc_, zc):
-    if seg in TOP_SEGS:
-        ax = abs(xc_)
-        ws_base = -1.125 + 0.06 * (ax / 0.7) ** 2
-        ws_top = -0.30 - 0.04 * (ax / 0.55) ** 2
-        if ws_base < yc < ws_top:
-            return 1
-        if 1.47 < yc < 1.745 and zc > 1.0:
-            return 2
-    if seg in SIDE_GLASS_SEGS and inside(DLO, yc, zc):
-        b0, b1 = b_pillar(zc)
-        if not (b0 <= yc <= b1) and not (DIVISION_BAR[0] <= yc <= DIVISION_BAR[1]):
-            return 4 if side == "left" else 3
-    return 0
-
+SECTION_SUB = 3
 
 GLASS_RGB = (0.20, 0.30, 0.36)
-MATERIALS = [
-    ("mat_body_shell", (0.78, 0.80, 0.83), 0.30, 0.30),
-    ("mat_body_glass_windshield", GLASS_RGB, 0.18, 0.05),
-    ("mat_body_glass_rear", GLASS_RGB, 0.18, 0.05),
-    ("mat_body_glass_side_right", GLASS_RGB, 0.18, 0.05),
-    ("mat_body_glass_side_left", GLASS_RGB, 0.18, 0.05),
-]
+SHELL_MAT = ("mat_body_shell", (0.78, 0.80, 0.83), 0.30, 0.30)
+GLASS_MATS = {
+    "part_body_glass_windshield": ("mat_body_glass_windshield", GLASS_RGB, 0.18, 0.05),
+    "part_body_glass_rear": ("mat_body_glass_rear", GLASS_RGB, 0.18, 0.05),
+    "part_body_glass_side_right": ("mat_body_glass_side_right", GLASS_RGB, 0.18, 0.05),
+    "part_body_glass_side_left": ("mat_body_glass_side_left", GLASS_RGB, 0.18, 0.05),
+}
 
 
-def build_shell_mesh():
+def build_loft():
     ys = stations()
     zt = smoothed(ZT, ys, 1)
     zb = smoothed(ZB, ys, 1)
@@ -203,27 +201,20 @@ def build_shell_mesh():
     bm = bmesh.new()
     rings = []
     for i, y in enumerate(ys):
-        half = half_section(zb[i], wb[i], zsh[i], wsh[i], zt[i], wdt[i])
-        right = [(x, z) for x, z in half]                     # +X: car's left
-        left = [(-x, z) for x, z in half[1:15]][::-1]          # -X: car's right
-        rings.append([bm.verts.new((x, y, z)) for x, z in right + left])
-    n = len(rings[0])                                          # 30
+        half = catmull(half_section(zb[i], wb[i], zsh[i], wsh[i], zt[i], wdt[i]), SECTION_SUB)
+        ring = half + [(-x, z) for x, z in half[1:-1]][::-1]      # +X (car's left) first, then -X
+        rings.append([bm.verts.new((x, y, z)) for x, z in ring])
+    n = len(rings[0])
     for i in range(len(rings) - 1):
         for k in range(n):
-            a, b = rings[i][k], rings[i][(k + 1) % n]
-            c, d = rings[i + 1][(k + 1) % n], rings[i + 1][k]
-            f = bm.faces.new((a, b, c, d))
-            seg, side = (k, "left") if k <= 14 else (29 - k, "right")
-            cen = f.calc_center_median()
-            f.material_index = classify(seg, side, cen.y, cen.x, cen.z)
-    bm.faces.new(rings[0])
-    bm.faces.new(rings[-1])
+            bm.faces.new((rings[i][k], rings[i][(k + 1) % n], rings[i + 1][(k + 1) % n], rings[i + 1][k]))
+    caps = [bm.faces.new(rings[0]), bm.faces.new(rings[-1])]
+    # triangulate the end caps: an offset copy of a big n-gon is no longer planar, which upsets booleans
+    bmesh.ops.triangulate(bm, faces=caps, quad_method="BEAUTY", ngon_method="BEAUTY")
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    me = bpy.data.meshes.new("body_tmp")
+    me = bpy.data.meshes.new("_body_loft")
     bm.to_mesh(me)
     bm.free()
-    for spec in MATERIALS:
-        me.materials.append(xc.make_mat(*spec))
     return me
 
 
@@ -232,16 +223,8 @@ ARCHES = [(xc.FRONT_AXLE_Y, 0.357), (xc.REAR_AXLE_Y, 0.338)]
 ARCH_Z = 0.30
 ARCH_INNER_X = 0.51
 
-SPLIT = [
-    (0, "part_body_shell", "Body shell"),
-    (1, "part_body_glass_windshield", "Windshield"),
-    (2, "part_body_glass_rear", "Back door glass"),
-    (3, "part_body_glass_side_right", "Side windows (right)"),
-    (4, "part_body_glass_side_left", "Side windows (left)"),
-]
 
-
-def _arch_cutters():
+def arch_cutters():
     from math import radians
     from mathutils import Matrix
     bm = bmesh.new()
@@ -249,45 +232,114 @@ def _arch_cutters():
     for y, r in ARCHES:
         for s in (1, -1):
             m = Matrix.Translation((s * (ARCH_INNER_X + depth / 2), y, ARCH_Z)) @ Matrix.Rotation(radians(90), 4, "Y")
-            bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=48,
+            bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=72,
                                   radius1=r, radius2=r, depth=depth, matrix=m)
-    me = bpy.data.meshes.new("arch_cutters")
+    me = bpy.data.meshes.new("_arch_cutters")
     bm.to_mesh(me)
     bm.free()
     return me
 
 
-def build():
-    me = build_shell_mesh()
-    mats = list(me.materials)
-    tmp = bpy.data.objects.new("body_tmp", me)
-    cutter = bpy.data.objects.new("arch_cutters", _arch_cutters())
-    for o in (tmp, cutter):
-        bpy.context.scene.collection.objects.link(o)
-    mod = tmp.modifiers.new("Arches", "BOOLEAN")
-    mod.operation = "DIFFERENCE"
-    mod.solver = "EXACT"
-    mod.object = cutter
-    dg = bpy.context.evaluated_depsgraph_get()
-    final = bpy.data.meshes.new_from_object(tmp.evaluated_get(dg))
-    for o in (tmp, cutter):
-        xc.remove_object(o.name)
-    xc.remove_object("body_cage")
+# ------------------------------------------------------------------ glass outlines
+# side windows (y, z): the traced window opening, rounded, split at the B-pillar and division bar
+DLO_ROUND = xc.round_poly(DLO, radius=0.03)
 
-    parts = []
-    for slot, name, display in SPLIT:
+
+def side_windows():
+    front = xc.clip_poly(DLO_ROUND, lambda y, z: b_pillar_front(z) - y)
+    rear = xc.clip_poly(xc.clip_poly(DLO_ROUND, lambda y, z: y - b_pillar_rear(z)),
+                        lambda y, z: DIVISION_BAR[0] - y)
+    quarter = xc.clip_poly(DLO_ROUND, lambda y, z: y - DIVISION_BAR[1])
+    return [xc.round_poly(p, radius=0.012) for p in (front, rear, quarter)]
+
+
+def windshield_outline():
+    """Plan view (x, y): cowl edge, A-pillar edges (window top width less the pillar), roof header."""
+    def y_base(x):
+        return -1.115 + 0.075 * (x / 0.70) ** 2
+
+    def y_top(x):
+        return -0.29 - 0.05 * (x / 0.56) ** 2
+
+    def side_x(y):
+        return interp(WDT, y) - 0.045
+
+    xb = side_x(-1.08)
+    yt = -0.33
+    xt = side_x(yt)
+    pts = [(-xb + 2 * xb * i / 30, y_base(-xb + 2 * xb * i / 30)) for i in range(31)]
+    y0 = y_base(xb)
+    pts += [(side_x(y0 + (yt - y0) * i / 30), y0 + (yt - y0) * i / 30) for i in range(1, 31)]
+    pts += [(xt - 2 * xt * i / 30, y_top(xt - 2 * xt * i / 30)) for i in range(1, 30)]
+    pts += [(-side_x(yt + (y0 - yt) * i / 30), yt + (y0 - yt) * i / 30) for i in range(0, 30)]
+    return xc.round_poly(pts, radius=0.05)
+
+
+# back glass, rear view (x, z)
+BACK_GLASS = xc.round_poly([(-0.47, 1.0), (0.47, 1.0), (0.43, 1.295), (-0.43, 1.295)], radius=0.06)
+
+CLOSED_REF = "_body_closed"   # the uncut closed shell, kept (fake user, not exported) for body_details.py
+
+
+def build():
+    me = build_loft()
+    me.materials.append(xc.make_mat(*SHELL_MAT))
+    me = xc.boolean(me, arch_cutters(), "DIFFERENCE", keep_cutter_faces=True)
+    # keep the cutter faces (the arch tunnels) as shell
+    for i in range(len(me.materials) - 1, 0, -1):
+        me.materials.pop(index=i)
+    for poly in me.polygons:
+        poly.material_index = 0
+
+    old = bpy.data.meshes.get(CLOSED_REF)
+    if old:
+        bpy.data.meshes.remove(old)
+    ref = me.copy()
+    ref.name = CLOSED_REF
+    ref.use_fake_user = True
+
+    cutters = [
+        ("side", lambda: xc.prism(side_windows(), "X", -1.3, 1.3)),
+        ("part_body_glass_windshield", lambda: xc.prism([windshield_outline()], "Z", 0.98, 2.0)),
+        ("part_body_glass_rear", lambda: xc.prism([BACK_GLASS], "Y", 1.35, 2.4)),
+    ]
+    pieces = {}
+    shell = me
+    for key, make in cutters:
+        pieces[key] = xc.boolean(shell.copy(), make(), "INTERSECT")
+        cut = xc.boolean(shell, make(), "DIFFERENCE")
+        shell = cut
+
+    # split the side glass by side (+X is the car's left)
+    side = pieces.pop("side")
+    for name, sign in (("part_body_glass_side_left", 1), ("part_body_glass_side_right", -1)):
         bm = bmesh.new()
-        bm.from_mesh(final)
-        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index != slot], context="FACES")
+        bm.from_mesh(side)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().x * sign < 0], context="FACES")
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
-        for f in bm.faces:
-            f.material_index = 0
-            f.smooth = True
         pm = bpy.data.meshes.new(name)
         bm.to_mesh(pm)
         bm.free()
-        parts.append(xc.new_part(name, pm, "Body", display, "body", material=mats[slot]))
-    bpy.data.meshes.remove(final)
+        pieces[name] = pm
+    bpy.data.meshes.remove(side)
+
+    displays = {
+        "part_body_shell": "Body shell",
+        "part_body_glass_windshield": "Windshield",
+        "part_body_glass_rear": "Back door glass",
+        "part_body_glass_side_right": "Side windows (right)",
+        "part_body_glass_side_left": "Side windows (left)",
+    }
+    pieces["part_body_shell"] = shell
+    xc.remove_object("body_cage")
+    parts = []
+    for name, display in displays.items():
+        pm = pieces[name]
+        pm.materials.clear()
+        for poly in pm.polygons:
+            poly.use_smooth = True
+        mat = xc.make_mat(*(SHELL_MAT if name == "part_body_shell" else GLASS_MATS[name]))
+        parts.append(xc.new_part(name, pm, "Body", display, "body", material=mat))
     return parts
 
 

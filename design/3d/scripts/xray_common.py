@@ -167,3 +167,115 @@ def part(name, display_name, system, collection, rgb, builder, rough=0.5, metal=
     me = mesh_from_bm(bm, name, smooth=smooth)
     mat = make_mat("mat_" + name[len("part_"):], rgb, alpha=alpha, rough=rough, metal=metal)
     return new_part(name, me, collection, display_name, system, material=mat)
+
+
+# ------------------------------------------------------------------ outlines and cutters
+def resample(poly, spacing):
+    """Closed 2D polygon -> points every `spacing` metres along its edge."""
+    out = []
+    n = len(poly)
+    for i in range(n):
+        (a0, b0), (a1, b1) = poly[i], poly[(i + 1) % n]
+        d = ((a1 - a0) ** 2 + (b1 - b0) ** 2) ** 0.5
+        k = max(1, int(d / spacing))
+        out += [(a0 + (a1 - a0) * j / k, b0 + (b1 - b0) * j / k) for j in range(k)]
+    return out
+
+
+def round_poly(poly, radius=0.02, spacing=0.004, iters=3):
+    """Round every corner of a closed 2D polygon by repeated moving averages (about `radius`)."""
+    pts = resample(poly, spacing)
+    w = max(1, int(radius / spacing / 2))
+    n = len(pts)
+    for _ in range(iters):
+        pts = [(sum(pts[(i + j) % n][0] for j in range(-w, w + 1)) / (2 * w + 1),
+                sum(pts[(i + j) % n][1] for j in range(-w, w + 1)) / (2 * w + 1)) for i in range(n)]
+    return pts
+
+
+def clip_poly(poly, keep):
+    """Sutherland-Hodgman clip of a closed 2D polygon by the half plane keep(a, b) >= 0 (keep is linear)."""
+    out = []
+    n = len(poly)
+    for i in range(n):
+        p, q = poly[i], poly[(i + 1) % n]
+        fp, fq = keep(*p), keep(*q)
+        if fp >= 0:
+            out.append(p)
+        if (fp >= 0) != (fq >= 0):
+            t = fp / (fp - fq)
+            out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+    return out
+
+
+def prism(polys, axis, lo, hi):
+    """Closed mesh: each 2D outline extruded along `axis` ("X": (y, z) outlines, "Y": (x, z), "Z": (x, y))."""
+    def place(a, b, c):
+        return {"X": (c, a, b), "Y": (a, c, b), "Z": (a, b, c)}[axis]
+    bm = bmesh.new()
+    for poly in polys:
+        bot = [bm.verts.new(place(a, b, lo)) for a, b in poly]
+        top = [bm.verts.new(place(a, b, hi)) for a, b in poly]
+        n = len(poly)
+        for i in range(n):
+            bm.faces.new((bot[i], bot[(i + 1) % n], top[(i + 1) % n], top[i]))
+        bm.faces.new(bot[::-1])
+        bm.faces.new(top)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new("_cutter")
+    bm.to_mesh(me)
+    bm.free()
+    return me
+
+
+CUTTER_MAT = "_xray_cutter"
+
+
+def _boolean_once(mesh, cutter_mesh, operation, solver):
+    a = bpy.data.objects.new("_bool_a", mesh)
+    b = bpy.data.objects.new("_bool_b", cutter_mesh)
+    for o in (a, b):
+        bpy.context.scene.collection.objects.link(o)
+    mod = a.modifiers.new("bool", "BOOLEAN")
+    mod.operation = operation
+    mod.solver = solver
+    mod.material_mode = "TRANSFER"
+    mod.object = b
+    dg = bpy.context.evaluated_depsgraph_get()
+    out = bpy.data.meshes.new_from_object(a.evaluated_get(dg))
+    bpy.data.objects.remove(a, do_unlink=True)
+    bpy.data.objects.remove(b, do_unlink=True)
+    return out
+
+
+def boolean(mesh, cutter_mesh, operation, keep_cutter_faces=False):
+    """Boolean of two closed meshes, returning a new mesh. Unless keep_cutter_faces, the faces that
+    come from the cutter are removed, so INTERSECT gives just the patch of `mesh` inside the cutter
+    and DIFFERENCE gives `mesh` with a clean hole. `mesh`'s own materials are kept by index.
+
+    Uses the Manifold solver (the Exact solver returned nothing for some cuts across the nose)
+    and falls back to Exact if Manifold leaves nothing of `mesh`."""
+    cm = bpy.data.materials.get(CUTTER_MAT) or bpy.data.materials.new(CUTTER_MAT)
+    cutter_mesh.materials.clear()
+    cutter_mesh.materials.append(cm)
+    for solver in ("MANIFOLD", "EXACT"):
+        out = _boolean_once(mesh, cutter_mesh, operation, solver)
+        idx = [i for i, m in enumerate(out.materials) if m and m.name == CUTTER_MAT]
+        own = sum(1 for p in out.polygons if p.material_index not in idx)
+        if own:
+            break
+        bpy.data.meshes.remove(out)
+    else:
+        bpy.data.meshes.remove(cutter_mesh)
+        raise RuntimeError(f"boolean {operation} left nothing of {mesh.name}")
+    bpy.data.meshes.remove(cutter_mesh)
+    if not keep_cutter_faces:
+        bm = bmesh.new()
+        bm.from_mesh(out)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in idx], context="FACES")
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+        bm.to_mesh(out)
+        bm.free()
+        for i in sorted(idx, reverse=True):
+            out.materials.pop(index=i)
+    return out
