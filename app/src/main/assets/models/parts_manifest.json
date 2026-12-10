@@ -1,0 +1,1847 @@
+{
+  "model": "aqua_xray.glb",
+  "vehicle": "Toyota Aqua NHP10 (2013, pre-facelift), 1NZ-FXE hybrid, right-hand drive",
+  "format_version": 1,
+  "coordinates": "glTF frame, metres: +Y up, +Z towards the front of the car, +X towards the car's left side; origin on the ground midway between the axles. 'center' and 'size' are each part's bounding box. Left and right in 'location' are as seen from the driver's seat.",
+  "position_confidence_values": {
+    "approximate": "Placed from Toyota drawings, repair manuals and owner records; not yet checked against photos of this car."
+  },
+  "parts": [
+    {
+      "part_id": "part_12v_battery",
+      "display_name": "12 V auxiliary battery",
+      "system": "electrical",
+      "group": "Electrical",
+      "location": "12 V auxiliary battery under the right side of the rear seat.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.477,
+        0.4867,
+        -0.57
+      ],
+      "size": [
+        0.154,
+        0.2265,
+        0.187
+      ]
+    },
+    {
+      "part_id": "part_ac_compressor",
+      "display_name": "Electric A/C compressor (high voltage)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Electric A/C compressor (high voltage, built-in inverter) low on the front of the engine at its right-hand (timing chain) end.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.3255,
+        0.345,
+        1.509
+      ],
+      "size": [
+        0.171,
+        0.146,
+        0.128
+      ]
+    },
+    {
+      "part_id": "part_air_cleaner",
+      "display_name": "Air cleaner box",
+      "system": "intake",
+      "group": "Intake_Exhaust",
+      "location": "Air cleaner box at the front right of the engine bay, above the engine water pump.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.28,
+        0.691,
+        1.7289
+      ],
+      "size": [
+        0.326,
+        0.152,
+        0.2499
+      ]
+    },
+    {
+      "part_id": "part_body_antenna",
+      "display_name": "Roof antenna",
+      "system": "body",
+      "group": "Body",
+      "location": "Roof antenna at the rear of the roof.",
+      "position_confidence": "approximate",
+      "center": [
+        0.0,
+        1.4734,
+        -1.2266
+      ],
+      "size": [
+        0.03,
+        0.1677,
+        0.1533
+      ]
+    },
+    {
+      "part_id": "part_body_badge_aqua",
+      "display_name": "AQUA badge",
+      "system": "body",
+      "group": "Body",
+      "location": "AQUA lettering on the back door, left of the emblem.",
+      "position_confidence": "approximate",
+      "center": [
+        0.3,
+        0.9047,
+        -1.8241
+      ],
+      "size": [
+        0.129,
+        0.0362,
+        0.0165
+      ]
+    },
+    {
+      "part_id": "part_body_badge_hsd",
+      "display_name": "HYBRID SYNERGY DRIVE badge",
+      "system": "body",
+      "group": "Body",
+      "location": "HYBRID SYNERGY DRIVE plate on the back door, right of the emblem.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.3,
+        0.9057,
+        -1.8241
+      ],
+      "size": [
+        0.075,
+        0.0315,
+        0.0151
+      ]
+    },
+    {
+      "part_id": "part_body_badge_hybrid_left",
+      "display_name": "HYBRID badge (left fender)",
+      "system": "body",
+      "group": "Body",
+      "location": "HYBRID lettering on the left front fender, behind the wheel arch.",
+      "position_confidence": "approximate",
+      "center": [
+        0.8443,
+        0.7212,
+        0.9746
+      ],
+      "size": [
+        0.0049,
+        0.0179,
+        0.0879
+      ]
+    },
+    {
+      "part_id": "part_body_badge_hybrid_right",
+      "display_name": "HYBRID badge (right fender)",
+      "system": "body",
+      "group": "Body",
+      "location": "HYBRID lettering on the right front fender, behind the wheel arch.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.8442,
+        0.7212,
+        0.9754
+      ],
+      "size": [
+        0.0049,
+        0.0179,
+        0.0879
+      ]
+    },
+    {
+      "part_id": "part_body_door_handles",
+      "display_name": "Door handles",
+      "system": "body",
+      "group": "Body",
+      "location": "Outside door handles on all four doors.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.0,
+        0.8525,
+        -0.515
+      ],
+      "size": [
+        1.6952,
+        0.071,
+        1.065
+      ]
+    },
+    {
+      "part_id": "part_body_emblem_front",
+      "display_name": "Toyota emblem (front)",
+      "system": "body",
+      "group": "Body",
+      "location": "Toyota emblem on the nose, above the upper grille.",
+      "position_confidence": "approximate",
+      "center": [
+        0.0,
+        0.622,
+        2.081
+      ],
+      "size": [
+        0.1264,
+        0.0864,
+        0.0064
+      ]
+    },
+    {
+      "part_id": "part_body_emblem_rear",
+      "display_name": "Toyota emblem (back door)",
+      "system": "body",
+      "group": "Body",
+      "location": "Toyota emblem in the middle of the back door.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.0,
+        0.9864,
+        -1.7876
+      ],
+      "size": [
+        0.1159,
+        0.0702,
+        0.0405
+      ]
+    },
+    {
+      "part_id": "part_body_fog_bezel_left",
+      "display_name": "Front fog lamp bezel (left)",
+      "system": "body",
+      "group": "Body",
+      "location": "Fog lamp pocket in the front bumper, left corner.",
+      "position_confidence": "approximate",
+      "center": [
+        0.6716,
+        0.4549,
+        1.881
+      ],
+      "size": [
+        0.2211,
+        0.2911,
+        0.2076
+      ]
+    },
+    {
+      "part_id": "part_body_fog_bezel_right",
+      "display_name": "Front fog lamp bezel (right)",
+      "system": "body",
+      "group": "Body",
+      "location": "Fog lamp pocket in the front bumper, right corner.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.6716,
+        0.4549,
+        1.881
+      ],
+      "size": [
+        0.2211,
+        0.2911,
+        0.2076
+      ]
+    },
+    {
+      "part_id": "part_body_fuel_lid",
+      "display_name": "Fuel filler lid",
+      "system": "body",
+      "group": "Body",
+      "location": "Fuel filler lid on the left rear quarter panel, above the rear wheel.",
+      "position_confidence": "approximate",
+      "center": [
+        0.8287,
+        0.8405,
+        -1.3902
+      ],
+      "size": [
+        0.0265,
+        0.1445,
+        0.1442
+      ]
+    },
+    {
+      "part_id": "part_body_glass_rear",
+      "display_name": "Back door glass",
+      "system": "body",
+      "group": "Body",
+      "location": "Back door glass, under the roof spoiler at the rear.",
+      "position_confidence": "approximate",
+      "center": [
+        0.0,
+        1.1475,
+        -1.667
+      ],
+      "size": [
+        0.9266,
+        0.295,
+        0.2196
+      ]
+    },
+    {
+      "part_id": "part_body_glass_side_left",
+      "display_name": "Side windows (left)",
+      "system": "body",
+      "group": "Body",
+      "location": "Side windows on the left: front door, rear door and fixed quarter glass.",
+      "position_confidence": "approximate",
+      "center": [
+        0.6636,
+        1.1501,
+        -0.1695
+      ],
+      "size": [
+        0.2247,
+        0.4692,
+        2.0828
+      ]
+    },
+    {
+      "part_id": "part_body_glass_side_right",
+      "display_name": "Side windows (right)",
+      "system": "body",
+      "group": "Body",
+      "location": "Side windows on the right: front door, rear door and fixed quarter glass.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.6636,
+        1.1501,
+        -0.1695
+      ],
+      "size": [
+        0.2247,
+        0.4692,
+        2.0828
+      ]
+    },
+    {
+      "part_id": "part_body_glass_windshield",
+      "display_name": "Windshield",
+      "system": "body",
+      "group": "Body",
+      "location": "Windshield, between the A-pillars at the front of the cabin.",
+      "position_confidence": "approximate",
+      "center": [
+        0.0,
+        1.2011,
+        0.7025
+      ],
+      "size": [
+        1.3734,
+        0.3663,
+        0.8247
+      ]
+    },
+    {
+      "part_id": "part_body_grille_lower",
+      "display_name": "Lower front grille",
+      "system": "body",
+      "group": "Body",
+      "location": "Large lower grille in the front bumper.",
+      "position_confidence": "approximate",
+      "center": [
+        0.0,
+        0.3761,
+        2.0334
+      ],
+      "size": [
+        1.1035,
+        0.2138,
+        0.0951
+      ]
+    },
+    {
+      "part_id": "part_body_grille_upper",
+      "display_name": "Upper front grille",
+      "system": "body",
+      "group": "Body",
+      "location": "Slim upper grille across the nose, under the Toyota emblem.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.0,
+        0.6187,
+        2.0685
+      ],
+      "size": [
+        0.5141,
+        0.0474,
+        0.025
+      ]
+    },
+    {
+      "part_id": "part_body_headlamp_left",
+      "display_name": "Headlamp (left)",
+      "system": "body",
+      "group": "Body",
+      "location": "Headlamp at the front left corner, sweeping back along the fender.",
+      "position_confidence": "approximate",
+      "center": [
+        0.5575,
+        0.7759,
+        1.7743
+      ],
+      "size": [
+        0.5137,
+        0.2006,
+        0.4859
+      ]
+    },
+    {
+      "part_id": "part_body_headlamp_right",
+      "display_name": "Headlamp (right)",
+      "system": "body",
+      "group": "Body",
+      "location": "Headlamp at the front right corner, sweeping back along the fender.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.5575,
+        0.7759,
+        1.7743
+      ],
+      "size": [
+        0.5137,
+        0.2006,
+        0.4859
+      ]
+    },
+    {
+      "part_id": "part_body_mirror_left",
+      "display_name": "Door mirror (left)",
+      "system": "body",
+      "group": "Body",
+      "location": "Door mirror on the left front door.",
+      "position_confidence": "approximate",
+      "center": [
+        0.8775,
+        0.996,
+        0.785
+      ],
+      "size": [
+        0.245,
+        0.132,
+        0.11
+      ]
+    },
+    {
+      "part_id": "part_body_mirror_right",
+      "display_name": "Door mirror (right)",
+      "system": "body",
+      "group": "Body",
+      "location": "Door mirror on the right front door.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.8775,
+        0.996,
+        0.785
+      ],
+      "size": [
+        0.245,
+        0.132,
+        0.11
+      ]
+    },
+    {
+      "part_id": "part_body_pillar_garnish_left",
+      "display_name": "B-pillar and division bar garnish (left)",
+      "system": "body",
+      "group": "Body",
+      "location": "Black B-pillar and rear door division bar garnish, left side.",
+      "position_confidence": "approximate",
+      "center": [
+        0.6597,
+        1.1653,
+        -0.5255
+      ],
+      "size": [
+        0.2109,
+        0.4383,
+        0.8094
+      ]
+    },
+    {
+      "part_id": "part_body_pillar_garnish_right",
+      "display_name": "B-pillar and division bar garnish (right)",
+      "system": "body",
+      "group": "Body",
+      "location": "Black B-pillar and rear door division bar garnish, right side.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.6597,
+        1.1653,
+        -0.5255
+      ],
+      "size": [
+        0.2109,
+        0.4383,
+        0.8094
+      ]
+    },
+    {
+      "part_id": "part_body_shell",
+      "display_name": "Body shell",
+      "system": "body",
+      "group": "Body",
+      "location": "Outer body: the whole painted shell of the car.",
+      "position_confidence": "approximate",
+      "center": [
+        0.0,
+        0.8296,
+        0.081
+      ],
+      "size": [
+        1.6984,
+        1.2307,
+        3.994
+      ]
+    },
+    {
+      "part_id": "part_body_spoiler",
+      "display_name": "Roof spoiler",
+      "system": "body",
+      "group": "Body",
+      "location": "Roof spoiler over the back door glass.",
+      "position_confidence": "approximate",
+      "center": [
+        0.0,
+        1.3385,
+        -1.514
+      ],
+      "size": [
+        1.06,
+        0.071,
+        0.308
+      ]
+    },
+    {
+      "part_id": "part_body_taillamp_left",
+      "display_name": "Rear combination lamp (left)",
+      "system": "body",
+      "group": "Body",
+      "location": "Rear combination lamp at the rear left corner, running up beside the back glass.",
+      "position_confidence": "approximate",
+      "center": [
+        0.6342,
+        1.0122,
+        -1.7336
+      ],
+      "size": [
+        0.2672,
+        0.3333,
+        0.1911
+      ]
+    },
+    {
+      "part_id": "part_body_taillamp_right",
+      "display_name": "Rear combination lamp (right)",
+      "system": "body",
+      "group": "Body",
+      "location": "Rear combination lamp at the rear right corner, running up beside the back glass.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.6342,
+        1.0122,
+        -1.7335
+      ],
+      "size": [
+        0.2672,
+        0.3332,
+        0.191
+      ]
+    },
+    {
+      "part_id": "part_brake_fl",
+      "display_name": "Brake, front left (disc brake and caliper)",
+      "system": "brakes",
+      "group": "Chassis",
+      "location": "Brake at the front left wheel (ventilated disc and caliper).",
+      "position_confidence": "approximate",
+      "center": [
+        0.7245,
+        0.3,
+        1.2597
+      ],
+      "size": [
+        0.081,
+        0.255,
+        0.2857
+      ]
+    },
+    {
+      "part_id": "part_brake_fr",
+      "display_name": "Brake, front right (disc brake and caliper)",
+      "system": "brakes",
+      "group": "Chassis",
+      "location": "Brake at the front right wheel (ventilated disc and caliper).",
+      "position_confidence": "approximate",
+      "center": [
+        -0.7245,
+        0.3,
+        1.2597
+      ],
+      "size": [
+        0.081,
+        0.255,
+        0.2857
+      ]
+    },
+    {
+      "part_id": "part_brake_rl",
+      "display_name": "Brake, rear left (drum brake)",
+      "system": "brakes",
+      "group": "Chassis",
+      "location": "Brake at the rear left wheel (drum).",
+      "position_confidence": "approximate",
+      "center": [
+        0.7285,
+        0.3,
+        -1.275
+      ],
+      "size": [
+        0.082,
+        0.236,
+        0.236
+      ]
+    },
+    {
+      "part_id": "part_brake_rr",
+      "display_name": "Brake, rear right (drum brake)",
+      "system": "brakes",
+      "group": "Chassis",
+      "location": "Brake at the rear right wheel (drum).",
+      "position_confidence": "approximate",
+      "center": [
+        -0.7285,
+        0.3,
+        -1.275
+      ],
+      "size": [
+        0.082,
+        0.236,
+        0.236
+      ]
+    },
+    {
+      "part_id": "part_catalytic_converter",
+      "display_name": "Catalytic converter",
+      "system": "exhaust",
+      "group": "Intake_Exhaust",
+      "location": "Close-coupled catalytic converter below the exhaust manifold, behind the engine.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.15,
+        0.4275,
+        1.035
+      ],
+      "size": [
+        0.13,
+        0.265,
+        0.13
+      ]
+    },
+    {
+      "part_id": "part_egr_cooler",
+      "display_name": "EGR cooler",
+      "system": "egr",
+      "group": "Intake_Exhaust",
+      "location": "EGR cooler at the back of the engine block, by the transaxle.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.054,
+        0.5964,
+        1.095
+      ],
+      "size": [
+        0.132,
+        0.2088,
+        0.056
+      ]
+    },
+    {
+      "part_id": "part_egr_pipe",
+      "display_name": "EGR pipe",
+      "system": "egr",
+      "group": "Intake_Exhaust",
+      "location": "EGR pipe from the EGR valve over the engine to the intake manifold.",
+      "position_confidence": "approximate",
+      "center": [
+        0.01,
+        0.6768,
+        1.3497
+      ],
+      "size": [
+        0.0419,
+        0.2673,
+        0.4474
+      ]
+    },
+    {
+      "part_id": "part_egr_valve",
+      "display_name": "EGR valve",
+      "system": "egr",
+      "group": "Intake_Exhaust",
+      "location": "EGR valve at the back of the engine, left end of the cylinder head.",
+      "position_confidence": "approximate",
+      "center": [
+        0.005,
+        0.755,
+        1.1
+      ],
+      "size": [
+        0.08,
+        0.11,
+        0.06
+      ]
+    },
+    {
+      "part_id": "part_engine",
+      "display_name": "Engine (1NZ-FXE)",
+      "system": "engine",
+      "group": "Powertrain",
+      "location": "1NZ-FXE engine on the right of the engine bay, crankshaft across the car.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.2437,
+        0.513,
+        1.3195
+      ],
+      "size": [
+        0.5135,
+        0.66,
+        0.3931
+      ]
+    },
+    {
+      "part_id": "part_engine_water_pump",
+      "display_name": "Electric engine water pump",
+      "system": "cooling",
+      "group": "Powertrain",
+      "location": "Electric engine water pump on the timing chain cover (right-hand end of the engine), beside the crank pulley on the front side; hose to the radiator.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.4137,
+        0.3885,
+        1.5823
+      ],
+      "size": [
+        0.1915,
+        0.2089,
+        0.4796
+      ]
+    },
+    {
+      "part_id": "part_evap_canister",
+      "display_name": "EVAP charcoal canister",
+      "system": "evap",
+      "group": "Intake_Exhaust",
+      "location": "Charcoal canister under the floor beside the fuel tank, left of centre.",
+      "position_confidence": "approximate",
+      "center": [
+        0.225,
+        0.28,
+        -0.18
+      ],
+      "size": [
+        0.1,
+        0.11,
+        0.22
+      ]
+    },
+    {
+      "part_id": "part_evap_lines",
+      "display_name": "EVAP purge line",
+      "system": "evap",
+      "group": "Intake_Exhaust",
+      "location": "EVAP purge line from the canister under the floor to the purge valve in the engine bay.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.1505,
+        0.4448,
+        0.7821
+      ],
+      "size": [
+        0.6707,
+        0.4816,
+        1.6916
+      ]
+    },
+    {
+      "part_id": "part_evap_purge_vsv",
+      "display_name": "EVAP purge valve (VSV)",
+      "system": "evap",
+      "group": "Intake_Exhaust",
+      "location": "EVAP purge valve on the right front of the intake manifold.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.385,
+        0.5707,
+        1.6335
+      ],
+      "size": [
+        0.05,
+        0.0465,
+        0.053
+      ]
+    },
+    {
+      "part_id": "part_exhaust_manifold",
+      "display_name": "Exhaust manifold",
+      "system": "exhaust",
+      "group": "Intake_Exhaust",
+      "location": "Exhaust manifold on the back of the engine (bulkhead side).",
+      "position_confidence": "approximate",
+      "center": [
+        -0.21,
+        0.6348,
+        1.0844
+      ],
+      "size": [
+        0.336,
+        0.1597,
+        0.1188
+      ]
+    },
+    {
+      "part_id": "part_exhaust_muffler",
+      "display_name": "Muffler and tailpipe",
+      "system": "exhaust",
+      "group": "Intake_Exhaust",
+      "location": "Muffler at the right rear under the car; tailpipe at the right rear.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.4,
+        0.29,
+        -1.65
+      ],
+      "size": [
+        0.19,
+        0.19,
+        0.64
+      ]
+    },
+    {
+      "part_id": "part_exhaust_pipe",
+      "display_name": "Exhaust pipe",
+      "system": "exhaust",
+      "group": "Intake_Exhaust",
+      "location": "Exhaust pipe along the centre tunnel under the car, then to the right rear.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.225,
+        0.2453,
+        -0.1457
+      ],
+      "size": [
+        0.4379,
+        0.1385,
+        2.399
+      ]
+    },
+    {
+      "part_id": "part_fuel_tank",
+      "display_name": "Fuel tank",
+      "system": "fuel",
+      "group": "Powertrain",
+      "location": "Fuel tank under the front of the rear seat, over the exhaust pipe; filler pipe to the left rear quarter.",
+      "position_confidence": "approximate",
+      "center": [
+        0.1144,
+        0.549,
+        -0.7047
+      ],
+      "size": [
+        1.4089,
+        0.6181,
+        1.3794
+      ]
+    },
+    {
+      "part_id": "part_hv_battery",
+      "display_name": "Hybrid battery (NiMH, 144 V) case",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Hybrid battery case under the rear seat cushion, slightly left of centre.",
+      "position_confidence": "approximate",
+      "center": [
+        0.12,
+        0.4625,
+        -0.72
+      ],
+      "size": [
+        0.8,
+        0.205,
+        0.42
+      ]
+    },
+    {
+      "part_id": "part_hv_battery_block_01",
+      "display_name": "Hybrid battery block 1 (modules 1-2)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Inside the hybrid battery under the rear seat: block 1 of 10 (modules 1 and 2), counted from the right-hand end of the pack.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.1854,
+        0.4338,
+        -0.72
+      ],
+      "size": [
+        0.038,
+        0.1175,
+        0.275
+      ]
+    },
+    {
+      "part_id": "part_hv_battery_block_02",
+      "display_name": "Hybrid battery block 2 (modules 3-4)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Inside the hybrid battery under the rear seat: block 2 of 10 (modules 3 and 4), counted from the right-hand end of the pack.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.1462,
+        0.4338,
+        -0.72
+      ],
+      "size": [
+        0.038,
+        0.1175,
+        0.275
+      ]
+    },
+    {
+      "part_id": "part_hv_battery_block_03",
+      "display_name": "Hybrid battery block 3 (modules 5-6)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Inside the hybrid battery under the rear seat: block 3 of 10 (modules 5 and 6), counted from the right-hand end of the pack.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.107,
+        0.4338,
+        -0.72
+      ],
+      "size": [
+        0.038,
+        0.1175,
+        0.275
+      ]
+    },
+    {
+      "part_id": "part_hv_battery_block_04",
+      "display_name": "Hybrid battery block 4 (modules 7-8)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Inside the hybrid battery under the rear seat: block 4 of 10 (modules 7 and 8), counted from the right-hand end of the pack.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.0678,
+        0.4338,
+        -0.72
+      ],
+      "size": [
+        0.038,
+        0.1175,
+        0.275
+      ]
+    },
+    {
+      "part_id": "part_hv_battery_block_05",
+      "display_name": "Hybrid battery block 5 (modules 9-10)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Inside the hybrid battery under the rear seat: block 5 of 10 (modules 9 and 10), counted from the right-hand end of the pack.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.0286,
+        0.4338,
+        -0.72
+      ],
+      "size": [
+        0.038,
+        0.1175,
+        0.275
+      ]
+    },
+    {
+      "part_id": "part_hv_battery_block_06",
+      "display_name": "Hybrid battery block 6 (modules 11-12)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Inside the hybrid battery under the rear seat: block 6 of 10 (modules 11 and 12), counted from the right-hand end of the pack.",
+      "position_confidence": "approximate",
+      "center": [
+        0.0106,
+        0.4338,
+        -0.72
+      ],
+      "size": [
+        0.038,
+        0.1175,
+        0.275
+      ]
+    },
+    {
+      "part_id": "part_hv_battery_block_07",
+      "display_name": "Hybrid battery block 7 (modules 13-14)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Inside the hybrid battery under the rear seat: block 7 of 10 (modules 13 and 14), counted from the right-hand end of the pack.",
+      "position_confidence": "approximate",
+      "center": [
+        0.0498,
+        0.4338,
+        -0.72
+      ],
+      "size": [
+        0.038,
+        0.1175,
+        0.275
+      ]
+    },
+    {
+      "part_id": "part_hv_battery_block_08",
+      "display_name": "Hybrid battery block 8 (modules 15-16)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Inside the hybrid battery under the rear seat: block 8 of 10 (modules 15 and 16), counted from the right-hand end of the pack.",
+      "position_confidence": "approximate",
+      "center": [
+        0.089,
+        0.4338,
+        -0.72
+      ],
+      "size": [
+        0.038,
+        0.1175,
+        0.275
+      ]
+    },
+    {
+      "part_id": "part_hv_battery_block_09",
+      "display_name": "Hybrid battery block 9 (modules 17-18)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Inside the hybrid battery under the rear seat: block 9 of 10 (modules 17 and 18), counted from the right-hand end of the pack.",
+      "position_confidence": "approximate",
+      "center": [
+        0.1282,
+        0.4338,
+        -0.72
+      ],
+      "size": [
+        0.038,
+        0.1175,
+        0.275
+      ]
+    },
+    {
+      "part_id": "part_hv_battery_block_10",
+      "display_name": "Hybrid battery block 10 (modules 19-20)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Inside the hybrid battery under the rear seat: block 10 of 10 (modules 19 and 20), counted from the right-hand end of the pack.",
+      "position_confidence": "approximate",
+      "center": [
+        0.1674,
+        0.4338,
+        -0.72
+      ],
+      "size": [
+        0.038,
+        0.1175,
+        0.275
+      ]
+    },
+    {
+      "part_id": "part_hv_battery_ecu",
+      "display_name": "Battery ECU (voltage sensor)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Battery ECU (battery voltage sensor) inside the hybrid battery case at its left end, next to the cooling blower.",
+      "position_confidence": "approximate",
+      "center": [
+        0.39,
+        0.42,
+        -0.7145
+      ],
+      "size": [
+        0.09,
+        0.06,
+        0.171
+      ]
+    },
+    {
+      "part_id": "part_hv_battery_fan",
+      "display_name": "Hybrid battery cooling fan",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Battery cooling blower at the left end of the hybrid battery, with its intake beside the left rear seat.",
+      "position_confidence": "approximate",
+      "center": [
+        0.5475,
+        0.5375,
+        -0.605
+      ],
+      "size": [
+        0.165,
+        0.225,
+        0.31
+      ]
+    },
+    {
+      "part_id": "part_hv_cable",
+      "display_name": "HV power cable",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Orange high-voltage cable from the hybrid battery, under the floor left of centre, up to the back of the power control unit.",
+      "position_confidence": "approximate",
+      "center": [
+        0.2901,
+        0.4563,
+        0.3149
+      ],
+      "size": [
+        0.0874,
+        0.5397,
+        1.6948
+      ]
+    },
+    {
+      "part_id": "part_hv_junction_block",
+      "display_name": "HV junction block (system main relays)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Inside the hybrid battery case at its left end, where the HV cable leaves: system main relays and precharge resistor.",
+      "position_confidence": "approximate",
+      "center": [
+        0.265,
+        0.4375,
+        -0.7
+      ],
+      "size": [
+        0.12,
+        0.115,
+        0.24
+      ]
+    },
+    {
+      "part_id": "part_hv_service_plug",
+      "display_name": "HV service plug",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Service plug grip in the front face of the hybrid battery, under the rear seat.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.17,
+        0.5063,
+        -0.4902
+      ],
+      "size": [
+        0.07,
+        0.0925,
+        0.0797
+      ]
+    },
+    {
+      "part_id": "part_hybrid_mg1",
+      "display_name": "Motor-generator 1 (MG1)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Inside the hybrid transaxle, next to the engine (left of the engine bay).",
+      "position_confidence": "approximate",
+      "center": [
+        0.11,
+        0.42,
+        1.285
+      ],
+      "size": [
+        0.11,
+        0.24,
+        0.24
+      ]
+    },
+    {
+      "part_id": "part_hybrid_mg2",
+      "display_name": "Motor-generator 2 (MG2)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Inside the hybrid transaxle, at its outer (left) end.",
+      "position_confidence": "approximate",
+      "center": [
+        0.3175,
+        0.42,
+        1.285
+      ],
+      "size": [
+        0.165,
+        0.3,
+        0.3
+      ]
+    },
+    {
+      "part_id": "part_ignition_coil_1",
+      "display_name": "Ignition coil #1",
+      "system": "ignition",
+      "group": "Electrical",
+      "location": "Ignition coil on top of the engine, in the cylinder head cover; cylinder 1 (cylinders count from the timing chain end, the right of the car).",
+      "position_confidence": "approximate",
+      "center": [
+        -0.3345,
+        0.8063,
+        1.275
+      ],
+      "size": [
+        0.045,
+        0.1425,
+        0.09
+      ]
+    },
+    {
+      "part_id": "part_ignition_coil_2",
+      "display_name": "Ignition coil #2",
+      "system": "ignition",
+      "group": "Electrical",
+      "location": "Ignition coil on top of the engine, in the cylinder head cover; cylinder 2 (cylinders count from the timing chain end, the right of the car).",
+      "position_confidence": "approximate",
+      "center": [
+        -0.2515,
+        0.8063,
+        1.275
+      ],
+      "size": [
+        0.045,
+        0.1425,
+        0.09
+      ]
+    },
+    {
+      "part_id": "part_ignition_coil_3",
+      "display_name": "Ignition coil #3",
+      "system": "ignition",
+      "group": "Electrical",
+      "location": "Ignition coil on top of the engine, in the cylinder head cover; cylinder 3 (cylinders count from the timing chain end, the right of the car).",
+      "position_confidence": "approximate",
+      "center": [
+        -0.1685,
+        0.8063,
+        1.275
+      ],
+      "size": [
+        0.045,
+        0.1425,
+        0.09
+      ]
+    },
+    {
+      "part_id": "part_ignition_coil_4",
+      "display_name": "Ignition coil #4",
+      "system": "ignition",
+      "group": "Electrical",
+      "location": "Ignition coil on top of the engine, in the cylinder head cover; cylinder 4 (cylinders count from the timing chain end, the right of the car).",
+      "position_confidence": "approximate",
+      "center": [
+        -0.0855,
+        0.8063,
+        1.275
+      ],
+      "size": [
+        0.045,
+        0.1425,
+        0.09
+      ]
+    },
+    {
+      "part_id": "part_injector_1",
+      "display_name": "Fuel injector #1",
+      "system": "fuel",
+      "group": "Powertrain",
+      "location": "Fuel injector in the intake port at the front of the cylinder head; cylinder 1 (cylinders count from the timing chain end, the right of the car).",
+      "position_confidence": "approximate",
+      "center": [
+        -0.3345,
+        0.7052,
+        1.4278
+      ],
+      "size": [
+        0.022,
+        0.0756,
+        0.0644
+      ]
+    },
+    {
+      "part_id": "part_injector_2",
+      "display_name": "Fuel injector #2",
+      "system": "fuel",
+      "group": "Powertrain",
+      "location": "Fuel injector in the intake port at the front of the cylinder head; cylinder 2 (cylinders count from the timing chain end, the right of the car).",
+      "position_confidence": "approximate",
+      "center": [
+        -0.2515,
+        0.7052,
+        1.4278
+      ],
+      "size": [
+        0.022,
+        0.0756,
+        0.0644
+      ]
+    },
+    {
+      "part_id": "part_injector_3",
+      "display_name": "Fuel injector #3",
+      "system": "fuel",
+      "group": "Powertrain",
+      "location": "Fuel injector in the intake port at the front of the cylinder head; cylinder 3 (cylinders count from the timing chain end, the right of the car).",
+      "position_confidence": "approximate",
+      "center": [
+        -0.1685,
+        0.7052,
+        1.4278
+      ],
+      "size": [
+        0.022,
+        0.0756,
+        0.0644
+      ]
+    },
+    {
+      "part_id": "part_injector_4",
+      "display_name": "Fuel injector #4",
+      "system": "fuel",
+      "group": "Powertrain",
+      "location": "Fuel injector in the intake port at the front of the cylinder head; cylinder 4 (cylinders count from the timing chain end, the right of the car).",
+      "position_confidence": "approximate",
+      "center": [
+        -0.0855,
+        0.7052,
+        1.4278
+      ],
+      "size": [
+        0.022,
+        0.0756,
+        0.0644
+      ]
+    },
+    {
+      "part_id": "part_intake_air_duct",
+      "display_name": "Intake air duct",
+      "system": "intake",
+      "group": "Intake_Exhaust",
+      "location": "Intake duct from the air cleaner down to the throttle body, right front of the engine bay.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.4441,
+        0.6222,
+        1.6131
+      ],
+      "size": [
+        0.1213,
+        0.2476,
+        0.1612
+      ]
+    },
+    {
+      "part_id": "part_intake_manifold",
+      "display_name": "Intake manifold",
+      "system": "intake",
+      "group": "Intake_Exhaust",
+      "location": "Resin intake manifold on the front of the engine (radiator side).",
+      "position_confidence": "approximate",
+      "center": [
+        -0.213,
+        0.5765,
+        1.5091
+      ],
+      "size": [
+        0.446,
+        0.273,
+        0.2387
+      ]
+    },
+    {
+      "part_id": "part_intake_vacuum_hoses",
+      "display_name": "Intake vacuum hoses (PCV and purge)",
+      "system": "intake",
+      "group": "Intake_Exhaust",
+      "location": "PCV hose (head cover to intake) and purge hose, front of the engine.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.1921,
+        0.6884,
+        1.479
+      ],
+      "size": [
+        0.3399,
+        0.2983,
+        0.3039
+      ]
+    },
+    {
+      "part_id": "part_inverter",
+      "display_name": "Power control unit (inverter with converter)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Power control unit (inverter, boost converter, DC-DC converter) on top of the transaxle, left of the engine bay; HYBRID SYNERGY DRIVE plate on top.",
+      "position_confidence": "approximate",
+      "center": [
+        0.27,
+        0.7571,
+        1.3805
+      ],
+      "size": [
+        0.4,
+        0.1641,
+        0.456
+      ]
+    },
+    {
+      "part_id": "part_inverter_water_pump",
+      "display_name": "Inverter coolant pump",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Electric pump of the inverter cooling circuit, under the power control unit on its mounting base, left front of the engine bay.",
+      "position_confidence": "approximate",
+      "center": [
+        0.3155,
+        0.5934,
+        1.633
+      ],
+      "size": [
+        0.2909,
+        0.2078,
+        0.3659
+      ]
+    },
+    {
+      "part_id": "part_radiator",
+      "display_name": "Radiator",
+      "system": "cooling",
+      "group": "Powertrain",
+      "location": "Radiator behind the front bumper, across the front of the engine bay.",
+      "position_confidence": "approximate",
+      "center": [
+        0.0,
+        0.5152,
+        1.8598
+      ],
+      "size": [
+        0.7,
+        0.4296,
+        0.1396
+      ]
+    },
+    {
+      "part_id": "part_radiator_fan",
+      "display_name": "Radiator cooling fan",
+      "system": "cooling",
+      "group": "Powertrain",
+      "location": "Electric cooling fan and shroud behind the radiator.",
+      "position_confidence": "approximate",
+      "center": [
+        0.01,
+        0.45,
+        1.7475
+      ],
+      "size": [
+        0.62,
+        0.28,
+        0.085
+      ]
+    },
+    {
+      "part_id": "part_sensor_af_b1s1",
+      "display_name": "Air-fuel ratio sensor (bank 1 sensor 1)",
+      "system": "exhaust",
+      "group": "Sensors",
+      "location": "Air-fuel ratio sensor (bank 1 sensor 1) in the exhaust manifold, before the catalytic converter.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.13,
+        0.6438,
+        1.0364
+      ],
+      "size": [
+        0.025,
+        0.0903,
+        0.0629
+      ]
+    },
+    {
+      "part_id": "part_sensor_cam_position",
+      "display_name": "Camshaft position sensor",
+      "system": "engine",
+      "group": "Sensors",
+      "location": "Camshaft position sensor on the cylinder head at the transaxle end.",
+      "position_confidence": "approximate",
+      "center": [
+        0.0338,
+        0.725,
+        1.355
+      ],
+      "size": [
+        0.0525,
+        0.022,
+        0.025
+      ]
+    },
+    {
+      "part_id": "part_sensor_crank_position",
+      "display_name": "Crankshaft position sensor",
+      "system": "engine",
+      "group": "Sensors",
+      "location": "Crankshaft position sensor low on the front of the engine block.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.19,
+        0.33,
+        1.46
+      ],
+      "size": [
+        0.025,
+        0.022,
+        0.06
+      ]
+    },
+    {
+      "part_id": "part_sensor_ect",
+      "display_name": "Engine coolant temperature sensor",
+      "system": "cooling",
+      "group": "Sensors",
+      "location": "Engine coolant temperature sensor on the cylinder head at the transaxle end.",
+      "position_confidence": "approximate",
+      "center": [
+        0.0377,
+        0.665,
+        1.29
+      ],
+      "size": [
+        0.0605,
+        0.0225,
+        0.026
+      ]
+    },
+    {
+      "part_id": "part_sensor_knock",
+      "display_name": "Knock sensor",
+      "system": "engine",
+      "group": "Sensors",
+      "location": "Knock sensor on the front (intake side) of the engine block.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.2597,
+        0.47,
+        1.446
+      ],
+      "size": [
+        0.0645,
+        0.044,
+        0.022
+      ]
+    },
+    {
+      "part_id": "part_sensor_maf",
+      "display_name": "Mass air flow meter (with intake air temp sensor)",
+      "system": "intake",
+      "group": "Sensors",
+      "location": "Mass air flow meter (with intake air temperature sensor) on the air cleaner outlet.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.4,
+        0.76,
+        1.6612
+      ],
+      "size": [
+        0.05,
+        0.05,
+        0.0525
+      ]
+    },
+    {
+      "part_id": "part_sensor_o2_b1s2",
+      "display_name": "Heated oxygen sensor (bank 1 sensor 2)",
+      "system": "exhaust",
+      "group": "Sensors",
+      "location": "Heated oxygen sensor (bank 1 sensor 2) in the exhaust pipe after the catalytic converter, under the floor.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.12,
+        0.2595,
+        0.882
+      ],
+      "size": [
+        0.025,
+        0.079,
+        0.044
+      ]
+    },
+    {
+      "part_id": "part_sensor_wheel_speed_fl",
+      "display_name": "Wheel speed sensor (front left)",
+      "system": "brakes",
+      "group": "Sensors",
+      "location": "Wheel speed sensor at the front left wheel hub, inboard of the brake.",
+      "position_confidence": "approximate",
+      "center": [
+        0.61,
+        0.361,
+        1.215
+      ],
+      "size": [
+        0.07,
+        0.036,
+        0.025
+      ]
+    },
+    {
+      "part_id": "part_sensor_wheel_speed_fr",
+      "display_name": "Wheel speed sensor (front right)",
+      "system": "brakes",
+      "group": "Sensors",
+      "location": "Wheel speed sensor at the front right wheel hub, inboard of the brake.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.61,
+        0.361,
+        1.215
+      ],
+      "size": [
+        0.07,
+        0.036,
+        0.025
+      ]
+    },
+    {
+      "part_id": "part_sensor_wheel_speed_rl",
+      "display_name": "Wheel speed sensor (rear left)",
+      "system": "brakes",
+      "group": "Sensors",
+      "location": "Wheel speed sensor at the rear left wheel hub, inboard of the brake.",
+      "position_confidence": "approximate",
+      "center": [
+        0.62,
+        0.361,
+        -1.335
+      ],
+      "size": [
+        0.07,
+        0.036,
+        0.025
+      ]
+    },
+    {
+      "part_id": "part_sensor_wheel_speed_rr",
+      "display_name": "Wheel speed sensor (rear right)",
+      "system": "brakes",
+      "group": "Sensors",
+      "location": "Wheel speed sensor at the rear right wheel hub, inboard of the brake.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.62,
+        0.361,
+        -1.335
+      ],
+      "size": [
+        0.07,
+        0.036,
+        0.025
+      ]
+    },
+    {
+      "part_id": "part_throttle_body",
+      "display_name": "Electronic throttle body",
+      "system": "intake",
+      "group": "Intake_Exhaust",
+      "location": "Electronic throttle body at the right-hand (timing chain) end of the intake manifold, front of the engine.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.462,
+        0.4735,
+        1.564
+      ],
+      "size": [
+        0.055,
+        0.137,
+        0.092
+      ]
+    },
+    {
+      "part_id": "part_transaxle",
+      "display_name": "Hybrid transaxle (P510)",
+      "system": "hybrid",
+      "group": "Hybrid",
+      "location": "Hybrid transaxle (P510) on the left of the engine bay, bolted to the engine; MG1 and MG2 are inside, on the engine's axis.",
+      "position_confidence": "approximate",
+      "center": [
+        0.2255,
+        0.4025,
+        1.2625
+      ],
+      "size": [
+        0.431,
+        0.435,
+        0.425
+      ]
+    },
+    {
+      "part_id": "part_tyre_fl",
+      "display_name": "Tyre (front left)",
+      "system": "chassis",
+      "group": "Chassis",
+      "location": "Tyre, front left corner.",
+      "position_confidence": "approximate",
+      "center": [
+        0.735,
+        0.3,
+        1.275
+      ],
+      "size": [
+        0.175,
+        0.608,
+        0.608
+      ]
+    },
+    {
+      "part_id": "part_tyre_fr",
+      "display_name": "Tyre (front right)",
+      "system": "chassis",
+      "group": "Chassis",
+      "location": "Tyre, front right corner.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.735,
+        0.3,
+        1.275
+      ],
+      "size": [
+        0.175,
+        0.608,
+        0.608
+      ]
+    },
+    {
+      "part_id": "part_tyre_rl",
+      "display_name": "Tyre (rear left)",
+      "system": "chassis",
+      "group": "Chassis",
+      "location": "Tyre, rear left corner.",
+      "position_confidence": "approximate",
+      "center": [
+        0.7375,
+        0.3,
+        -1.275
+      ],
+      "size": [
+        0.175,
+        0.608,
+        0.608
+      ]
+    },
+    {
+      "part_id": "part_tyre_rr",
+      "display_name": "Tyre (rear right)",
+      "system": "chassis",
+      "group": "Chassis",
+      "location": "Tyre, rear right corner.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.7375,
+        0.3,
+        -1.275
+      ],
+      "size": [
+        0.175,
+        0.608,
+        0.608
+      ]
+    },
+    {
+      "part_id": "part_vvt_ocv",
+      "display_name": "VVT oil control valve",
+      "system": "engine",
+      "group": "Powertrain",
+      "location": "VVT oil control valve on the front of the cylinder head at the timing chain end.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.39,
+        0.72,
+        1.4225
+      ],
+      "size": [
+        0.028,
+        0.028,
+        0.065
+      ]
+    },
+    {
+      "part_id": "part_wheel_fl",
+      "display_name": "Wheel (front left)",
+      "system": "chassis",
+      "group": "Chassis",
+      "location": "Wheel rim, front left corner.",
+      "position_confidence": "approximate",
+      "center": [
+        0.735,
+        0.3,
+        1.275
+      ],
+      "size": [
+        0.156,
+        0.398,
+        0.398
+      ]
+    },
+    {
+      "part_id": "part_wheel_fr",
+      "display_name": "Wheel (front right)",
+      "system": "chassis",
+      "group": "Chassis",
+      "location": "Wheel rim, front right corner.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.735,
+        0.3,
+        1.275
+      ],
+      "size": [
+        0.156,
+        0.398,
+        0.398
+      ]
+    },
+    {
+      "part_id": "part_wheel_rl",
+      "display_name": "Wheel (rear left)",
+      "system": "chassis",
+      "group": "Chassis",
+      "location": "Wheel rim, rear left corner.",
+      "position_confidence": "approximate",
+      "center": [
+        0.7375,
+        0.3,
+        -1.275
+      ],
+      "size": [
+        0.156,
+        0.398,
+        0.398
+      ]
+    },
+    {
+      "part_id": "part_wheel_rr",
+      "display_name": "Wheel (rear right)",
+      "system": "chassis",
+      "group": "Chassis",
+      "location": "Wheel rim, rear right corner.",
+      "position_confidence": "approximate",
+      "center": [
+        -0.7375,
+        0.3,
+        -1.275
+      ],
+      "size": [
+        0.156,
+        0.398,
+        0.398
+      ]
+    }
+  ]
+}

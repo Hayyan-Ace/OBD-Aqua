@@ -28,6 +28,15 @@ exec(compile(open(p).read(), p, "exec"), {"__name__": "__main__", "__file__": p}
 - Shading is smooth, with edges sharper than 35° kept crisp. Outlines on the body (glass, lamps, grilles) are cut with booleans against rounded outlines (`xray_common.boolean`, Manifold solver).
 - Budget: up to about 500k triangles in total. The model is about 137k now.
 
+## Export (stage 4)
+
+Run `scripts/export.py` inside Blender (through the MCP or Blender's text editor). It writes:
+
+- `app/src/main/assets/models/aqua_xray.glb`: every `part_*` object outside `Scene_Helpers`. glTF +Y up, so the car's front is **+Z** and its left side +X. Modifiers applied, custom properties as extras, no cameras, lights or animation. One node, one mesh and one material per part, named as in Blender. About 3.6 MB.
+- `app/src/main/assets/models/parts_manifest.json`: one entry per part with `part_id`, `display_name`, `system`, `group` (the Blender collection), a `location` text, `position_confidence: "approximate"`, and the bounding box `center` and `size` in the glTF frame. Location texts live in `export.py`; a new part without one makes the export fail.
+
+No mesh compression. The app has no SceneView/Filament dependency yet, so whether it can decode Draco (`KHR_draco_mesh_compression`) or meshopt (`EXT_meshopt_compression`) can't be checked. Revisit when the 3D screen picks its library version: Filament's gltfio decodes Draco, and meshopt support depends on the version.
+
 ## Where the positions come from
 
 Each script's docstring says which source supports which part.
