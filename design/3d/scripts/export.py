@@ -218,6 +218,9 @@ def export():
         hi = [max(p[i] for p in vs) for i in range(3)]
         centre = [(a + b) / 2 for a, b in zip(lo, hi)]
         size = [b - a for a, b in zip(lo, hi)]
+        bsdf = next(n for n in o.active_material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        base = next(i for i in bsdf.inputs if i.identifier == "Base Color").default_value
+        alpha = next(i for i in bsdf.inputs if i.identifier == "Alpha").default_value
         entries.append({
             "part_id": o.name,
             "display_name": o["display_name"],
@@ -227,6 +230,7 @@ def export():
             "position_confidence": "approximate",
             "center": gltf_vec(centre),
             "size": [round(size[0], 4), round(size[2], 4), round(size[1], 4)],
+            "color": [round(base[0], 4), round(base[1], 4), round(base[2], 4), round(alpha, 4)],
         })
     manifest = {
         "model": "aqua_xray.glb",
@@ -234,7 +238,8 @@ def export():
         "format_version": 1,
         "coordinates": "glTF frame, metres: +Y up, +Z towards the front of the car, +X towards the car's "
                        "left side; origin on the ground midway between the axles. 'center' and 'size' "
-                       "are each part's bounding box. Left and right in 'location' are as seen from the "
+                       "are each part's bounding box; 'color' is its material's linear base colour and alpha "
+                       "(the glTF baseColorFactor), to restore after a highlight. Left and right in 'location' are as seen from the "
                        "driver's seat.",
         "position_confidence_values": {
             "approximate": "Placed from Toyota drawings, repair manuals and owner records; not yet checked "
