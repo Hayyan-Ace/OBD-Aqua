@@ -111,7 +111,8 @@ private fun focusOn(parts: List<XrayMap.Part>): Focus {
     val hi = FloatArray(3) { i -> parts.maxOf { it.center[i] + it.size[i] / 2 } }
     val target = Float3((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2)
     val diag = sqrt((0..2).sumOf { ((hi[it] - lo[it]) * (hi[it] - lo[it])).toDouble() }).toFloat()
-    val radius = min(4.5f, max(0.9f, diag * 2.6f))
+    // at least 1.5 m back, so a small sensor is seen in place on the engine, not on its own
+    val radius = min(4.5f, max(1.5f, diag * 2.6f))
     // From the side the part is on (right-hand drive: default to the driver's side, -X), from the
     // front for engine bay parts and from behind for parts in the rear, and from above.
     val side = if (abs(target.x) > 0.2f) (if (target.x > 0) 0.75f else -0.75f) else -0.45f
@@ -120,9 +121,9 @@ private fun focusOn(parts: List<XrayMap.Part>): Focus {
 }
 
 // Highlight colours (linear RGB): first cause red-orange, then orange, then amber; the cause the
-// user picked shows cyan.
+// user picked shows bright green (the actuators are blue, so not cyan).
 private val RANK_COLORS = listOf(Float3(1f, 0.12f, 0.02f), Float3(1f, 0.38f, 0f), Float3(1f, 0.72f, 0.05f))
-private val SELECTED_COLOR = Float3(0.05f, 0.75f, 1f)
+private val SELECTED_COLOR = Float3(0.2f, 1f, 0.05f)
 private const val BODY_FADED_ALPHA = 0.07f
 private const val DIM = 0.35f
 private const val DEFAULT_PRIORITY = 4
@@ -159,9 +160,9 @@ private fun applyHighlight(
         rm.setPriority(ri, if (on) 7 else DEFAULT_PRIORITY)
         for (p in 0 until rm.getPrimitiveCount(ri)) {
             val mi = rm.getMaterialInstanceAt(ri, p)
-            if (mi.material.hasParameter("baseColorFactor")) {
-                mi.setParameter("baseColorFactor", rgba[0], rgba[1], rgba[2], rgba[3])
-            }
+            // gltfio's materials all have baseColorFactor. (getMaterial() is null on instances
+            // fetched from the RenderableManager, so it can't be checked first.)
+            mi.setParameter("baseColorFactor", rgba[0], rgba[1], rgba[2], rgba[3])
             mi.setDepthCulling(!on)
         }
     }
