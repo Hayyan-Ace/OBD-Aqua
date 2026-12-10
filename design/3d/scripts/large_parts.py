@@ -96,11 +96,18 @@ def engine(bm):
 
 
 def engine_water_pump(bm):
-    """Electric engine coolant pump (no belt) at the timing end, where the 1NZ's belt pump sat."""
-    cyl(bm, (-0.483, -1.40, 0.60), 0.042, 0.04, axis="X", segments=28)          # motor
-    cyl(bm, (-0.468, -1.40, 0.60), 0.05, 0.012, axis="X", segments=28)          # flange
-    box(bm, (-0.488, -1.40, 0.655), (0.03, 0.035, 0.02), bevel=0.004)            # connector
-    tube(bm, [(-0.47, -1.44, 0.60), (-0.47, -1.48, 0.62)], 0.016, segments=12)   # outlet stub
+    """Electric engine coolant pump bolted to the timing chain cover with 5 bolts, right beside
+    the crank pulley on its intake (front) side, at about crank height (Toyota Prius c / Aqua repair
+    manual, water pump removal: illustration from the timing end). Square motor housing with the
+    connector on top; the coolant hose runs down and forward to the radiator lower tank."""
+    y, z = CRANK_Y - 0.11, CRANK_Z + 0.01
+    box(bm, (-0.465, y, z), (0.006, 0.105, 0.105), bevel=0.012)                   # flange / gasket face
+    box(bm, (-0.488, y, z), (0.04, 0.085, 0.085), bevel=0.012, segments=3)        # motor housing
+    for dz in (-0.024, -0.008, 0.008, 0.024):
+        box(bm, (-0.5085, y + 0.01, z + dz), (0.002, 0.05, 0.006))                # cooling ribs
+    box(bm, (-0.48, y - 0.03, z + 0.052), (0.025, 0.02, 0.022), bevel=0.004)     # connector
+    tube(bm, [(-0.47, y, z - 0.04), (-0.47, y - 0.02, z - 0.07), (-0.46, -1.50, 0.31),
+              (-0.43, -1.65, 0.30), (-0.38, -1.76, 0.33), (-0.33, -1.81, 0.36)], 0.016, segments=16)
 
 
 def ac_compressor(bm):
@@ -183,12 +190,18 @@ def inverter(bm):
 
 
 def inverter_water_pump(bm):
-    """Electric pump of the separate inverter cooling circuit, low at the front left."""
-    cyl(bm, (0.46, -1.70, 0.40), 0.034, 0.08, axis="Y", segments=28)
-    cyl(bm, (0.46, -1.65, 0.40), 0.04, 0.02, axis="Y", segments=28)
-    tube(bm, [(0.46, -1.635, 0.40), (0.46, -1.60, 0.43)], 0.011, segments=12)
-    tube(bm, [(0.46, -1.70, 0.434), (0.46, -1.70, 0.47)], 0.011, segments=12)
-    box(bm, (0.495, -1.72, 0.40), (0.02, 0.03, 0.03), bevel=0.004)
+    """Electric pump of the separate inverter cooling circuit. On the Aqua it sits under the power
+    control unit on its mounting base (owner and shop repair records: the inverter has to come off
+    its base to reach the 3 screws). Hoses to the inverter and to the radiator's inverter section."""
+    c = (0.40, -1.49, 0.61)
+    cyl(bm, c, 0.034, 0.08, axis="X", segments=28)                               # pump and motor
+    cyl(bm, (c[0] + 0.045, c[1], c[2]), 0.04, 0.012, axis="X", segments=28)      # volute flange
+    box(bm, (c[0], c[1], c[2] + 0.045), (0.10, 0.05, 0.006))                     # bracket on the base
+    box(bm, (c[0] - 0.03, c[1] - 0.03, c[2] + 0.02), (0.02, 0.03, 0.025), bevel=0.004)  # connector
+    tube(bm, [(c[0] - 0.04, c[1], c[2]), (0.30, -1.52, 0.62), (0.20, -1.57, 0.65), (0.18, -1.60, 0.69)],
+         0.011, segments=12)                                                       # to the inverter
+    tube(bm, [(c[0] + 0.05, c[1] - 0.02, c[2] - 0.01), (0.45, -1.62, 0.56), (0.40, -1.74, 0.52),
+              (0.36, -1.81, 0.50)], 0.011, segments=12)                            # from the radiator
 
 
 def radiator(bm):
@@ -253,7 +266,10 @@ def hv_battery(bm):
 
 
 def hv_battery_block(i):
-    """Block i (0-based): modules 2i+1 and 2i+2, numbered from the right (-X) end (unconfirmed)."""
+    """Block i (0-based): modules 2i+1 and 2i+2. Toyota counts modules from the one where the
+    negative HV cable attaches; the last module is where the HV cable leaves the pack (hybrid
+    battery rebuilders, PriusChat). The cable leaves at the pack's left end (Prius c dismantling
+    manual p.7, plan view), so module 1 is at the right (-X) end. Not confirmed on the car."""
     def build(bm):
         for m in (2 * i, 2 * i + 1):
             x = MODULES_X0 + MODULE_T * (m + 0.5)
