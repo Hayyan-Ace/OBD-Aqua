@@ -121,7 +121,10 @@ def fuel_tank(bm):
     # 36 L tank ahead of the HV battery under the front of the rear seat,
     # straddling the exhaust tunnel (ER20L0J underside view p.12)
     box(bm, (-0.22, 0.24, 0.32), (0.74, 0.46, 0.17), bevel=0.035, segments=3)
-    cyl(bm, (-0.52, 0.42, 0.40), 0.025, 0.12, axis="Z", rot=(20, 0, 0))   # filler/pump flange stub
+    # filler pipe to the fuel lid on the LEFT rear quarter (+X, ER20L0J p.5): under the HV battery
+    # fan, then up over the rear wheelhouse
+    tube(bm, [(0.12, 0.30, 0.43), (0.35, 0.40, 0.42), (0.52, 0.50, 0.38), (0.66, 0.70, 0.36),
+              (0.70, 0.95, 0.62), (0.74, 1.20, 0.76), (0.80, 1.385, 0.84)], 0.02, segments=12)
 
 
 # ------------------------------------------------------------------- exhaust

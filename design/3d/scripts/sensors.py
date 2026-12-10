@@ -64,8 +64,9 @@ def air_cleaner(bm):
 
 
 def intake_air_duct(bm):
-    tube(bm, [(-0.40, -1.665, 0.72), (-0.46, -1.65, 0.69), (-0.495, -1.62, 0.65),
-              (-0.50, -1.585, 0.57), (-0.495, -1.56, 0.51)], 0.03, segments=16)
+    # kept inboard of x -0.505 so it clears the right front wheel arch
+    tube(bm, [(-0.40, -1.665, 0.72), (-0.45, -1.65, 0.69), (-0.472, -1.62, 0.65),
+              (-0.475, -1.585, 0.57), (-0.472, -1.56, 0.51)], 0.03, segments=16)
 
 
 def sensor_maf(bm):
