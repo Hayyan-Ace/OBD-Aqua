@@ -86,6 +86,35 @@ class ObdResponseTest {
     }
 
     @Test
+    fun `car log - hybrid 2181 broadcast, engine says not supported`() {
+        // session_20261210_235102: the clone ignores ATSH, so 7E8 answers 7F 21 12 and 7EA sends 4 frames.
+        val r = messages(
+            listOf("7E8037F2112", "7EA101A618136043604", "7EA21365635DB35A935", "7EA228936043".plus("5B235EB"), "7EA2335EBAD68069A"),
+        )
+        assertTrue(r.messages.first { it.ecu == "7E8" }.isNegative)
+        val hv = r.messages.first { it.ecu == "7EA" }
+        assertEquals(26, hv.payload.size)
+        assertEquals("61 81 36 04 36 04 36 56 35 DB 35 A9 35 89 36 04 35 B2 35 EB 35 EB AD 68 06 9A", hv.hex())
+    }
+
+    @Test
+    fun `car log - a frame the clone dropped loses only that ECU's message`() {
+        // session_20261210_230559: 7E8's 21 frame of 2101 never arrived; 7EA's reply is complete.
+        val result = ObdResponse.parseLines(
+            listOf(
+                "7E8101B610100000000", "7EA1018610100624F36", "7EA21636B0000000000",
+                "7E822000000002A7C2A", "7E82305007600DF3827", "7EA222A285205007600", "7EA23DE378A70",
+            ),
+            headersOn = true,
+        )
+        assertTrue(result is ObdResult.Messages, "got $result")
+        result as ObdResult.Messages
+        assertEquals(listOf("7EA"), result.messages.map { it.ecu })
+        assertEquals(0x18, result.messages.single().payload.size)
+        assertTrue(result.warnings.any { "missing frame from 7E8" in it }, "${result.warnings}")
+    }
+
+    @Test
     fun `headers off multi-frame format`() {
         val m = messages(
             listOf("014", "0: 49 02 01 4A 54 44", "1: 4B 42 33 44 33 30 30", "2: 31 32 33 34 35 36 37"),

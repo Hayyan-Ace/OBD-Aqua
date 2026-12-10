@@ -30,6 +30,3 @@ fun Placeholder(milestone: String, text: String, modifier: Modifier = Modifier) 
         )
     }
 }
-
-@Composable
-fun HybridScreen() = Placeholder("M4", "HV block voltages, pack current and temperatures, MG1/MG2 and inverter values.")

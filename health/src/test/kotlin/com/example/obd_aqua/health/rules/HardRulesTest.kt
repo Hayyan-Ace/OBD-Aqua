@@ -125,12 +125,26 @@ class HardRulesTest {
 
     @Test
     fun `unverified signals never raise an alert`() {
-        // hv_* signals are not in the catalog yet; when they come (M4) they start unverified.
+        // The HV cell temperatures are still unverified (M4): 70 °C for 30 s must stay silent.
         val e = engine()
         val batch = (0 until 30).flatMap { i ->
             val t = i * 1000L
-            listOf(reading("hv_block_v_01", 15.0, t), reading("hv_block_v_02", 13.0, t), reading("hv_current", 0.0, t))
+            listOf(reading("hv_battery_temp_1", 70.0, t), reading("hv_battery_temp_2", 40.0, t))
         }
         assertTrue(e.onReadings(batch, learn = false, score = false).isEmpty())
+    }
+
+    @Test
+    fun `a weak HV block at rest raises a warning`() {
+        // hv_block_v_* and hv_current are verified from the car log of 2026-12-10.
+        val e = engine()
+        val batch = (0 until 30).flatMap { i ->
+            val t = i * 1000L
+            (1..10).map { reading("hv_block_v_%02d".format(it), if (it == 4) 14.9 else 15.8, t) } +
+                reading("hv_current", 2.0, t)
+        }
+        val alerts = e.onReadings(batch, learn = false, score = false)
+        assertEquals(listOf(Rules.HV_BLOCK_SPREAD), alerts.map { it.ruleId })
+        assertTrue("04" in alerts.single().message, alerts.single().message)
     }
 }

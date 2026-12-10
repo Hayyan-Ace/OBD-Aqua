@@ -23,20 +23,26 @@ object LogDecoder {
 
     fun decode(recording: RecordedSession, catalog: SignalCatalog): List<Decoded> {
         val byRequest = catalog.byRequest()
+        val anyHeader = catalog.signals.groupBy { it.request }
         val out = mutableListOf<Decoded>()
         for (ex in recording.exchanges) {
             if (ex.command.isEmpty() || ex.isAt) continue
-            val defs = byRequest[ex.canHeader to ex.request] ?: continue
+            // An adapter that ignores ATSH (the session then skips it) sends every request broadcast,
+            // so a 7E2 signal's request is logged under 7DF: match it by request and keep only replies
+            // from the ECU that signal belongs to, as the live session does.
+            val defs = byRequest[ex.canHeader to ex.request]
+                ?: anyHeader[ex.request]?.takeIf { ex.canHeader == ElmSession.DEFAULT_HEADER }
+                ?: continue
             val raw = ex.replyText.substringBefore('>')
             val result = ObdResponse.parseLines(ElmLink.cleanLines(ex.command, raw), ex.headersOn) as? ObdResult.Messages ?: continue
-            val want = ElmSession.responseIdFor(ex.canHeader)
-            val messages = result.messages
-                .filterNot { it.isNegative }
-                .filter { want == null || it.ecu == null || it.ecu == want }
-                .sortedBy { it.ecu ?: "~" }
-            for (def in defs) for (m in messages) {
-                val value = catalog.decode(def.id, m.payload) ?: continue
-                out += Decoded(ex.txMs, def.id, m.ecu, value)
+            val messages = result.messages.filterNot { it.isNegative }.sortedBy { it.ecu ?: "~" }
+            for (def in defs) {
+                val want = ElmSession.responseIdFor(if (def.header == ex.canHeader) ex.canHeader else def.header)
+                for (m in messages) {
+                    if (want != null && m.ecu != null && m.ecu != want) continue
+                    val value = catalog.decode(def.id, m.payload) ?: continue
+                    out += Decoded(ex.txMs, def.id, m.ecu, value)
+                }
             }
         }
         return out

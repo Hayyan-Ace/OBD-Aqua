@@ -217,7 +217,7 @@ class ConnectionManager @Inject constructor(
     fun runTerminal(command: String) = runSequence(listOf(command))
 
     /** Runs [commands] with the adapter to itself; the poller waits and re-initialises afterwards if needed. */
-    fun runSequence(commands: List<String>, label: String? = null) {
+    fun runSequence(commands: List<String>, label: String? = null, timeoutMs: Long? = null) {
         val cmds = commands.map { it.trim() }.filter { it.isNotEmpty() }
         if (cmds.isEmpty()) return
         appScope.launch {
@@ -226,7 +226,7 @@ class ConnectionManager @Inject constructor(
                 val s = session
                 val elm = link
                 if (s != null && elm != null) {
-                    s.exclusive { for (cmd in cmds) sendFromTerminal(cmd, it) }
+                    s.exclusive { for (cmd in cmds) sendFromTerminal(cmd, it, timeoutMs) }
                     if (cmds.any(ElmSession::changesAdapterState)) {
                         log?.event("terminal changed adapter settings; the session will re-initialise")
                         s.markNeedsInit()
@@ -248,11 +248,11 @@ class ConnectionManager @Inject constructor(
         _terminal.value = emptyList()
     }
 
-    private suspend fun sendFromTerminal(command: String, elm: ElmLink?) {
+    private suspend fun sendFromTerminal(command: String, elm: ElmLink?, timeoutMs: Long? = null) {
         val id = entryIds.incrementAndGet()
         _terminal.update { (it + TerminalEntry(id, command)).takeLast(MAX_TERMINAL) }
         val entry = when {
-            elm != null -> elm.send(command, terminalTimeoutMs(command)).toEntry(id)
+            elm != null -> elm.send(command, timeoutMs ?: terminalTimeoutMs(command)).toEntry(id)
             else -> when (val d = ServicePolicy.check(command)) {
                 is PolicyDecision.Rejected -> TerminalEntry(id, command, result = "Rejected: ${d.reason}", failed = true)
                 PolicyDecision.Allowed -> TerminalEntry(id, command, result = "Not connected", failed = true)
@@ -520,6 +520,14 @@ class ConnectionManager @Inject constructor(
          * The adapter check, in order. No `ATZ`: the v1.5 clone sometimes doesn't answer it from the
          * terminal (car log 2026-12-09), and `ATI` gives the same banner.
          */
+        /**
+         * M4 discovery: every Toyota mode 21 local identifier, once. Mode 21 only reads. This clone
+         * ignores ATSH, so the requests go out broadcast and each ECU that knows an identifier
+         * answers with its own header (7E8 engine, 7EA hybrid); 7F 21 12 means "not supported".
+         */
+        val MODE21_SWEEP = (0x01..0xFF).map { "21%02X".format(it) }
+        const val SWEEP_TIMEOUT_MS = 2_000L
+
         val M1_TEST = listOf("ATI", "AT@1", "ATRV", "ATDPN", "0100", "0142")
 
         /**

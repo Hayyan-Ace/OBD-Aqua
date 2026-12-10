@@ -102,6 +102,9 @@ class DebugViewModel @Inject constructor(
     fun runM1Test() = manager.runSequence(ConnectionManager.M1_TEST, label = "M1 car test")
 
     fun runAddressingTest() = manager.runSequence(ConnectionManager.ADDRESSING_TEST, label = "addressing test")
+    fun runMode21Sweep() = manager.runSequence(
+        ConnectionManager.MODE21_SWEEP, label = "mode 21 sweep", timeoutMs = ConnectionManager.SWEEP_TIMEOUT_MS,
+    )
 
     fun clearTerminal() = manager.clearTerminal()
 
@@ -196,6 +199,7 @@ private fun TerminalTab(viewModel: DebugViewModel) {
         ) {
             FilledTonalButton(onClick = viewModel::runM1Test) { Text("Run M1 test") }
             FilledTonalButton(onClick = viewModel::runAddressingTest) { Text("Addressing test") }
+            FilledTonalButton(onClick = viewModel::runMode21Sweep) { Text("Mode 21 sweep") }
             ConnectionManager.M1_TEST.forEach { cmd ->
                 AssistChip(onClick = { viewModel.send(cmd) }, label = { Text(cmd, style = Mono) })
             }

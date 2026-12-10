@@ -52,6 +52,8 @@ class SignalCatalog(val signals: List<SignalDefinition>) {
 
     companion object {
         const val STANDARD_PIDS = "/catalog/standard_pids.json"
+        const val TOYOTA_HYBRID = "/catalog/toyota_hybrid.json"
+        val ALL = arrayOf(STANDARD_PIDS, TOYOTA_HYBRID)
 
         private const val HEX = "0123456789ABCDEF"
 
@@ -61,7 +63,7 @@ class SignalCatalog(val signals: List<SignalDefinition>) {
             SignalCatalog(files.flatMap { json.decodeFromString<CatalogFile>(it).signals })
 
         /** Loads catalog files bundled as resources of this module. */
-        fun fromResources(vararg paths: String = arrayOf(STANDARD_PIDS)): SignalCatalog =
+        fun fromResources(vararg paths: String = ALL): SignalCatalog =
             fromJson(*paths.map { path ->
                 val stream = SignalCatalog::class.java.getResourceAsStream(path)
                     ?: error("Catalog resource not found: $path")

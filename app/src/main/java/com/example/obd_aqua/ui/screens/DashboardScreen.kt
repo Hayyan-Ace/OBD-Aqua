@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import java.util.Locale
+import kotlin.math.abs
 import javax.inject.Inject
 
 @HiltViewModel
@@ -98,11 +99,12 @@ private val GAUGES = listOf(
     Gauge("intake_air_temp", "Intake air"),
     Gauge("throttle", "Throttle"),
     Gauge("catalyst_temp_b1s1", "Catalyst"),
-    Gauge(null, "HV current", pending = "Toyota data, M4"),
-    Gauge(null, "HV power", pending = "Toyota data, M4"),
+    Gauge("hv_current", "HV current", decimals = 1),
+    Gauge(HV_POWER, "HV power", decimals = 1),
 )
 
 private const val ENGINE_STATE = "engine_state"
+private const val HV_POWER = "hv_power"
 private const val STALE_MS = 5_000L
 
 @Composable
@@ -140,6 +142,7 @@ fun DashboardScreen(onOpenConnect: () -> Unit, viewModel: DashboardViewModel = h
             val tile = when {
                 g.pending != null -> TileText("—", "", g.pending, dim = true)
                 g.signalId == ENGINE_STATE -> engineTile(live.engineRunning, polling)
+                g.signalId == HV_POWER -> powerTile(live.readings["hv_current"], live.readings["hv_pack_v"], polling, now)
                 def != null && live.support != null && !LivePoller.isSupported(def, live.support!!) ->
                     TileText("n/a", "", "not reported by the car", dim = true)
                 reading == null -> TileText("—", def?.unit.orEmpty(), null, dim = true)
@@ -161,6 +164,20 @@ private fun valueTile(r: Reading, decimals: Int, fresh: Boolean, engineOff: Bool
         else -> null
     }
     return TileText(text, r.unit, caption, dim = !fresh || engineOff)
+}
+
+/** Pack power from current × voltage. Positive current = discharge. */
+private fun powerTile(current: Reading?, packV: Reading?, polling: Boolean, now: Long): TileText {
+    if (current == null || packV == null) return TileText("—", "kW", null, dim = true)
+    val kw = current.value * packV.value / 1000
+    val fresh = polling && now - minOf(current.timestampMs, packV.timestampMs) < STALE_MS
+    val caption = when {
+        !fresh -> "last known"
+        current.value < -1 -> "charging"
+        current.value > 1 -> "from the battery"
+        else -> null
+    }
+    return TileText(String.format(Locale.US, "%.1f", abs(kw)), "kW", caption, dim = !fresh)
 }
 
 private fun engineTile(running: Boolean?, polling: Boolean): TileText = when (running) {

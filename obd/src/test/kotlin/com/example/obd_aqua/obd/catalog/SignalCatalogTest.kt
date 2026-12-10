@@ -16,8 +16,10 @@ class SignalCatalogTest {
     private fun hex(s: String) = s.split(" ").map { it.toInt(16).toByte() }.toByteArray()
 
     @Test
-    fun `bundled standard catalog loads`() {
-        assertEquals(15, catalog.signals.size)
+    fun `bundled catalogs load`() {
+        assertEquals(15, SignalCatalog.fromResources(SignalCatalog.STANDARD_PIDS).signals.size)
+        assertEquals(19, SignalCatalog.fromResources(SignalCatalog.TOYOTA_HYBRID).signals.size)
+        assertEquals(34, catalog.signals.size)
         // Spec rule 4: a signal is verified only by a car log, and the note says which one.
         catalog.signals.filter { it.verified }.forEach {
             assertTrue(it.notes?.contains("car log") == true, "${it.id} is verified without naming the car log")
@@ -53,6 +55,15 @@ class SignalCatalogTest {
         "hv_soc, 41 5B 99, 60.0",
         "mil_on, 41 01 83 07 E5 00, 1.0",
         "dtc_count, 41 01 83 07 E5 00, 3.0",
+        // Toyota hybrid, replies from car log session_20261210_235102 (parked READY, engine idling).
+        "hv_block_v_01, 61 81 36 04 36 04 36 56 35 DB 35 A9 35 89 36 04 35 B2 35 EB 35 EB AD 68 06 9A, 16.878030365453576",
+        "hv_block_v_10, 61 81 36 04 36 04 36 56 35 DB 35 A9 35 89 36 04 35 B2 35 EB 35 EB AD 68 06 9A, 16.847516136415656",
+        "hv_pack_v, 61 81 36 04 36 04 36 56 35 DB 35 A9 35 89 36 04 35 B2 35 EB 35 EB AD 68 06 9A, 169.0",
+        "hv_current, 61 98 74 8C 5E 9E 00 5B 5B 4B, -29.32",
+        "hv_current, 61 98 81 57 5D 9E 00 5B 5B 4B, 3.43",
+        "mg1_rpm, 61 61 67 6C 6C 91 BC, 4540.0",
+        "mg2_rpm, 61 62 62 69 69 7F FE, -2.0",
+        "mg2_inverter_temp, 61 71 49 46 4A 00, 33.0",
     )
     fun `known replies decode to known values`(id: String, reply: String, expected: Double) {
         assertEquals(expected, catalog.decode(id, hex(reply))!!, 1e-9)
@@ -98,6 +109,14 @@ class SignalCatalogTest {
             {"id":"x","name":"x","unit":"","request":"01ZZ","formula":"A","tier":"fast","verified":false}]}"""
         assertThrows<IllegalArgumentException> { SignalCatalog.fromJson(badFormula) }
         assertThrows<IllegalArgumentException> { SignalCatalog.fromJson(badRequest) }
+    }
+
+    @Test
+    fun `the ten HV blocks add up to the pack voltage`() {
+        // Parked READY, engine off (car log session_20261210_235102).
+        val reply = hex("61 81 32 B8 32 66 32 56 32 8F 32 2D 32 7E 32 8F 32 8F 32 56 32 E1 AD 58 06 2C")
+        val sum = (1..10).sumOf { catalog.decode("hv_block_v_%02d".format(it), reply)!! }
+        assertEquals(catalog.decode("hv_pack_v", reply)!!, sum, 0.5)
     }
 
     @Test

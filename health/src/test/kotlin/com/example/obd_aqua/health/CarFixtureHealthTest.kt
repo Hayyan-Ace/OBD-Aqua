@@ -16,6 +16,15 @@ class CarFixtureHealthTest {
     }
 
     @Test
+    fun `the hybrid drive of 2026-12-11 raises no layer 1 alert`() {
+        // Verified HV blocks and current are in this log, so the block spread rule is live.
+        val readings = carFixtureReadings("car_20261211_000219")
+        assertTrue(readings.count { it.signalId.startsWith("hv_block_v_") } > 3000)
+        val alerts = HealthEngine(HealthSettings(), CATALOG).onReadings(readings, learn = false, score = false)
+        assertTrue(alerts.isEmpty(), alerts.joinToString("\n") { it.message })
+    }
+
+    @Test
     fun `learning from the car log and scoring it again raises no anomaly`() {
         val e = HealthEngine(HealthSettings(binFreezeSamples = 20), CATALOG)
         val readings = carFixtureReadings()

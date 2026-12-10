@@ -6,7 +6,7 @@ A personal, sideloaded Android app that reads live data from a **2013 Toyota Aqu
 - **Per-milestone requirements:** [`docs/phases/`](docs/phases/). Reference formats are in [`docs/reference/`](docs/reference/).
 - **Repo:** `git@github.com:Hayyan-Ace/OBD-Aqua.git`, branch `main`.
 
-## Status (2026-12-10, evening)
+## Status (2026-12-11)
 
 | Milestone | State | Notes |
 | --- | --- | --- |
@@ -14,12 +14,12 @@ A personal, sideloaded Android app that reads live data from a **2013 Toyota Aqu
 | [M1 Transport and terminal](docs/phases/M1-transport-terminal.md) | Done: first car test 2026-12-09 | Results in the M1 doc ("Car test results") |
 | [M2 ELM session and live data](docs/phases/M2-elm-session-live-data.md) | Done: works on the car | v0.5.0 fixes from the car log (probe by effect, response count, slow-reply watchdog, rate-share scheduler). The screen boost still has no caller |
 | [M3 Codes and readiness](docs/phases/M3-codes-readiness.md) | Done: codes, freeze frame and readiness confirmed on the car (`P0443`) | Mode 06 bitmap is empty on this ECU; v0.5 asks `A2`–`A5` directly. Clear codes not tried on the car |
-| [M4 Toyota data](docs/phases/M4-toyota-data.md) | Planned | |
+| [M4 Toyota data](docs/phases/M4-toyota-data.md) | Hybrid data works (v0.7.0-m4): blocks, pack, current, MG1/MG2 verified on a drive | The clone reaches the hybrid ECU by broadcast service 21. Open: byte-grid discovery view, engine misfire counters (mode 21), temperatures unverified |
 | [M5 Trips, replay and export](docs/phases/M5-trips-replay-export.md) | Built; first car fixture added | Restore not yet tried on the phone |
 | [M6 Health engine](docs/phases/M6-health-engine.md) | Built (v0.6.0-m6), **waiting on a week of car driving** | Layers 1, 2 and 4, alerts and notifications, "This is normal", thresholds in Settings. Layer 3 and the HV rules wait for M4 signals |
 | [M7 Polish](docs/phases/M7-polish.md) | Planned | |
 
-**Immediate next step:** the second car test with v0.6.0-m6 (the v0.5 adapter fixes plus M6): connect and drive, then Debug → **Addressing test** with the car READY, then Logs → share. It tells whether the response count and the slow-reply watchdog fix throughput, whether `06A2`–`06A5` answer directly, and above all whether this clone can reach the hybrid ECU's service 21 blocks at all. The clone says OK to `ATSH`/`ATCRA` and ignores them, which blocks M4 unless broadcast service 21 or the `ATCF`/`ATCM` filter works; otherwise M4 needs a better adapter. Record the answers in the M1 doc and add the log as a fixture. Then keep driving normally for a week so M6 learns baselines (10 car drives or 5 engine hours), and review alerts and baselines together. Before that, set Settings → Alerts and baselines → Restart learning if the engine repair date matters (open question 9). M7 polish can go ahead against replays.
+**Immediate next step:** keep driving normally with v0.7.0-m4 so M6 learns baselines (10 car drives or 5 engine hours), then review alerts and baselines together. Before that, set Settings → Alerts and baselines → Restart learning if the engine repair date matters (open question 9). M4 leftovers: the byte-grid discovery view and the engine ECU's misfire counters (sweep `7E0` mode 21 with the engine running). M7 polish can go ahead against replays.
 
 ## How to work on this project
 
@@ -73,7 +73,7 @@ Key files:
 - `transport/.../replay/RecordedSession.kt`, `ReplayTransport.kt`; `obd/.../replay/LogDecoder.kt`; fixtures in `obd/src/test/resources/fixtures/` (`ReplayTest`)
 - `health/.../trip/TripTracker.kt`, `TripStats.kt`; `health/.../export/Csv.kt`
 - `app/.../trips/TripRecorder.kt`, `TripExport.kt`, `Backup.kt`; `app/.../ui/screens/TripsScreen.kt` (list and trip page), `SettingsScreen.kt`; `app/.../ui/components/TimeChart.kt`
-- `obd/src/main/resources/catalog/standard_pids.json`: signal definitions ([reference](docs/reference/signal-catalog.md))
+- `obd/src/main/resources/catalog/standard_pids.json`, `toyota_hybrid.json` (header `7E2`, service 21): signal definitions ([reference](docs/reference/signal-catalog.md))
 - `obd/.../catalog/Formula.kt`: the formula language
 - `app/.../session/ConnectionManager.kt`, `SessionService.kt`, `app/.../bluetooth/BluetoothSppTransport.kt`, `AdapterProfileStore.kt`
 - `app/.../ui/screens/DashboardScreen.kt`, `HealthScreen.kt`, `DebugScreen.kt` (Live tab); `app/.../diagnostics/DiagnosticsManager.kt`
@@ -130,6 +130,8 @@ Key files:
 | Learned bins skip samples beyond 3 σ, and use a per-signal minimum σ | A developing fault must not become "normal"; a very steady bin (LTFT moves in 0.78 % steps) must not alert on one step. |
 | Reference values are data with a source and confidence | The developer asked for official values. Only some are Toyota-published; the file says which. They set some rule defaults and are shown beside the baselines, never as the baseline. |
 | Slow-reply watchdog: timing re-sent, then one re-init, then it gives up for the session | A replay of the car log showed it re-initialising every minute when slowness persists. |
+| Hybrid data by broadcast service 21 | The clone ignores `ATSH`, but the hybrid ECU answers broadcast `21xx` as `7EA`; `filterByEcu` keeps it. `LogDecoder` matches a broadcast-logged request to any catalog entry with that request, filtered by that entry's reply id. |
+| Hybrid signals verified by physics, not plausibility | Blocks must add up to the pack; MG1/MG2/engine must fit the planetary gear (78/30) and the P410 motor reduction (2.636); current must be negative under regen. |
 | Trips under 30 s are dropped | Connect tests and quick checks aren't drives. |
 | Fixtures are checked with `LogDecoder`, not a full replay | Decoding each recorded reply is deterministic; a full replay depends on scheduling. `ReplayTest` also replays each fixture to make sure it still runs end to end. |
 | Charts: small custom Canvas chart, no library | One dependency fewer, and it does what's needed: min/max thinning, dropout breaks, a shared cursor and engine-off shading. |
@@ -165,11 +167,11 @@ From the spec. Record answers in the relevant phase doc.
 
 1. Adapter firmware string from `ATI` and `AT@1`, and which AT commands it rejects. **Answered:** `ELM327 v1.5` / `OBDII to RS232 Interpreter`; rejects nothing, but ignores `ATSH` and `ATCRA`.
 2. Protocol reported by `ATDPN` (expected ISO 15765-4 CAN 11-bit 500 kbps, `ATSP6`). **Answered:** `A6`.
-3. Whether `ATCRA` works, or replies must be filtered in software. **Answered:** software filter; `ATCRA` is ignored. `ATCF`/`ATCM` untested (Addressing test).
+3. Whether `ATCRA` works, or replies must be filtered in software. **Answered:** software filter; `ATCRA` is ignored. `ATCF7E8`/`ATCM7FF` are ignored too (addressing test, 2026-12-10).
 4. Real throughput in requests per second (sets the poll tiers). **Answered:** ~12/s, ~3/s after the clone's timing got stuck.
-5. Whether Mode 06 `A2`–`A5` answer through this adapter on this ECU. **Partly:** the `0600` bitmap is empty; direct `06A2`–`06A5` untried.
-6. Whether `7E0` mode 21 exposes per-cylinder misfire counts, and where.
-7. Exact byte offsets for `2181 2187 2198 2161 2162` on this car, and the sign of current during regen.
-8. Whether `7E3` answers at all.
+5. Whether Mode 06 `A2`–`A5` answer through this adapter on this ECU. **Answered: no.** The `0600` bitmap is empty and direct `06A2`–`06A5` get `NO DATA` (2026-12-10/11). Misfire counts have to come from mode 21 (question 6).
+6. Whether `7E0` mode 21 exposes per-cylinder misfire counts, and where. **Open:** `7E8` answers ~45 mode 21 identifiers; none identified yet.
+7. Exact byte offsets for `2181 2187 2198 2161 2162` on this car, and the sign of current during regen. **Answered** (M4 doc): offsets after `61 xx`; positive = discharge, negative under regen. `2187` temperatures not yet verified.
+8. Whether `7E3` answers at all. **Answered for this clone:** no `7EB` reply to any broadcast; the hybrid ECU (`7EA`) carries the battery data.
 9. Engine history: was it rebuilt or replaced after the piston failure? Baselines should start from after the repair.
 10. Which RFCOMM socket method this adapter accepts. **Answered:** SECURE.
