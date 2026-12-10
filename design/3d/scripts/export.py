@@ -86,7 +86,16 @@ LOCATIONS = {
     "part_intake_manifold": "Resin intake manifold on the front of the engine (radiator side).",
     "part_intake_vacuum_hoses": "PCV hose (head cover to intake) and purge hose, front of the engine.",
     "part_evap_purge_vsv": "EVAP purge valve on the right front of the intake manifold.",
-    "part_evap_canister": "Charcoal canister under the floor beside the fuel tank, left of centre.",
+    "part_evap_canister": "Charcoal canister under the floor beside the fuel tank, left of centre, with the "
+                          "leak-check pump module (pump, vent valve and pressure sensor) built in.",
+    "part_ecm": "Engine control module on the bulkhead at the centre rear of the engine bay, behind the "
+                "engine.",
+    "part_sensor_accel_pedal": "Accelerator pedal position sensor in the pedal's pivot housing, driver's "
+                               "footwell (right-hand side).",
+    "part_stop_light_switch": "Stop light switch on the pedal bracket above the brake pedal, driver's "
+                              "footwell (right-hand side).",
+    "part_thermostat": "Thermostat in the water inlet low on the front of the engine block, transaxle end; "
+                       "the lower radiator hose connects to it.",
     "part_evap_lines": "EVAP purge line from the canister under the floor to the purge valve in the "
                        "engine bay.",
     "part_exhaust_manifold": "Exhaust manifold on the back of the engine (bulkhead side).",

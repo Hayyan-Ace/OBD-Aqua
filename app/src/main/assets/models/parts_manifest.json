@@ -638,6 +638,24 @@
       ]
     },
     {
+      "part_id": "part_ecm",
+      "display_name": "Engine control module (ECM)",
+      "system": "engine",
+      "group": "Electrical",
+      "location": "Engine control module on the bulkhead at the centre rear of the engine bay, behind the engine.",
+      "position_confidence": "approximate",
+      "center": [
+        0.16,
+        0.83,
+        0.9737
+      ],
+      "size": [
+        0.17,
+        0.15,
+        0.0525
+      ]
+    },
+    {
       "part_id": "part_egr_cooler",
       "display_name": "EGR cooler",
       "system": "egr",
@@ -729,10 +747,10 @@
     },
     {
       "part_id": "part_evap_canister",
-      "display_name": "EVAP charcoal canister",
+      "display_name": "EVAP canister (with leak-check pump module)",
       "system": "evap",
       "group": "Intake_Exhaust",
-      "location": "Charcoal canister under the floor beside the fuel tank, left of centre.",
+      "location": "Charcoal canister under the floor beside the fuel tank, left of centre, with the leak-check pump module (pump, vent valve and pressure sensor) built in.",
       "position_confidence": "approximate",
       "center": [
         0.225,
@@ -1448,6 +1466,24 @@
       ]
     },
     {
+      "part_id": "part_sensor_accel_pedal",
+      "display_name": "Accelerator pedal position sensor",
+      "system": "engine",
+      "group": "Sensors",
+      "location": "Accelerator pedal position sensor in the pedal's pivot housing, driver's footwell (right-hand side).",
+      "position_confidence": "approximate",
+      "center": [
+        -0.5025,
+        0.5213,
+        0.8747
+      ],
+      "size": [
+        0.095,
+        0.3674,
+        0.1456
+      ]
+    },
+    {
       "part_id": "part_sensor_af_b1s1",
       "display_name": "Air-fuel ratio sensor (bank 1 sensor 1)",
       "system": "exhaust",
@@ -1643,6 +1679,42 @@
         0.07,
         0.036,
         0.025
+      ]
+    },
+    {
+      "part_id": "part_stop_light_switch",
+      "display_name": "Stop light switch (on the brake pedal)",
+      "system": "brakes",
+      "group": "Sensors",
+      "location": "Stop light switch on the pedal bracket above the brake pedal, driver's footwell (right-hand side).",
+      "position_confidence": "approximate",
+      "center": [
+        -0.35,
+        0.5603,
+        0.8527
+      ],
+      "size": [
+        0.08,
+        0.3793,
+        0.1845
+      ]
+    },
+    {
+      "part_id": "part_thermostat",
+      "display_name": "Thermostat (water inlet)",
+      "system": "cooling",
+      "group": "Powertrain",
+      "location": "Thermostat in the water inlet low on the front of the engine block, transaxle end; the lower radiator hose connects to it.",
+      "position_confidence": "approximate",
+      "center": [
+        0.0399,
+        0.2775,
+        1.6516
+      ],
+      "size": [
+        0.2037,
+        0.099,
+        0.4311
       ]
     },
     {

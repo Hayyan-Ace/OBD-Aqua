@@ -29,7 +29,8 @@ Where each position comes from:
 
 LEAST SURE: the EVAP canister and its lines (no NHP10 source found), the
 crankshaft position sensor (sources disagree: low on the block vs near the
-crank pulley), and the exact runs of the EGR pipe and vacuum hoses.
+crank pulley), the thermostat (water inlet; its side of the block is not confirmed),
+the pedal positions (from a typical right-hand-drive footwell), and the exact runs of the EGR pipe and vacuum hoses.
 
 Set ONLY = ["intake"] (etc.) before exec to build one group.
 """
@@ -215,6 +216,54 @@ def evap_lines(bm):
          0.006, segments=8)
 
 
+# ------------------------------------------------------------------ control
+# Locations from the 2013 Prius c (NHP10) wiring diagram index (portal-diagnostov.com): engine ECU
+# "center rear of engine compartment"; stop light switch "above brake pedal, on bracket";
+# accelerator pedal sensor "on accelerator pedal assembly". The Aqua is right-hand drive, so the
+# pedals are in the right-hand (-X) footwell. Thermostat: 1NZ-FXE repair manual, in the water inlet
+# with the jiggle valve up, reached from below (engine under cover).
+DRIVER_X = -0.37
+
+
+def ecm(bm):
+    # flat cast case on the bulkhead behind the engine, between the EGR valve and the inverter
+    box(bm, (0.16, -0.965, 0.82), (0.17, 0.035, 0.13), bevel=0.006)
+    for dz in (-0.04, -0.02, 0.0, 0.02, 0.04):
+        box(bm, (0.16, -0.986, 0.82 + dz), (0.15, 0.006, 0.006))            # cooling fins
+    box(bm, (0.105, -0.99, 0.80), (0.045, 0.02, 0.06), bevel=0.004)          # connectors
+    box(bm, (0.20, -0.99, 0.80), (0.045, 0.02, 0.06), bevel=0.004)
+    box(bm, (0.16, -0.96, 0.895), (0.12, 0.02, 0.02))                         # bracket
+
+
+def accelerator_pedal(bm):
+    # hanging pedal; the pedal position sensor (two Hall sensors) is in the housing at the pivot
+    x = DRIVER_X - 0.14
+    box(bm, (x, -0.925, 0.66), (0.07, 0.03, 0.09), bevel=0.008)             # sensor housing
+    cyl(bm, (x, -0.905, 0.66), 0.024, 0.08, axis="X", segments=20)          # pivot
+    tube(bm, [(x, -0.91, 0.645), (x, -0.88, 0.54), (x, -0.83, 0.42)], 0.008, segments=10)   # arm
+    box(bm, (x, -0.825, 0.39), (0.06, 0.012, 0.11), bevel=0.004, rot=(-20, 0, 0))          # pad
+    _connector(bm, (x + 0.045, -0.935, 0.68), rot=(0, 0, 90))
+
+
+def stop_light_switch(bm):
+    # switch on the pedal bracket, pressed by the brake pedal arm; the pedal is drawn with it
+    x = DRIVER_X + 0.02
+    box(bm, (x, -0.915, 0.70), (0.05, 0.06, 0.10), bevel=0.005)             # bracket
+    cyl(bm, (x, -0.89, 0.67), 0.012, 0.07, axis="X", segments=12)           # pivot
+    tube(bm, [(x, -0.89, 0.67), (x, -0.85, 0.55), (x, -0.80, 0.44), (x, -0.78, 0.42)], 0.009, segments=10)
+    box(bm, (x, -0.775, 0.405), (0.08, 0.014, 0.07), bevel=0.005, rot=(-15, 0, 0))         # pad
+    cyl(bm, (x, -0.865, 0.715), 0.011, 0.045, axis="Y", rot=(-30, 0, 0), segments=14)       # switch
+    _connector(bm, (x, -0.895, 0.735), size=(0.022, 0.02, 0.016))
+
+
+def thermostat(bm):
+    # water inlet housing with the thermostat, low on the front of the block at the transaxle end
+    cyl(bm, (-0.02, -1.465, 0.27), 0.034, 0.04, axis="Y", segments=24)       # housing
+    cyl(bm, (-0.02, -1.44, 0.27), 0.042, 0.008, axis="Y", segments=24)       # flange
+    tube(bm, [(-0.02, -1.485, 0.27), (-0.01, -1.53, 0.255), (0.05, -1.68, 0.25),
+              (0.10, -1.775, 0.262), (0.12, -1.83, 0.29), (0.125, -1.855, 0.315)], 0.017, segments=16)   # lower radiator hose
+
+
 # ------------------------------------------------------------------ chassis
 def wheel_speed_sensor(side, front):
     def build(bm):
@@ -258,13 +307,20 @@ PARTS += [
     ("exhaust", "part_egr_valve", "EGR valve", "egr", "Intake_Exhaust", ACTUATOR, egr_valve, 0.5, 0.3),
     ("exhaust", "part_egr_cooler", "EGR cooler", "egr", "Intake_Exhaust", EGR, egr_cooler, 0.5, 0.6),
     ("exhaust", "part_egr_pipe", "EGR pipe", "egr", "Intake_Exhaust", EGR, egr_pipe, 0.5, 0.6),
-    ("evap", "part_evap_canister", "EVAP charcoal canister", "evap", "Intake_Exhaust", EVAP, evap_canister, 0.7, 0.0),
+    ("evap", "part_evap_canister", "EVAP canister (with leak-check pump module)", "evap", "Intake_Exhaust", EVAP, evap_canister, 0.7, 0.0),
     ("evap", "part_evap_lines", "EVAP purge line", "evap", "Intake_Exhaust", EVAP, evap_lines, 0.7, 0.0),
 ]
 for key, label, side, front in (("fl", "front left", 1, True), ("fr", "front right", -1, True),
                                 ("rl", "rear left", 1, False), ("rr", "rear right", -1, False)):
     PARTS.append(("wheels", f"part_sensor_wheel_speed_{key}", f"Wheel speed sensor ({label})", "brakes", "Sensors",
                   SENSOR, wheel_speed_sensor(side, front), 0.5, 0.0))
+
+PARTS += [
+    ("control", "part_ecm", "Engine control module (ECM)", "engine", "Electrical", (0.40, 0.42, 0.45), ecm, 0.5, 0.6),
+    ("control", "part_sensor_accel_pedal", "Accelerator pedal position sensor", "engine", "Sensors", SENSOR, accelerator_pedal, 0.5, 0.0),
+    ("control", "part_stop_light_switch", "Stop light switch (on the brake pedal)", "brakes", "Sensors", SENSOR, stop_light_switch, 0.5, 0.0),
+    ("control", "part_thermostat", "Thermostat (water inlet)", "cooling", "Powertrain", (0.62, 0.62, 0.60), thermostat, 0.5, 0.4),
+]
 
 
 def build(only=None):

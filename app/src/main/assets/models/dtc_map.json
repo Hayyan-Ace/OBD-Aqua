@@ -1,0 +1,4832 @@
+{
+ "format_version": 1,
+ "vehicle": "Toyota Aqua NHP10 (2013, pre-facelift), 1NZ-FXE hybrid, right-hand drive",
+ "model": "aqua_xray.glb",
+ "manifest": "parts_manifest.json",
+ "about": {
+  "group": "Parts that share one cause (all injectors, all battery blocks) carry the same group name; the list is ranked by the group's total weight. Highlight the group as one.",
+  "parts": "Ranked most likely first. 'weight' is relative within one list and sums to 1; it is a judgement of where to look first (Toyota repair manual trouble areas plus common field failures), not a measured probability.",
+  "why": "One line on how this part causes the code, for the part's label.",
+  "not_modelled": "Causes with no part in the model. 'near' names a part to point the camera at.",
+  "inf": "Toyota hybrid information codes (3 digits) that a generic mode 03 read does not return. When the INF is known, its list replaces the code's own list. Only INF codes with a found meaning are filled in; others fall back to the code's list.",
+  "fallbacks": "For a code with no entry, use the longest matching prefix. No match: highlight nothing.",
+  "position_confidence": "All part positions are approximate (see parts_manifest.json)."
+ },
+ "codes": {
+  "P0010": {
+   "parts": [
+    {
+     "part_id": "part_vvt_ocv",
+     "weight": 0.7,
+     "why": "VVT oil control valve coil open or shorted"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.3,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0011": {
+   "parts": [
+    {
+     "part_id": "part_vvt_ocv",
+     "weight": 0.5,
+     "why": "Oil control valve sticking (debris, old oil)"
+    },
+    {
+     "part_id": "part_engine",
+     "weight": 0.35,
+     "why": "VVT-i controller on the camshaft, timing chain, or oil level and condition"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Engine oil level and condition",
+     "near": "part_engine"
+    }
+   ]
+  },
+  "P0012": {
+   "parts": [
+    {
+     "part_id": "part_vvt_ocv",
+     "weight": 0.5,
+     "why": "Oil control valve sticking (debris, old oil)"
+    },
+    {
+     "part_id": "part_engine",
+     "weight": 0.35,
+     "why": "VVT-i controller on the camshaft, timing chain, or oil level and condition"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Engine oil level and condition",
+     "near": "part_engine"
+    }
+   ]
+  },
+  "P0016": {
+   "parts": [
+    {
+     "part_id": "part_engine",
+     "weight": 0.5,
+     "why": "Timing chain stretched or jumped a tooth"
+    },
+    {
+     "part_id": "part_sensor_cam_position",
+     "weight": 0.2,
+     "why": "Camshaft position sensor"
+    },
+    {
+     "part_id": "part_sensor_crank_position",
+     "weight": 0.2,
+     "why": "Crankshaft position sensor"
+    },
+    {
+     "part_id": "part_vvt_ocv",
+     "weight": 0.1,
+     "why": "VVT oil control valve stuck"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0031": {
+   "parts": [
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.8,
+     "why": "Heater inside the air-fuel ratio sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0032": {
+   "parts": [
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.8,
+     "why": "Heater inside the air-fuel ratio sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0037": {
+   "parts": [
+    {
+     "part_id": "part_sensor_o2_b1s2",
+     "weight": 0.8,
+     "why": "Heater inside the rear oxygen sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0038": {
+   "parts": [
+    {
+     "part_id": "part_sensor_o2_b1s2",
+     "weight": 0.8,
+     "why": "Heater inside the rear oxygen sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0100": {
+   "parts": [
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.7,
+     "why": "Air flow meter"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.3,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0101": {
+   "parts": [
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.55,
+     "why": "Dirty or failing air flow meter"
+    },
+    {
+     "part_id": "part_intake_vacuum_hoses",
+     "weight": 0.2,
+     "why": "Air leaking in after the meter"
+    },
+    {
+     "part_id": "part_intake_air_duct",
+     "weight": 0.15,
+     "why": "Cracked or loose intake duct after the meter"
+    },
+    {
+     "part_id": "part_air_cleaner",
+     "weight": 0.1,
+     "why": "Clogged air filter"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0102": {
+   "parts": [
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.7,
+     "why": "Air flow meter"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.3,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0103": {
+   "parts": [
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.7,
+     "why": "Air flow meter"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.3,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0110": {
+   "parts": [
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.8,
+     "why": "Intake air temperature sensor is built into the air flow meter"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0111": {
+   "parts": [
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.9,
+     "why": "Intake air temperature sensor is built into the air flow meter"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0112": {
+   "parts": [
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.8,
+     "why": "Intake air temperature sensor is built into the air flow meter"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0113": {
+   "parts": [
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.8,
+     "why": "Intake air temperature sensor is built into the air flow meter"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0115": {
+   "parts": [
+    {
+     "part_id": "part_sensor_ect",
+     "weight": 0.75,
+     "why": "Coolant temperature sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.25,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0116": {
+   "parts": [
+    {
+     "part_id": "part_sensor_ect",
+     "weight": 0.6,
+     "why": "Coolant temperature sensor reading wrong"
+    },
+    {
+     "part_id": "part_thermostat",
+     "weight": 0.4,
+     "why": "Thermostat stuck open"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0117": {
+   "parts": [
+    {
+     "part_id": "part_sensor_ect",
+     "weight": 0.75,
+     "why": "Coolant temperature sensor shorted"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.25,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0118": {
+   "parts": [
+    {
+     "part_id": "part_sensor_ect",
+     "weight": 0.75,
+     "why": "Coolant temperature sensor open"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.25,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0120": {
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.8,
+     "why": "Throttle position sensor A is inside the throttle body"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0121": {
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.8,
+     "why": "Throttle position sensor A is inside the throttle body"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0122": {
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.8,
+     "why": "Throttle position sensor A is inside the throttle body"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0123": {
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.8,
+     "why": "Throttle position sensor A is inside the throttle body"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0125": {
+   "parts": [
+    {
+     "part_id": "part_thermostat",
+     "weight": 0.55,
+     "why": "Thermostat stuck open: the engine warms too slowly"
+    },
+    {
+     "part_id": "part_sensor_ect",
+     "weight": 0.35,
+     "why": "Coolant temperature sensor reading low"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1,
+     "why": "Engine ECU"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Coolant level",
+     "near": "part_radiator"
+    }
+   ]
+  },
+  "P0128": {
+   "parts": [
+    {
+     "part_id": "part_thermostat",
+     "weight": 0.7,
+     "why": "Thermostat stuck open (the usual cause)"
+    },
+    {
+     "part_id": "part_sensor_ect",
+     "weight": 0.2,
+     "why": "Coolant temperature sensor reading low"
+    },
+    {
+     "part_id": "part_radiator_fan",
+     "weight": 0.1,
+     "why": "Cooling fan running all the time"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0130": {
+   "parts": [
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.7,
+     "why": "Air-fuel ratio sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU and wiring"
+    },
+    {
+     "part_id": "part_exhaust_manifold",
+     "weight": 0.15,
+     "why": "Exhaust leak before the sensor"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0133": {
+   "parts": [
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.75,
+     "why": "Air-fuel ratio sensor ageing (slow response)"
+    },
+    {
+     "part_id": "part_exhaust_manifold",
+     "weight": 0.15,
+     "why": "Exhaust leak before the sensor"
+    },
+    {
+     "part_id": "part_intake_vacuum_hoses",
+     "weight": 0.1,
+     "why": "Vacuum leak"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0134": {
+   "parts": [
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.75,
+     "why": "Air-fuel ratio sensor not responding"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.25,
+     "why": "Engine ECU and wiring"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0136": {
+   "parts": [
+    {
+     "part_id": "part_sensor_o2_b1s2",
+     "weight": 0.7,
+     "why": "Rear oxygen sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU and wiring"
+    },
+    {
+     "part_id": "part_exhaust_pipe",
+     "weight": 0.15,
+     "why": "Exhaust leak near the sensor"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0137": {
+   "parts": [
+    {
+     "part_id": "part_sensor_o2_b1s2",
+     "weight": 0.5,
+     "why": "Rear oxygen sensor reading low"
+    },
+    {
+     "part_id": "part_exhaust_pipe",
+     "weight": 0.2,
+     "why": "Exhaust leak lets air in near the sensor"
+    },
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.2,
+     "why": "Front air-fuel sensor driving the mixture lean"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1,
+     "why": "Engine ECU and wiring"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0138": {
+   "parts": [
+    {
+     "part_id": "part_sensor_o2_b1s2",
+     "weight": 0.7,
+     "why": "Rear oxygen sensor reading high"
+    },
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.2,
+     "why": "Front air-fuel sensor driving the mixture rich"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1,
+     "why": "Engine ECU and wiring"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0139": {
+   "parts": [
+    {
+     "part_id": "part_sensor_o2_b1s2",
+     "weight": 0.8,
+     "why": "Rear oxygen sensor ageing (slow response)"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU and wiring"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0171": {
+   "parts": [
+    {
+     "part_id": "part_intake_vacuum_hoses",
+     "weight": 0.24,
+     "why": "Vacuum or PCV hose leak (unmetered air)"
+    },
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.24,
+     "why": "Dirty air flow meter under-reads the air"
+    },
+    {
+     "part_id": "part_injector_1",
+     "weight": 0.05,
+     "why": "Clogged injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_2",
+     "weight": 0.05,
+     "why": "Clogged injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_3",
+     "weight": 0.05,
+     "why": "Clogged injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_4",
+     "weight": 0.05,
+     "why": "Clogged injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.12,
+     "why": "Air-fuel ratio sensor reading wrong"
+    },
+    {
+     "part_id": "part_intake_manifold",
+     "weight": 0.08,
+     "why": "Intake manifold gasket leak"
+    },
+    {
+     "part_id": "part_fuel_tank",
+     "weight": 0.05,
+     "why": "Low fuel pressure: pump and filter in the tank"
+    },
+    {
+     "part_id": "part_sensor_ect",
+     "weight": 0.04,
+     "why": "Coolant temperature sensor reading wrong"
+    },
+    {
+     "part_id": "part_exhaust_manifold",
+     "weight": 0.03,
+     "why": "Exhaust leak before the air-fuel sensor"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "PCV valve",
+     "near": "part_intake_vacuum_hoses"
+    }
+   ]
+  },
+  "P0172": {
+   "parts": [
+    {
+     "part_id": "part_injector_1",
+     "weight": 0.075,
+     "why": "Leaking injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_2",
+     "weight": 0.075,
+     "why": "Leaking injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_3",
+     "weight": 0.075,
+     "why": "Leaking injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_4",
+     "weight": 0.075,
+     "why": "Leaking injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.2,
+     "why": "Air-fuel ratio sensor reading wrong"
+    },
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.18,
+     "why": "Air flow meter over-reads the air"
+    },
+    {
+     "part_id": "part_sensor_ect",
+     "weight": 0.1,
+     "why": "Coolant temperature sensor reading cold"
+    },
+    {
+     "part_id": "part_fuel_tank",
+     "weight": 0.08,
+     "why": "Fuel pressure regulator in the tank pump module"
+    },
+    {
+     "part_id": "part_air_cleaner",
+     "weight": 0.07,
+     "why": "Clogged air filter"
+    },
+    {
+     "part_id": "part_evap_purge_vsv",
+     "weight": 0.07,
+     "why": "Purge valve stuck open (fuel vapour into the intake)"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0220": {
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.8,
+     "why": "Throttle position sensor B is inside the throttle body"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0222": {
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.8,
+     "why": "Throttle position sensor B is inside the throttle body"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0223": {
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.8,
+     "why": "Throttle position sensor B is inside the throttle body"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0300": {
+   "parts": [
+    {
+     "part_id": "part_ignition_coil_1",
+     "weight": 0.07,
+     "why": "Weak ignition coil or worn spark plug under it",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_ignition_coil_2",
+     "weight": 0.07,
+     "why": "Weak ignition coil or worn spark plug under it",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_ignition_coil_3",
+     "weight": 0.07,
+     "why": "Weak ignition coil or worn spark plug under it",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_ignition_coil_4",
+     "weight": 0.07,
+     "why": "Weak ignition coil or worn spark plug under it",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_engine",
+     "weight": 0.24,
+     "why": "Low compression: piston, rings or valves (check this engine's piston repair history)"
+    },
+    {
+     "part_id": "part_injector_1",
+     "weight": 0.05,
+     "why": "Clogged or leaking injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_2",
+     "weight": 0.05,
+     "why": "Clogged or leaking injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_3",
+     "weight": 0.05,
+     "why": "Clogged or leaking injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_4",
+     "weight": 0.05,
+     "why": "Clogged or leaking injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_intake_vacuum_hoses",
+     "weight": 0.12,
+     "why": "Vacuum leak makes the mixture lean"
+    },
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.08,
+     "why": "Dirty air flow meter under-reads the air"
+    },
+    {
+     "part_id": "part_fuel_tank",
+     "weight": 0.05,
+     "why": "Low fuel pressure: pump and filter in the tank"
+    },
+    {
+     "part_id": "part_sensor_ect",
+     "weight": 0.03,
+     "why": "Wrong coolant temperature reading upsets fuelling"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Spark plugs (under the coils)",
+     "near": "part_ignition_coil_1"
+    }
+   ]
+  },
+  "P0301": {
+   "parts": [
+    {
+     "part_id": "part_ignition_coil_1",
+     "weight": 0.4,
+     "why": "Ignition coil #1 or the spark plug under it (swap the coil to another cylinder to test)"
+    },
+    {
+     "part_id": "part_engine",
+     "weight": 0.25,
+     "why": "Low compression in cylinder 1: piston, rings or valves"
+    },
+    {
+     "part_id": "part_injector_1",
+     "weight": 0.25,
+     "why": "Injector #1 clogged or not opening"
+    },
+    {
+     "part_id": "part_intake_vacuum_hoses",
+     "weight": 0.1,
+     "why": "Vacuum leak near this cylinder's intake runner"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Spark plug, cylinder 1 (under the coil)",
+     "near": "part_ignition_coil_1"
+    }
+   ]
+  },
+  "P0302": {
+   "parts": [
+    {
+     "part_id": "part_ignition_coil_2",
+     "weight": 0.4,
+     "why": "Ignition coil #2 or the spark plug under it (swap the coil to another cylinder to test)"
+    },
+    {
+     "part_id": "part_engine",
+     "weight": 0.25,
+     "why": "Low compression in cylinder 2: piston, rings or valves"
+    },
+    {
+     "part_id": "part_injector_2",
+     "weight": 0.25,
+     "why": "Injector #2 clogged or not opening"
+    },
+    {
+     "part_id": "part_intake_vacuum_hoses",
+     "weight": 0.1,
+     "why": "Vacuum leak near this cylinder's intake runner"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Spark plug, cylinder 2 (under the coil)",
+     "near": "part_ignition_coil_2"
+    }
+   ]
+  },
+  "P0303": {
+   "parts": [
+    {
+     "part_id": "part_ignition_coil_3",
+     "weight": 0.4,
+     "why": "Ignition coil #3 or the spark plug under it (swap the coil to another cylinder to test)"
+    },
+    {
+     "part_id": "part_engine",
+     "weight": 0.25,
+     "why": "Low compression in cylinder 3: piston, rings or valves"
+    },
+    {
+     "part_id": "part_injector_3",
+     "weight": 0.25,
+     "why": "Injector #3 clogged or not opening"
+    },
+    {
+     "part_id": "part_intake_vacuum_hoses",
+     "weight": 0.1,
+     "why": "Vacuum leak near this cylinder's intake runner"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Spark plug, cylinder 3 (under the coil)",
+     "near": "part_ignition_coil_3"
+    }
+   ]
+  },
+  "P0304": {
+   "parts": [
+    {
+     "part_id": "part_ignition_coil_4",
+     "weight": 0.4,
+     "why": "Ignition coil #4 or the spark plug under it (swap the coil to another cylinder to test)"
+    },
+    {
+     "part_id": "part_engine",
+     "weight": 0.25,
+     "why": "Low compression in cylinder 4: piston, rings or valves"
+    },
+    {
+     "part_id": "part_injector_4",
+     "weight": 0.25,
+     "why": "Injector #4 clogged or not opening"
+    },
+    {
+     "part_id": "part_intake_vacuum_hoses",
+     "weight": 0.1,
+     "why": "Vacuum leak near this cylinder's intake runner"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Spark plug, cylinder 4 (under the coil)",
+     "near": "part_ignition_coil_4"
+    }
+   ]
+  },
+  "P0325": {
+   "parts": [
+    {
+     "part_id": "part_sensor_knock",
+     "weight": 0.75,
+     "why": "Knock sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.25,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0327": {
+   "parts": [
+    {
+     "part_id": "part_sensor_knock",
+     "weight": 0.75,
+     "why": "Knock sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.25,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0328": {
+   "parts": [
+    {
+     "part_id": "part_sensor_knock",
+     "weight": 0.75,
+     "why": "Knock sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.25,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0335": {
+   "parts": [
+    {
+     "part_id": "part_sensor_crank_position",
+     "weight": 0.7391,
+     "why": "Crankshaft position sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1304,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    },
+    {
+     "part_id": "part_engine",
+     "weight": 0.1304,
+     "why": "Signal plate on the crankshaft"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0339": {
+   "parts": [
+    {
+     "part_id": "part_sensor_crank_position",
+     "weight": 0.7391,
+     "why": "Crankshaft position sensor or its connector (intermittent)"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1304,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    },
+    {
+     "part_id": "part_engine",
+     "weight": 0.1304,
+     "why": "Signal plate on the crankshaft"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0340": {
+   "parts": [
+    {
+     "part_id": "part_sensor_cam_position",
+     "weight": 0.7391,
+     "why": "Camshaft position sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1304,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    },
+    {
+     "part_id": "part_engine",
+     "weight": 0.1304,
+     "why": "Timing rotor on the camshaft"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0351": {
+   "parts": [
+    {
+     "part_id": "part_ignition_coil_1",
+     "weight": 0.8,
+     "why": "Ignition coil #1 (with igniter)"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0352": {
+   "parts": [
+    {
+     "part_id": "part_ignition_coil_2",
+     "weight": 0.8,
+     "why": "Ignition coil #2 (with igniter)"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0353": {
+   "parts": [
+    {
+     "part_id": "part_ignition_coil_3",
+     "weight": 0.8,
+     "why": "Ignition coil #3 (with igniter)"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0354": {
+   "parts": [
+    {
+     "part_id": "part_ignition_coil_4",
+     "weight": 0.8,
+     "why": "Ignition coil #4 (with igniter)"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0400": {
+   "parts": [
+    {
+     "part_id": "part_egr_valve",
+     "weight": 0.5,
+     "why": "EGR valve (step motor) sticking with carbon"
+    },
+    {
+     "part_id": "part_egr_pipe",
+     "weight": 0.2,
+     "why": "EGR pipe or intake port clogged with carbon"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU and wiring"
+    },
+    {
+     "part_id": "part_egr_cooler",
+     "weight": 0.15,
+     "why": "EGR cooler clogged"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0401": {
+   "parts": [
+    {
+     "part_id": "part_egr_pipe",
+     "weight": 0.35,
+     "why": "EGR pipe or intake port clogged with carbon (common on the 1NZ-FXE)"
+    },
+    {
+     "part_id": "part_egr_valve",
+     "weight": 0.35,
+     "why": "EGR valve stuck closed"
+    },
+    {
+     "part_id": "part_egr_cooler",
+     "weight": 0.2,
+     "why": "EGR cooler clogged"
+    },
+    {
+     "part_id": "part_intake_manifold",
+     "weight": 0.1,
+     "why": "Carbon in the intake manifold EGR port"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0403": {
+   "parts": [
+    {
+     "part_id": "part_egr_valve",
+     "weight": 0.8,
+     "why": "EGR valve step motor circuit"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0420": {
+   "parts": [
+    {
+     "part_id": "part_catalytic_converter",
+     "weight": 0.6,
+     "why": "Catalytic converter worn out"
+    },
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.15,
+     "why": "Air-fuel ratio sensor ageing"
+    },
+    {
+     "part_id": "part_sensor_o2_b1s2",
+     "weight": 0.15,
+     "why": "Rear oxygen sensor ageing"
+    },
+    {
+     "part_id": "part_exhaust_manifold",
+     "weight": 0.1,
+     "why": "Exhaust leak before the converter"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Oil burning or misfires kill the converter; fix those first."
+  },
+  "P043E": {
+   "parts": [
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.9,
+     "why": "Reference orifice in the canister pump module blocked"
+    },
+    {
+     "part_id": "part_evap_lines",
+     "weight": 0.1,
+     "why": "Blocked vent hose"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P043F": {
+   "parts": [
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.9,
+     "why": "Reference orifice in the canister pump module"
+    },
+    {
+     "part_id": "part_evap_lines",
+     "weight": 0.1,
+     "why": "EVAP hose off or split"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0440": {
+   "parts": [
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.4,
+     "why": "Canister or its pump module"
+    },
+    {
+     "part_id": "part_evap_lines",
+     "weight": 0.25,
+     "why": "EVAP hose leak"
+    },
+    {
+     "part_id": "part_evap_purge_vsv",
+     "weight": 0.2,
+     "why": "Purge valve"
+    },
+    {
+     "part_id": "part_fuel_tank",
+     "weight": 0.15,
+     "why": "Fuel cap or filler neck"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Fuel cap",
+     "near": "part_fuel_tank"
+    }
+   ]
+  },
+  "P0441": {
+   "parts": [
+    {
+     "part_id": "part_evap_purge_vsv",
+     "weight": 0.5,
+     "why": "Purge valve stuck or blocked"
+    },
+    {
+     "part_id": "part_evap_lines",
+     "weight": 0.3,
+     "why": "Purge hose blocked, kinked or off"
+    },
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.2,
+     "why": "Canister"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0442": {
+   "parts": [
+    {
+     "part_id": "part_fuel_tank",
+     "weight": 0.35,
+     "why": "Fuel cap or filler neck seal (the commonest leak)"
+    },
+    {
+     "part_id": "part_evap_lines",
+     "weight": 0.3,
+     "why": "Cracked or loose EVAP hose"
+    },
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.2,
+     "why": "Canister or its pump module leaking"
+    },
+    {
+     "part_id": "part_evap_purge_vsv",
+     "weight": 0.15,
+     "why": "Purge valve not sealing"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Fuel cap",
+     "near": "part_fuel_tank"
+    }
+   ]
+  },
+  "P0443": {
+   "parts": [
+    {
+     "part_id": "part_evap_purge_vsv",
+     "weight": 0.8,
+     "why": "Purge valve (VSV) coil open or shorted"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0444": {
+   "parts": [
+    {
+     "part_id": "part_evap_purge_vsv",
+     "weight": 0.8,
+     "why": "Purge valve (VSV) coil open"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0445": {
+   "parts": [
+    {
+     "part_id": "part_evap_purge_vsv",
+     "weight": 0.8,
+     "why": "Purge valve (VSV) coil shorted"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0446": {
+   "parts": [
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.85,
+     "why": "Vent valve in the canister pump module"
+    },
+    {
+     "part_id": "part_evap_lines",
+     "weight": 0.15,
+     "why": "Vent hose blocked"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0450": {
+   "parts": [
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.85,
+     "why": "Pressure sensor in the canister pump module"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0451": {
+   "parts": [
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.85,
+     "why": "Pressure sensor in the canister pump module"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0452": {
+   "parts": [
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.85,
+     "why": "Pressure sensor in the canister pump module"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0453": {
+   "parts": [
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.85,
+     "why": "Pressure sensor in the canister pump module"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0454": {
+   "parts": [
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.85,
+     "why": "Pressure sensor in the canister pump module (intermittent)"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0455": {
+   "parts": [
+    {
+     "part_id": "part_fuel_tank",
+     "weight": 0.35,
+     "why": "Fuel cap or filler neck seal (the commonest leak)"
+    },
+    {
+     "part_id": "part_evap_lines",
+     "weight": 0.3,
+     "why": "Cracked or loose EVAP hose"
+    },
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.2,
+     "why": "Canister or its pump module leaking"
+    },
+    {
+     "part_id": "part_evap_purge_vsv",
+     "weight": 0.15,
+     "why": "Purge valve not sealing"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Fuel cap",
+     "near": "part_fuel_tank"
+    }
+   ]
+  },
+  "P0456": {
+   "parts": [
+    {
+     "part_id": "part_fuel_tank",
+     "weight": 0.35,
+     "why": "Fuel cap or filler neck seal (the commonest leak)"
+    },
+    {
+     "part_id": "part_evap_lines",
+     "weight": 0.3,
+     "why": "Cracked or loose EVAP hose"
+    },
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.2,
+     "why": "Canister or its pump module leaking"
+    },
+    {
+     "part_id": "part_evap_purge_vsv",
+     "weight": 0.15,
+     "why": "Purge valve not sealing"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Fuel cap",
+     "near": "part_fuel_tank"
+    }
+   ]
+  },
+  "P0500": {
+   "parts": [
+    {
+     "part_id": "part_sensor_wheel_speed_fl",
+     "weight": 0.2,
+     "why": "Wheel speed sensor (the vehicle speed comes from these)",
+     "group": "wheel_speed_sensors"
+    },
+    {
+     "part_id": "part_sensor_wheel_speed_fr",
+     "weight": 0.2,
+     "why": "Wheel speed sensor (the vehicle speed comes from these)",
+     "group": "wheel_speed_sensors"
+    },
+    {
+     "part_id": "part_sensor_wheel_speed_rl",
+     "weight": 0.2,
+     "why": "Wheel speed sensor (the vehicle speed comes from these)",
+     "group": "wheel_speed_sensors"
+    },
+    {
+     "part_id": "part_sensor_wheel_speed_rr",
+     "weight": 0.2,
+     "why": "Wheel speed sensor (the vehicle speed comes from these)",
+     "group": "wheel_speed_sensors"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU and the speed signal wiring"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Skid control (ABS) ECU and combination meter"
+    }
+   ]
+  },
+  "P0504": {
+   "parts": [
+    {
+     "part_id": "part_stop_light_switch",
+     "weight": 0.85,
+     "why": "Stop light switch out of adjustment or failing"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0505": {
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.7,
+     "why": "Carbon in the electronic throttle body (it controls idle air)"
+    },
+    {
+     "part_id": "part_intake_vacuum_hoses",
+     "weight": 0.2,
+     "why": "Vacuum leak"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1,
+     "why": "Engine ECU"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0560": {
+   "parts": [
+    {
+     "part_id": "part_12v_battery",
+     "weight": 0.5,
+     "why": "12 V battery weak or its terminals loose"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.35,
+     "why": "DC/DC converter in the power control unit"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU power supply"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0562": {
+   "parts": [
+    {
+     "part_id": "part_12v_battery",
+     "weight": 0.5,
+     "why": "12 V battery weak or discharged"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.35,
+     "why": "DC/DC converter not charging"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU power supply"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0563": {
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 0.6,
+     "why": "DC/DC converter over-charging"
+    },
+    {
+     "part_id": "part_12v_battery",
+     "weight": 0.25,
+     "why": "12 V battery"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU power supply"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0571": {
+   "parts": [
+    {
+     "part_id": "part_stop_light_switch",
+     "weight": 0.85,
+     "why": "Stop light switch"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P0604": {
+   "parts": [
+    {
+     "part_id": "part_ecm",
+     "weight": 1.0,
+     "why": "Engine ECU internal fault"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0606": {
+   "parts": [
+    {
+     "part_id": "part_ecm",
+     "weight": 1.0,
+     "why": "Engine ECU internal fault"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0607": {
+   "parts": [
+    {
+     "part_id": "part_ecm",
+     "weight": 1.0,
+     "why": "Engine ECU internal fault"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0630": {
+   "parts": [
+    {
+     "part_id": "part_ecm",
+     "weight": 1.0,
+     "why": "VIN not written to the engine ECU (after a replacement)"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0657": {
+   "parts": [
+    {
+     "part_id": "part_ecm",
+     "weight": 0.7,
+     "why": "Engine ECU actuator power supply (ETCS)"
+    },
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.3,
+     "why": "Throttle motor on that supply"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "ETCS fuse"
+    }
+   ]
+  },
+  "P0A08": {
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 0.8,
+     "why": "DC/DC converter in the power control unit"
+    },
+    {
+     "part_id": "part_12v_battery",
+     "weight": 0.2,
+     "why": "12 V battery"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A09": {
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 0.8,
+     "why": "DC/DC converter in the power control unit"
+    },
+    {
+     "part_id": "part_12v_battery",
+     "weight": 0.2,
+     "why": "12 V battery"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A0F": {
+   "parts": [
+    {
+     "part_id": "part_engine",
+     "weight": 0.25,
+     "why": "Engine mechanical: compression, timing chain"
+    },
+    {
+     "part_id": "part_fuel_tank",
+     "weight": 0.2,
+     "why": "Empty tank or failed fuel pump"
+    },
+    {
+     "part_id": "part_sensor_crank_position",
+     "weight": 0.12,
+     "why": "No crankshaft position signal"
+    },
+    {
+     "part_id": "part_ignition_coil_1",
+     "weight": 0.03,
+     "why": "No spark",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_ignition_coil_2",
+     "weight": 0.03,
+     "why": "No spark",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_ignition_coil_3",
+     "weight": 0.03,
+     "why": "No spark",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_ignition_coil_4",
+     "weight": 0.03,
+     "why": "No spark",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_injector_1",
+     "weight": 0.03,
+     "why": "Injectors not firing",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_2",
+     "weight": 0.03,
+     "why": "Injectors not firing",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_3",
+     "weight": 0.03,
+     "why": "Injectors not firing",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_4",
+     "weight": 0.03,
+     "why": "Injectors not firing",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_sensor_cam_position",
+     "weight": 0.08,
+     "why": "No camshaft position signal"
+    },
+    {
+     "part_id": "part_hybrid_mg1",
+     "weight": 0.06,
+     "why": "MG1 spins the engine to start it"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.05,
+     "why": "Engine ECU or immobiliser"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Immobiliser and smart key system"
+    }
+   ]
+  },
+  "P0A1A": {
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 1.0,
+     "why": "MG1 control (MG ECU) inside the power control unit"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A1B": {
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 1.0,
+     "why": "MG2 control (MG ECU) inside the power control unit"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A3F": {
+   "parts": [
+    {
+     "part_id": "part_hybrid_mg2",
+     "weight": 0.7,
+     "why": "MG2 resolver (position sensor) inside the transaxle"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.15,
+     "why": "Power control unit"
+    },
+    {
+     "part_id": "part_transaxle",
+     "weight": 0.15,
+     "why": "Resolver connector on the transaxle"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A4B": {
+   "parts": [
+    {
+     "part_id": "part_hybrid_mg1",
+     "weight": 0.7,
+     "why": "MG1 resolver (position sensor) inside the transaxle"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.15,
+     "why": "Power control unit"
+    },
+    {
+     "part_id": "part_transaxle",
+     "weight": 0.15,
+     "why": "Resolver connector on the transaxle"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A51": {
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 0.85,
+     "why": "MG2 current sensor in the power control unit"
+    },
+    {
+     "part_id": "part_hybrid_mg2",
+     "weight": 0.15,
+     "why": "MG2"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A60": {
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 0.6,
+     "why": "Inverter phase output"
+    },
+    {
+     "part_id": "part_hybrid_mg2",
+     "weight": 0.25,
+     "why": "MG2 winding"
+    },
+    {
+     "part_id": "part_transaxle",
+     "weight": 0.15,
+     "why": "Three-phase cable and terminals on the transaxle"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A63": {
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 0.6,
+     "why": "Inverter phase output"
+    },
+    {
+     "part_id": "part_hybrid_mg2",
+     "weight": 0.25,
+     "why": "MG2 winding"
+    },
+    {
+     "part_id": "part_transaxle",
+     "weight": 0.15,
+     "why": "Three-phase cable and terminals on the transaxle"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A72": {
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 0.6,
+     "why": "Inverter phase output"
+    },
+    {
+     "part_id": "part_hybrid_mg1",
+     "weight": 0.25,
+     "why": "MG1 winding"
+    },
+    {
+     "part_id": "part_transaxle",
+     "weight": 0.15,
+     "why": "Three-phase cable and terminals on the transaxle"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A75": {
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 0.6,
+     "why": "Inverter phase output"
+    },
+    {
+     "part_id": "part_hybrid_mg1",
+     "weight": 0.25,
+     "why": "MG1 winding"
+    },
+    {
+     "part_id": "part_transaxle",
+     "weight": 0.15,
+     "why": "Three-phase cable and terminals on the transaxle"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A78": {
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 0.55,
+     "why": "MG2 inverter in the power control unit"
+    },
+    {
+     "part_id": "part_inverter_water_pump",
+     "weight": 0.2,
+     "why": "Inverter coolant pump (overheating inverter)"
+    },
+    {
+     "part_id": "part_hybrid_mg2",
+     "weight": 0.15,
+     "why": "MG2"
+    },
+    {
+     "part_id": "part_radiator",
+     "weight": 0.1,
+     "why": "Inverter coolant low or radiator blocked"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Inverter coolant reservoir",
+     "near": "part_radiator"
+    }
+   ],
+   "note": "Toyota adds INF codes to this DTC; check the inverter cooling first."
+  },
+  "P0A7A": {
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 0.6,
+     "why": "MG1 inverter in the power control unit"
+    },
+    {
+     "part_id": "part_inverter_water_pump",
+     "weight": 0.2,
+     "why": "Inverter coolant pump (overheating inverter)"
+    },
+    {
+     "part_id": "part_hybrid_mg1",
+     "weight": 0.1,
+     "why": "MG1"
+    },
+    {
+     "part_id": "part_radiator",
+     "weight": 0.1,
+     "why": "Inverter coolant low or radiator blocked"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A7F": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_block_01",
+     "weight": 0.07,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_02",
+     "weight": 0.07,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_03",
+     "weight": 0.07,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_04",
+     "weight": 0.07,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_05",
+     "weight": 0.07,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_06",
+     "weight": 0.07,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_07",
+     "weight": 0.07,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_08",
+     "weight": 0.07,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_09",
+     "weight": 0.07,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_10",
+     "weight": 0.07,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.2,
+     "why": "Hybrid battery pack"
+    },
+    {
+     "part_id": "part_hv_battery_fan",
+     "weight": 0.1,
+     "why": "Cooling blower or its intake blocked (heat ages the pack)"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A80": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_block_01",
+     "weight": 0.075,
+     "why": "Weak battery block (the battery ECU compares block voltages)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_02",
+     "weight": 0.075,
+     "why": "Weak battery block (the battery ECU compares block voltages)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_03",
+     "weight": 0.075,
+     "why": "Weak battery block (the battery ECU compares block voltages)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_04",
+     "weight": 0.075,
+     "why": "Weak battery block (the battery ECU compares block voltages)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_05",
+     "weight": 0.075,
+     "why": "Weak battery block (the battery ECU compares block voltages)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_06",
+     "weight": 0.075,
+     "why": "Weak battery block (the battery ECU compares block voltages)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_07",
+     "weight": 0.075,
+     "why": "Weak battery block (the battery ECU compares block voltages)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_08",
+     "weight": 0.075,
+     "why": "Weak battery block (the battery ECU compares block voltages)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_09",
+     "weight": 0.075,
+     "why": "Weak battery block (the battery ECU compares block voltages)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_10",
+     "weight": 0.075,
+     "why": "Weak battery block (the battery ECU compares block voltages)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.1,
+     "why": "Hybrid battery pack"
+    },
+    {
+     "part_id": "part_hv_battery_fan",
+     "weight": 0.1,
+     "why": "Cooling blower or its intake blocked"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.05,
+     "why": "Battery ECU voltage sensing"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Toyota repair manuals pair this with INF 123 and name the weak block in Techstream data."
+  },
+  "P0A90": {
+   "parts": [
+    {
+     "part_id": "part_hybrid_mg2",
+     "weight": 0.45,
+     "why": "MG2"
+    },
+    {
+     "part_id": "part_transaxle",
+     "weight": 0.3,
+     "why": "Hybrid transaxle"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.25,
+     "why": "Power control unit"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A92": {
+   "parts": [
+    {
+     "part_id": "part_hybrid_mg1",
+     "weight": 0.45,
+     "why": "MG1"
+    },
+    {
+     "part_id": "part_transaxle",
+     "weight": 0.3,
+     "why": "Hybrid transaxle"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.25,
+     "why": "Power control unit"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A93": {
+   "parts": [
+    {
+     "part_id": "part_inverter_water_pump",
+     "weight": 0.55,
+     "why": "Inverter coolant pump failed or slow"
+    },
+    {
+     "part_id": "part_radiator",
+     "weight": 0.2,
+     "why": "Inverter coolant low, air in the circuit, or radiator blocked"
+    },
+    {
+     "part_id": "part_radiator_fan",
+     "weight": 0.15,
+     "why": "Radiator cooling fan"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.1,
+     "why": "Power control unit temperature sensing"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Inverter coolant reservoir",
+     "near": "part_radiator"
+    }
+   ],
+   "inf": {
+    "346": {
+     "text": "Inverter cooling: water pump system malfunction",
+     "source": "Toyota repair manual, DTC P0A93/346",
+     "parts": [
+      {
+       "part_id": "part_inverter_water_pump",
+       "weight": 0.75,
+       "why": "Inverter coolant pump or its wiring"
+      },
+      {
+       "part_id": "part_radiator",
+       "weight": 0.15,
+       "why": "Coolant low or air in the inverter circuit"
+      },
+      {
+       "part_id": "part_inverter",
+       "weight": 0.1,
+       "why": "Power control unit"
+      }
+     ],
+     "not_modelled": [
+      {
+       "name": "Inverter coolant reservoir",
+       "near": "part_radiator"
+      }
+     ]
+    },
+    "347": {
+     "text": "Inverter cooling: electric cooling fan system malfunction",
+     "source": "Toyota repair manual, DTC P0A93/347",
+     "parts": [
+      {
+       "part_id": "part_radiator_fan",
+       "weight": 0.75,
+       "why": "Radiator cooling fan or its relay"
+      },
+      {
+       "part_id": "part_radiator",
+       "weight": 0.25,
+       "why": "Radiator blocked (air flow)"
+      }
+     ],
+     "not_modelled": [
+      {
+       "name": "Cooling fan relay"
+      }
+     ]
+    }
+   }
+  },
+  "P0A94": {
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 0.85,
+     "why": "DC/DC converter in the power control unit"
+    },
+    {
+     "part_id": "part_12v_battery",
+     "weight": 0.15,
+     "why": "12 V battery"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0A9B": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.55,
+     "why": "Temperature sensors on the battery blocks"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.45,
+     "why": "Battery ECU"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0AA1": {
+   "parts": [
+    {
+     "part_id": "part_hv_junction_block",
+     "weight": 0.85,
+     "why": "Positive system main relay welded"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.15,
+     "why": "Precharge and capacitor"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0AA4": {
+   "parts": [
+    {
+     "part_id": "part_hv_junction_block",
+     "weight": 0.85,
+     "why": "Negative system main relay welded"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.15,
+     "why": "Precharge and capacitor"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0AA6": {
+   "parts": [
+    {
+     "part_id": "part_ac_compressor",
+     "weight": 0.25,
+     "why": "Electric A/C compressor: the commonest insulation fault on Toyota hybrids"
+    },
+    {
+     "part_id": "part_hv_cable",
+     "weight": 0.2,
+     "why": "Damaged or wet high-voltage cable under the floor"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.2,
+     "why": "Power control unit (inverter) insulation"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.1,
+     "why": "Hybrid battery leaking electrolyte or wet inside"
+    },
+    {
+     "part_id": "part_hybrid_mg1",
+     "weight": 0.1,
+     "why": "Motor-generator 1 winding insulation"
+    },
+    {
+     "part_id": "part_hybrid_mg2",
+     "weight": 0.1,
+     "why": "Motor-generator 2 winding insulation"
+    },
+    {
+     "part_id": "part_hv_junction_block",
+     "weight": 0.05,
+     "why": "Junction block and relays inside the battery case"
+    }
+   ],
+   "not_modelled": [],
+   "note": "High voltage. Isolation faults need Toyota's INF code and a megohmmeter to locate; leave them to a hybrid-trained technician."
+  },
+  "P0ABF": {
+   "parts": [
+    {
+     "part_id": "part_hv_junction_block",
+     "weight": 0.7,
+     "why": "Battery current sensor in the junction block"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.3,
+     "why": "Battery ECU"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0AC0": {
+   "parts": [
+    {
+     "part_id": "part_hv_junction_block",
+     "weight": 0.7,
+     "why": "Battery current sensor in the junction block"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.3,
+     "why": "Battery ECU"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P0AFA": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_block_01",
+     "weight": 0.06,
+     "why": "Weak or discharged battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_02",
+     "weight": 0.06,
+     "why": "Weak or discharged battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_03",
+     "weight": 0.06,
+     "why": "Weak or discharged battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_04",
+     "weight": 0.06,
+     "why": "Weak or discharged battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_05",
+     "weight": 0.06,
+     "why": "Weak or discharged battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_06",
+     "weight": 0.06,
+     "why": "Weak or discharged battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_07",
+     "weight": 0.06,
+     "why": "Weak or discharged battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_08",
+     "weight": 0.06,
+     "why": "Weak or discharged battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_09",
+     "weight": 0.06,
+     "why": "Weak or discharged battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_10",
+     "weight": 0.06,
+     "why": "Weak or discharged battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.15,
+     "why": "Battery ECU voltage sensing"
+    },
+    {
+     "part_id": "part_hv_junction_block",
+     "weight": 0.15,
+     "why": "Relay or connection in the junction block"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.1,
+     "why": "Hybrid battery pack"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P2102": {
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.85,
+     "why": "Throttle motor in the throttle body"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2103": {
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.85,
+     "why": "Throttle motor in the throttle body"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2111": {
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.9,
+     "why": "Throttle valve sticking (carbon or ice)"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1,
+     "why": "Engine ECU"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P2112": {
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.9,
+     "why": "Throttle valve sticking (carbon or ice)"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1,
+     "why": "Engine ECU"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P2118": {
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.85,
+     "why": "Throttle motor in the throttle body"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2119": {
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.9,
+     "why": "Throttle body (valve or return spring)"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1,
+     "why": "Engine ECU"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P2120": {
+   "parts": [
+    {
+     "part_id": "part_sensor_accel_pedal",
+     "weight": 0.85,
+     "why": "Pedal position sensor D is inside the accelerator pedal assembly"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2122": {
+   "parts": [
+    {
+     "part_id": "part_sensor_accel_pedal",
+     "weight": 0.85,
+     "why": "Pedal position sensor D is inside the accelerator pedal assembly"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2123": {
+   "parts": [
+    {
+     "part_id": "part_sensor_accel_pedal",
+     "weight": 0.85,
+     "why": "Pedal position sensor D is inside the accelerator pedal assembly"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2125": {
+   "parts": [
+    {
+     "part_id": "part_sensor_accel_pedal",
+     "weight": 0.85,
+     "why": "Pedal position sensor E is inside the accelerator pedal assembly"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2127": {
+   "parts": [
+    {
+     "part_id": "part_sensor_accel_pedal",
+     "weight": 0.85,
+     "why": "Pedal position sensor E is inside the accelerator pedal assembly"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2128": {
+   "parts": [
+    {
+     "part_id": "part_sensor_accel_pedal",
+     "weight": 0.85,
+     "why": "Pedal position sensor E is inside the accelerator pedal assembly"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2135": {
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.85,
+     "why": "The two throttle position sensors in the throttle body disagree"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2138": {
+   "parts": [
+    {
+     "part_id": "part_sensor_accel_pedal",
+     "weight": 0.85,
+     "why": "The two pedal position sensors in the pedal assembly disagree"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2195": {
+   "parts": [
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.45,
+     "why": "Air-fuel ratio sensor stuck"
+    },
+    {
+     "part_id": "part_intake_vacuum_hoses",
+     "weight": 0.2,
+     "why": "Vacuum leak (real lean condition)"
+    },
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.15,
+     "why": "Air flow meter under-reads"
+    },
+    {
+     "part_id": "part_exhaust_manifold",
+     "weight": 0.1,
+     "why": "Exhaust leak before the sensor"
+    },
+    {
+     "part_id": "part_injector_1",
+     "weight": 0.025,
+     "why": "Clogged injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_2",
+     "weight": 0.025,
+     "why": "Clogged injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_3",
+     "weight": 0.025,
+     "why": "Clogged injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_4",
+     "weight": 0.025,
+     "why": "Clogged injector",
+     "group": "injectors"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P2196": {
+   "parts": [
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.45,
+     "why": "Air-fuel ratio sensor stuck"
+    },
+    {
+     "part_id": "part_injector_1",
+     "weight": 0.05,
+     "why": "Leaking injector (real rich condition)",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_2",
+     "weight": 0.05,
+     "why": "Leaking injector (real rich condition)",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_3",
+     "weight": 0.05,
+     "why": "Leaking injector (real rich condition)",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_4",
+     "weight": 0.05,
+     "why": "Leaking injector (real rich condition)",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.15,
+     "why": "Air flow meter over-reads"
+    },
+    {
+     "part_id": "part_evap_purge_vsv",
+     "weight": 0.1,
+     "why": "Purge valve stuck open"
+    },
+    {
+     "part_id": "part_sensor_ect",
+     "weight": 0.1,
+     "why": "Coolant temperature sensor reading cold"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P2237": {
+   "parts": [
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.8,
+     "why": "Air-fuel ratio sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2238": {
+   "parts": [
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.8,
+     "why": "Air-fuel ratio sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2239": {
+   "parts": [
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.8,
+     "why": "Air-fuel ratio sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2252": {
+   "parts": [
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.8,
+     "why": "Air-fuel ratio sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2253": {
+   "parts": [
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.8,
+     "why": "Air-fuel ratio sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2401": {
+   "parts": [
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.9,
+     "why": "Leak detection pump in the canister pump module"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2402": {
+   "parts": [
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.9,
+     "why": "Leak detection pump in the canister pump module"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2419": {
+   "parts": [
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.9,
+     "why": "Vent (switching) valve in the canister pump module"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2420": {
+   "parts": [
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.9,
+     "why": "Vent (switching) valve in the canister pump module"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1,
+     "why": "Engine ECU input or driver; check the wiring and connector first"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Wiring and connectors of this circuit"
+    }
+   ]
+  },
+  "P2601": {
+   "parts": [
+    {
+     "part_id": "part_engine_water_pump",
+     "weight": 0.85,
+     "why": "Electric engine water pump (motor or its controller)"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU and the pump wiring"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Coolant level",
+     "near": "part_radiator"
+    }
+   ]
+  },
+  "P3000": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_block_01",
+     "weight": 0.05,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_02",
+     "weight": 0.05,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_03",
+     "weight": 0.05,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_04",
+     "weight": 0.05,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_05",
+     "weight": 0.05,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_06",
+     "weight": 0.05,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_07",
+     "weight": 0.05,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_08",
+     "weight": 0.05,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_09",
+     "weight": 0.05,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_10",
+     "weight": 0.05,
+     "why": "Weak battery block",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.2,
+     "why": "Battery ECU"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.1,
+     "why": "Hybrid battery pack"
+    },
+    {
+     "part_id": "part_hv_battery_fan",
+     "weight": 0.1,
+     "why": "Cooling blower"
+    },
+    {
+     "part_id": "part_hv_junction_block",
+     "weight": 0.1,
+     "why": "Junction block and relays"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Read the INF code with Toyota's tool; it decides which branch applies.",
+   "inf": {
+    "123": {
+     "text": "Battery ECU reports an HV battery malfunction (block voltage deviation)",
+     "source": "Toyota repair manual via hybrid specialists (go-parts, hybridbatteryservice)",
+     "parts": [
+      {
+       "part_id": "part_hv_battery_block_01",
+       "weight": 0.07,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_02",
+       "weight": 0.07,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_03",
+       "weight": 0.07,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_04",
+       "weight": 0.07,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_05",
+       "weight": 0.07,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_06",
+       "weight": 0.07,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_07",
+       "weight": 0.07,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_08",
+       "weight": 0.07,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_09",
+       "weight": 0.07,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_10",
+       "weight": 0.07,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_ecu",
+       "weight": 0.2,
+       "why": "Battery ECU"
+      },
+      {
+       "part_id": "part_hv_battery",
+       "weight": 0.1,
+       "why": "Hybrid battery pack"
+      }
+     ],
+     "not_modelled": []
+    },
+    "388": {
+     "text": "State of charge fell too low (discharge inhibition): ran out of fuel, left in N, or another hybrid fault",
+     "source": "Toyota repair manual via hybrid specialists (go-parts, hybridbatteryservice)",
+     "parts": [
+      {
+       "part_id": "part_hv_battery_block_01",
+       "weight": 0.03,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_02",
+       "weight": 0.03,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_03",
+       "weight": 0.03,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_04",
+       "weight": 0.03,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_05",
+       "weight": 0.03,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_06",
+       "weight": 0.03,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_07",
+       "weight": 0.03,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_08",
+       "weight": 0.03,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_09",
+       "weight": 0.03,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_10",
+       "weight": 0.03,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_fuel_tank",
+       "weight": 0.3,
+       "why": "Ran out of fuel"
+      },
+      {
+       "part_id": "part_inverter",
+       "weight": 0.2,
+       "why": "Another hybrid fault stopped charging"
+      },
+      {
+       "part_id": "part_engine",
+       "weight": 0.1,
+       "why": "Engine not running to charge"
+      },
+      {
+       "part_id": "part_hv_battery",
+       "weight": 0.1,
+       "why": "Hybrid battery pack"
+      }
+     ],
+     "not_modelled": [],
+     "note": "Fix the other stored codes first."
+    },
+    "389": {
+     "text": "HV battery voltage dropped (excessive discharge)",
+     "source": "Toyota repair manual via hybrid specialists (go-parts, hybridbatteryservice)",
+     "parts": [
+      {
+       "part_id": "part_hv_battery_block_01",
+       "weight": 0.05,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_02",
+       "weight": 0.05,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_03",
+       "weight": 0.05,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_04",
+       "weight": 0.05,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_05",
+       "weight": 0.05,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_06",
+       "weight": 0.05,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_07",
+       "weight": 0.05,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_08",
+       "weight": 0.05,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_09",
+       "weight": 0.05,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_hv_battery_block_10",
+       "weight": 0.05,
+       "why": "Weak battery block",
+       "group": "hv_battery_blocks"
+      },
+      {
+       "part_id": "part_inverter",
+       "weight": 0.2,
+       "why": "Another hybrid fault stopped charging"
+      },
+      {
+       "part_id": "part_hv_battery",
+       "weight": 0.1,
+       "why": "Hybrid battery pack"
+      },
+      {
+       "part_id": "part_hv_battery_ecu",
+       "weight": 0.1,
+       "why": "Battery ECU"
+      },
+      {
+       "part_id": "part_hv_junction_block",
+       "weight": 0.1,
+       "why": "Junction block and relays"
+      }
+     ],
+     "not_modelled": [],
+     "note": "Fix the other stored codes first."
+    }
+   }
+  },
+  "P3004": {
+   "parts": [
+    {
+     "part_id": "part_hv_cable",
+     "weight": 0.6,
+     "why": "High-voltage cable or its connectors"
+    },
+    {
+     "part_id": "part_hv_junction_block",
+     "weight": 0.2,
+     "why": "Junction block"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.2,
+     "why": "Power control unit connector"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P3006": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_block_01",
+     "weight": 0.07,
+     "why": "Blocks out of balance (state of charge uneven)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_02",
+     "weight": 0.07,
+     "why": "Blocks out of balance (state of charge uneven)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_03",
+     "weight": 0.07,
+     "why": "Blocks out of balance (state of charge uneven)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_04",
+     "weight": 0.07,
+     "why": "Blocks out of balance (state of charge uneven)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_05",
+     "weight": 0.07,
+     "why": "Blocks out of balance (state of charge uneven)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_06",
+     "weight": 0.07,
+     "why": "Blocks out of balance (state of charge uneven)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_07",
+     "weight": 0.07,
+     "why": "Blocks out of balance (state of charge uneven)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_08",
+     "weight": 0.07,
+     "why": "Blocks out of balance (state of charge uneven)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_09",
+     "weight": 0.07,
+     "why": "Blocks out of balance (state of charge uneven)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_block_10",
+     "weight": 0.07,
+     "why": "Blocks out of balance (state of charge uneven)",
+     "group": "hv_battery_blocks"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.15,
+     "why": "Battery ECU"
+    },
+    {
+     "part_id": "part_hv_battery_fan",
+     "weight": 0.15,
+     "why": "Cooling blower (uneven temperatures)"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P3009": {
+   "parts": [
+    {
+     "part_id": "part_ac_compressor",
+     "weight": 0.25,
+     "why": "Electric A/C compressor: the commonest insulation fault on Toyota hybrids"
+    },
+    {
+     "part_id": "part_hv_cable",
+     "weight": 0.2,
+     "why": "Damaged or wet high-voltage cable under the floor"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.2,
+     "why": "Power control unit (inverter) insulation"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.1,
+     "why": "Hybrid battery leaking electrolyte or wet inside"
+    },
+    {
+     "part_id": "part_hybrid_mg1",
+     "weight": 0.1,
+     "why": "Motor-generator 1 winding insulation"
+    },
+    {
+     "part_id": "part_hybrid_mg2",
+     "weight": 0.1,
+     "why": "Motor-generator 2 winding insulation"
+    },
+    {
+     "part_id": "part_hv_junction_block",
+     "weight": 0.05,
+     "why": "Junction block and relays inside the battery case"
+    }
+   ],
+   "not_modelled": [],
+   "note": "High voltage. Isolation faults need Toyota's INF code and a megohmmeter to locate; leave them to a hybrid-trained technician."
+  },
+  "P3011": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_block_01",
+     "weight": 0.8,
+     "why": "Block 1 weak (high internal resistance or low capacity)"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.1,
+     "why": "Bus bar or sensing wire on this block"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.1,
+     "why": "Battery ECU voltage sensing for this block"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Block 1 counts from the module where the negative cable attaches; in the model that is the right-hand end of the pack (not confirmed on this car)."
+  },
+  "P3012": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_block_02",
+     "weight": 0.8,
+     "why": "Block 2 weak (high internal resistance or low capacity)"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.1,
+     "why": "Bus bar or sensing wire on this block"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.1,
+     "why": "Battery ECU voltage sensing for this block"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Block 2 counts from the module where the negative cable attaches; in the model that is the right-hand end of the pack (not confirmed on this car)."
+  },
+  "P3013": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_block_03",
+     "weight": 0.8,
+     "why": "Block 3 weak (high internal resistance or low capacity)"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.1,
+     "why": "Bus bar or sensing wire on this block"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.1,
+     "why": "Battery ECU voltage sensing for this block"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Block 3 counts from the module where the negative cable attaches; in the model that is the right-hand end of the pack (not confirmed on this car)."
+  },
+  "P3014": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_block_04",
+     "weight": 0.8,
+     "why": "Block 4 weak (high internal resistance or low capacity)"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.1,
+     "why": "Bus bar or sensing wire on this block"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.1,
+     "why": "Battery ECU voltage sensing for this block"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Block 4 counts from the module where the negative cable attaches; in the model that is the right-hand end of the pack (not confirmed on this car)."
+  },
+  "P3015": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_block_05",
+     "weight": 0.8,
+     "why": "Block 5 weak (high internal resistance or low capacity)"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.1,
+     "why": "Bus bar or sensing wire on this block"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.1,
+     "why": "Battery ECU voltage sensing for this block"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Block 5 counts from the module where the negative cable attaches; in the model that is the right-hand end of the pack (not confirmed on this car)."
+  },
+  "P3016": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_block_06",
+     "weight": 0.8,
+     "why": "Block 6 weak (high internal resistance or low capacity)"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.1,
+     "why": "Bus bar or sensing wire on this block"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.1,
+     "why": "Battery ECU voltage sensing for this block"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Block 6 counts from the module where the negative cable attaches; in the model that is the right-hand end of the pack (not confirmed on this car)."
+  },
+  "P3017": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_block_07",
+     "weight": 0.8,
+     "why": "Block 7 weak (high internal resistance or low capacity)"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.1,
+     "why": "Bus bar or sensing wire on this block"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.1,
+     "why": "Battery ECU voltage sensing for this block"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Block 7 counts from the module where the negative cable attaches; in the model that is the right-hand end of the pack (not confirmed on this car)."
+  },
+  "P3018": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_block_08",
+     "weight": 0.8,
+     "why": "Block 8 weak (high internal resistance or low capacity)"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.1,
+     "why": "Bus bar or sensing wire on this block"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.1,
+     "why": "Battery ECU voltage sensing for this block"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Block 8 counts from the module where the negative cable attaches; in the model that is the right-hand end of the pack (not confirmed on this car)."
+  },
+  "P3019": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_block_09",
+     "weight": 0.8,
+     "why": "Block 9 weak (high internal resistance or low capacity)"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.1,
+     "why": "Bus bar or sensing wire on this block"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.1,
+     "why": "Battery ECU voltage sensing for this block"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Block 9 counts from the module where the negative cable attaches; in the model that is the right-hand end of the pack (not confirmed on this car)."
+  },
+  "P3020": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_block_10",
+     "weight": 0.8,
+     "why": "Block 10 weak (high internal resistance or low capacity)"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.1,
+     "why": "Bus bar or sensing wire on this block"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.1,
+     "why": "Battery ECU voltage sensing for this block"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Block 10 counts from the module where the negative cable attaches; in the model that is the right-hand end of the pack (not confirmed on this car)."
+  },
+  "P3021": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.6,
+     "why": "Battery ECU (the Aqua pack has only 10 blocks)"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.4,
+     "why": "Hybrid battery pack"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Block 11 does not exist on the Aqua's 10-block pack. Suspect the battery ECU or a wrong code read."
+  },
+  "P3022": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.6,
+     "why": "Battery ECU (the Aqua pack has only 10 blocks)"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.4,
+     "why": "Hybrid battery pack"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Block 12 does not exist on the Aqua's 10-block pack. Suspect the battery ECU or a wrong code read."
+  },
+  "P3023": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.6,
+     "why": "Battery ECU (the Aqua pack has only 10 blocks)"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.4,
+     "why": "Hybrid battery pack"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Block 13 does not exist on the Aqua's 10-block pack. Suspect the battery ECU or a wrong code read."
+  },
+  "P3024": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.6,
+     "why": "Battery ECU (the Aqua pack has only 10 blocks)"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.4,
+     "why": "Hybrid battery pack"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Block 14 does not exist on the Aqua's 10-block pack. Suspect the battery ECU or a wrong code read."
+  },
+  "P3030": {
+   "parts": [
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.6,
+     "why": "Battery ECU voltage sensing wires"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.25,
+     "why": "Voltage sensing harness on the blocks"
+    },
+    {
+     "part_id": "part_hv_junction_block",
+     "weight": 0.15,
+     "why": "Junction block"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P3120": {
+   "parts": [
+    {
+     "part_id": "part_transaxle",
+     "weight": 0.5,
+     "why": "Hybrid transaxle"
+    },
+    {
+     "part_id": "part_hybrid_mg1",
+     "weight": 0.2,
+     "why": "MG1"
+    },
+    {
+     "part_id": "part_hybrid_mg2",
+     "weight": 0.2,
+     "why": "MG2"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.1,
+     "why": "Power control unit"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P3125": {
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 0.85,
+     "why": "Converter and inverter assembly"
+    },
+    {
+     "part_id": "part_inverter_water_pump",
+     "weight": 0.15,
+     "why": "Inverter coolant pump (overheating)"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P3190": {
+   "parts": [
+    {
+     "part_id": "part_engine",
+     "weight": 0.2,
+     "why": "Engine mechanical: compression, valve timing"
+    },
+    {
+     "part_id": "part_air_cleaner",
+     "weight": 0.15,
+     "why": "Clogged air filter"
+    },
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.15,
+     "why": "Air flow meter under-reads"
+    },
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.15,
+     "why": "Dirty throttle body"
+    },
+    {
+     "part_id": "part_injector_1",
+     "weight": 0.0375,
+     "why": "Clogged injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_2",
+     "weight": 0.0375,
+     "why": "Clogged injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_3",
+     "weight": 0.0375,
+     "why": "Clogged injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_4",
+     "weight": 0.0375,
+     "why": "Clogged injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_catalytic_converter",
+     "weight": 0.1,
+     "why": "Blocked catalytic converter"
+    },
+    {
+     "part_id": "part_fuel_tank",
+     "weight": 0.1,
+     "why": "Low fuel pressure or poor fuel"
+    }
+   ],
+   "not_modelled": []
+  },
+  "P3191": {
+   "parts": [
+    {
+     "part_id": "part_engine",
+     "weight": 0.25,
+     "why": "Engine mechanical: compression, timing chain"
+    },
+    {
+     "part_id": "part_fuel_tank",
+     "weight": 0.2,
+     "why": "Empty tank or failed fuel pump"
+    },
+    {
+     "part_id": "part_sensor_crank_position",
+     "weight": 0.12,
+     "why": "No crankshaft position signal"
+    },
+    {
+     "part_id": "part_ignition_coil_1",
+     "weight": 0.03,
+     "why": "No spark",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_ignition_coil_2",
+     "weight": 0.03,
+     "why": "No spark",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_ignition_coil_3",
+     "weight": 0.03,
+     "why": "No spark",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_ignition_coil_4",
+     "weight": 0.03,
+     "why": "No spark",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_injector_1",
+     "weight": 0.03,
+     "why": "Injectors not firing",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_2",
+     "weight": 0.03,
+     "why": "Injectors not firing",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_3",
+     "weight": 0.03,
+     "why": "Injectors not firing",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_4",
+     "weight": 0.03,
+     "why": "Injectors not firing",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_sensor_cam_position",
+     "weight": 0.08,
+     "why": "No camshaft position signal"
+    },
+    {
+     "part_id": "part_hybrid_mg1",
+     "weight": 0.06,
+     "why": "MG1 spins the engine to start it"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.05,
+     "why": "Engine ECU or immobiliser"
+    }
+   ],
+   "not_modelled": [
+    {
+     "name": "Immobiliser and smart key system"
+    }
+   ]
+  },
+  "P3193": {
+   "parts": [
+    {
+     "part_id": "part_fuel_tank",
+     "weight": 1.0,
+     "why": "Ran out of fuel, or the fuel pump or gauge sender failed"
+    }
+   ],
+   "not_modelled": [],
+   "note": "Refuel at least a few litres before clearing."
+  }
+ },
+ "fallbacks": [
+  {
+   "prefix": "P030",
+   "parts": [
+    {
+     "part_id": "part_ignition_coil_1",
+     "weight": 0.07,
+     "why": "Weak ignition coil or worn spark plug under it",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_ignition_coil_2",
+     "weight": 0.07,
+     "why": "Weak ignition coil or worn spark plug under it",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_ignition_coil_3",
+     "weight": 0.07,
+     "why": "Weak ignition coil or worn spark plug under it",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_ignition_coil_4",
+     "weight": 0.07,
+     "why": "Weak ignition coil or worn spark plug under it",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_engine",
+     "weight": 0.24,
+     "why": "Low compression: piston, rings or valves (check this engine's piston repair history)"
+    },
+    {
+     "part_id": "part_injector_1",
+     "weight": 0.05,
+     "why": "Clogged or leaking injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_2",
+     "weight": 0.05,
+     "why": "Clogged or leaking injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_3",
+     "weight": 0.05,
+     "why": "Clogged or leaking injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_4",
+     "weight": 0.05,
+     "why": "Clogged or leaking injector",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_intake_vacuum_hoses",
+     "weight": 0.12,
+     "why": "Vacuum leak makes the mixture lean"
+    },
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.08,
+     "why": "Dirty air flow meter under-reads the air"
+    },
+    {
+     "part_id": "part_fuel_tank",
+     "weight": 0.05,
+     "why": "Low fuel pressure: pump and filter in the tank"
+    },
+    {
+     "part_id": "part_sensor_ect",
+     "weight": 0.03,
+     "why": "Wrong coolant temperature reading upsets fuelling"
+    }
+   ]
+  },
+  {
+   "prefix": "P01",
+   "parts": [
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.25,
+     "why": "Air metering"
+    },
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.2,
+     "why": "Mixture sensing"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.15,
+     "why": "Engine ECU"
+    },
+    {
+     "part_id": "part_sensor_ect",
+     "weight": 0.15,
+     "why": "Coolant temperature"
+    },
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.15,
+     "why": "Throttle position"
+    },
+    {
+     "part_id": "part_sensor_o2_b1s2",
+     "weight": 0.1,
+     "why": "Mixture sensing"
+    }
+   ]
+  },
+  {
+   "prefix": "P02",
+   "parts": [
+    {
+     "part_id": "part_injector_1",
+     "weight": 0.15,
+     "why": "Injector circuit",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_2",
+     "weight": 0.15,
+     "why": "Injector circuit",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_3",
+     "weight": 0.15,
+     "why": "Injector circuit",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_injector_4",
+     "weight": 0.15,
+     "why": "Injector circuit",
+     "group": "injectors"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.2,
+     "why": "Engine ECU"
+    },
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.2,
+     "why": "Throttle position"
+    }
+   ]
+  },
+  {
+   "prefix": "P03",
+   "parts": [
+    {
+     "part_id": "part_ignition_coil_1",
+     "weight": 0.125,
+     "why": "Ignition",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_ignition_coil_2",
+     "weight": 0.125,
+     "why": "Ignition",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_ignition_coil_3",
+     "weight": 0.125,
+     "why": "Ignition",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_ignition_coil_4",
+     "weight": 0.125,
+     "why": "Ignition",
+     "group": "ignition_coils"
+    },
+    {
+     "part_id": "part_sensor_cam_position",
+     "weight": 0.15,
+     "why": "Camshaft position"
+    },
+    {
+     "part_id": "part_sensor_crank_position",
+     "weight": 0.15,
+     "why": "Crankshaft position"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1,
+     "why": "Engine ECU"
+    },
+    {
+     "part_id": "part_sensor_knock",
+     "weight": 0.1,
+     "why": "Knock sensing"
+    }
+   ]
+  },
+  {
+   "prefix": "P04",
+   "parts": [
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.25,
+     "why": "EVAP"
+    },
+    {
+     "part_id": "part_catalytic_converter",
+     "weight": 0.2,
+     "why": "Catalyst"
+    },
+    {
+     "part_id": "part_egr_valve",
+     "weight": 0.2,
+     "why": "EGR"
+    },
+    {
+     "part_id": "part_evap_purge_vsv",
+     "weight": 0.15,
+     "why": "EVAP purge"
+    },
+    {
+     "part_id": "part_evap_lines",
+     "weight": 0.1,
+     "why": "EVAP lines"
+    },
+    {
+     "part_id": "part_egr_cooler",
+     "weight": 0.05,
+     "why": "EGR cooler"
+    },
+    {
+     "part_id": "part_egr_pipe",
+     "weight": 0.05,
+     "why": "EGR pipe"
+    }
+   ]
+  },
+  {
+   "prefix": "P05",
+   "parts": [
+    {
+     "part_id": "part_ecm",
+     "weight": 0.4,
+     "why": "Engine ECU"
+    },
+    {
+     "part_id": "part_12v_battery",
+     "weight": 0.3,
+     "why": "12 V supply"
+    },
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.3,
+     "why": "Idle control"
+    }
+   ]
+  },
+  {
+   "prefix": "P06",
+   "parts": [
+    {
+     "part_id": "part_ecm",
+     "weight": 1.0,
+     "why": "Engine ECU"
+    }
+   ]
+  },
+  {
+   "prefix": "P07",
+   "parts": [
+    {
+     "part_id": "part_transaxle",
+     "weight": 0.7,
+     "why": "Transaxle"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.3,
+     "why": "Power control unit"
+    }
+   ]
+  },
+  {
+   "prefix": "P08",
+   "parts": [
+    {
+     "part_id": "part_transaxle",
+     "weight": 0.7,
+     "why": "Transaxle"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.3,
+     "why": "Power control unit"
+    }
+   ]
+  },
+  {
+   "prefix": "P09",
+   "parts": [
+    {
+     "part_id": "part_transaxle",
+     "weight": 0.7,
+     "why": "Transaxle"
+    },
+    {
+     "part_id": "part_inverter",
+     "weight": 0.3,
+     "why": "Power control unit"
+    }
+   ]
+  },
+  {
+   "prefix": "P0A",
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 0.3,
+     "why": "Power control unit"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.25,
+     "why": "Hybrid battery"
+    },
+    {
+     "part_id": "part_hv_junction_block",
+     "weight": 0.1,
+     "why": "Junction block"
+    },
+    {
+     "part_id": "part_hybrid_mg1",
+     "weight": 0.1,
+     "why": "MG1"
+    },
+    {
+     "part_id": "part_hybrid_mg2",
+     "weight": 0.1,
+     "why": "MG2"
+    },
+    {
+     "part_id": "part_transaxle",
+     "weight": 0.1,
+     "why": "Transaxle"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.05,
+     "why": "Battery ECU"
+    }
+   ]
+  },
+  {
+   "prefix": "P0B",
+   "parts": [
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.4,
+     "why": "Hybrid battery"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.3,
+     "why": "Battery ECU"
+    },
+    {
+     "part_id": "part_hv_junction_block",
+     "weight": 0.3,
+     "why": "Junction block"
+    }
+   ]
+  },
+  {
+   "prefix": "P20",
+   "parts": [
+    {
+     "part_id": "part_ecm",
+     "weight": 0.4,
+     "why": "Engine ECU"
+    },
+    {
+     "part_id": "part_egr_valve",
+     "weight": 0.2,
+     "why": "EGR"
+    },
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.2,
+     "why": "Mixture sensing"
+    },
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.2,
+     "why": "Throttle"
+    }
+   ]
+  },
+  {
+   "prefix": "P21",
+   "parts": [
+    {
+     "part_id": "part_throttle_body",
+     "weight": 0.6,
+     "why": "Electronic throttle"
+    },
+    {
+     "part_id": "part_sensor_accel_pedal",
+     "weight": 0.3,
+     "why": "Accelerator pedal sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1,
+     "why": "Engine ECU"
+    }
+   ]
+  },
+  {
+   "prefix": "P22",
+   "parts": [
+    {
+     "part_id": "part_sensor_af_b1s1",
+     "weight": 0.5,
+     "why": "Air-fuel ratio sensor"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.3,
+     "why": "Engine ECU"
+    },
+    {
+     "part_id": "part_sensor_maf",
+     "weight": 0.2,
+     "why": "Air metering"
+    }
+   ]
+  },
+  {
+   "prefix": "P24",
+   "parts": [
+    {
+     "part_id": "part_evap_canister",
+     "weight": 0.6,
+     "why": "EVAP canister pump module"
+    },
+    {
+     "part_id": "part_egr_valve",
+     "weight": 0.3,
+     "why": "EGR"
+    },
+    {
+     "part_id": "part_ecm",
+     "weight": 0.1,
+     "why": "Engine ECU"
+    }
+   ]
+  },
+  {
+   "prefix": "P26",
+   "parts": [
+    {
+     "part_id": "part_ecm",
+     "weight": 0.6,
+     "why": "Engine ECU"
+    },
+    {
+     "part_id": "part_engine_water_pump",
+     "weight": 0.4,
+     "why": "Electric water pump"
+    }
+   ]
+  },
+  {
+   "prefix": "P3",
+   "parts": [
+    {
+     "part_id": "part_inverter",
+     "weight": 0.3,
+     "why": "Power control unit"
+    },
+    {
+     "part_id": "part_hv_battery",
+     "weight": 0.25,
+     "why": "Hybrid battery"
+    },
+    {
+     "part_id": "part_transaxle",
+     "weight": 0.15,
+     "why": "Transaxle"
+    },
+    {
+     "part_id": "part_engine",
+     "weight": 0.1,
+     "why": "Engine"
+    },
+    {
+     "part_id": "part_hv_battery_ecu",
+     "weight": 0.1,
+     "why": "Battery ECU"
+    },
+    {
+     "part_id": "part_hv_junction_block",
+     "weight": 0.1,
+     "why": "Junction block"
+    }
+   ]
+  },
+  {
+   "prefix": "C",
+   "parts": [
+    {
+     "part_id": "part_sensor_wheel_speed_fl",
+     "weight": 0.15,
+     "why": "Wheel speed sensor",
+     "group": "wheel_speed_sensors"
+    },
+    {
+     "part_id": "part_sensor_wheel_speed_fr",
+     "weight": 0.15,
+     "why": "Wheel speed sensor",
+     "group": "wheel_speed_sensors"
+    },
+    {
+     "part_id": "part_sensor_wheel_speed_rl",
+     "weight": 0.15,
+     "why": "Wheel speed sensor",
+     "group": "wheel_speed_sensors"
+    },
+    {
+     "part_id": "part_sensor_wheel_speed_rr",
+     "weight": 0.15,
+     "why": "Wheel speed sensor",
+     "group": "wheel_speed_sensors"
+    },
+    {
+     "part_id": "part_stop_light_switch",
+     "weight": 0.2,
+     "why": "Stop light switch"
+    },
+    {
+     "part_id": "part_brake_fl",
+     "weight": 0.05,
+     "why": "Brake",
+     "group": "brakes"
+    },
+    {
+     "part_id": "part_brake_fr",
+     "weight": 0.05,
+     "why": "Brake",
+     "group": "brakes"
+    },
+    {
+     "part_id": "part_brake_rl",
+     "weight": 0.05,
+     "why": "Brake",
+     "group": "brakes"
+    },
+    {
+     "part_id": "part_brake_rr",
+     "weight": 0.05,
+     "why": "Brake",
+     "group": "brakes"
+    }
+   ]
+  },
+  {
+   "prefix": "U",
+   "parts": [
+    {
+     "part_id": "part_ecm",
+     "weight": 1.0,
+     "why": "Lost communication: check the ECU, its connectors and the CAN wiring"
+    }
+   ]
+  }
+ ]
+}

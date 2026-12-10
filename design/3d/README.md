@@ -26,7 +26,7 @@ exec(compile(open(p).read(), p, "exec"), {"__name__": "__main__", "__file__": p}
 - `Scene_Helpers` (camera, sun, ground) is not exported.
 - All positions are approximate until they are checked against photos of the car.
 - Shading is smooth, with edges sharper than 35° kept crisp. Outlines on the body (glass, lamps, grilles) are cut with booleans against rounded outlines (`xray_common.boolean`, Manifold solver).
-- Budget: up to about 500k triangles in total. The model is about 137k now.
+- Budget: up to about 500k triangles in total. The model is about 139k now (106 parts).
 
 ## Export (stage 4)
 
@@ -36,6 +36,19 @@ Run `scripts/export.py` inside Blender (through the MCP or Blender's text editor
 - `app/src/main/assets/models/parts_manifest.json`: one entry per part with `part_id`, `display_name`, `system`, `group` (the Blender collection), a `location` text, `position_confidence: "approximate"`, and the bounding box `center` and `size` in the glTF frame. Location texts live in `export.py`; a new part without one makes the export fail.
 
 No mesh compression. The app has no SceneView/Filament dependency yet, so whether it can decode Draco (`KHR_draco_mesh_compression`) or meshopt (`EXT_meshopt_compression`) can't be checked. Revisit when the 3D screen picks its library version: Filament's gltfio decodes Draco, and meshopt support depends on the version.
+
+## Trouble code map
+
+`scripts/dtc_map.py` (plain Python, run from the repo root: `python3 design/3d/scripts/dtc_map.py`) writes `app/src/main/assets/models/dtc_map.json`. Run it after `export.py`, because it checks every part ID against the manifest. It also checks that every code in `obd/src/main/resources/dtc/descriptions.json` has an entry, and fails if not.
+
+- `codes.<DTC>.parts`: model parts ranked most likely first, each with a `weight` (relative, sums to 1 per list), a one-line `why`, and a `group` when several parts share one cause (all injectors, all battery blocks). Lists are ranked by group total.
+- `not_modelled`: causes with no part in the model (wiring, spark plugs, fuel cap, PCV valve), with an optional `near` part for the camera.
+- `inf`: Toyota hybrid information codes. When the INF is known, its list replaces the code's list. Filled in only where the meaning was found: P0A93 INF 346/347 (Toyota repair manual) and P3000 INF 123/388/389 (hybrid specialists quoting it).
+- `fallbacks`: longest matching prefix for codes without an entry.
+
+Weights are judgement from Toyota's repair-manual trouble areas plus common field failures, not statistics. P0400/P0401/P0403 (EGR) have entries but no text in the app's description list yet.
+
+Parts added for the map: `part_ecm` (bulkhead, centre rear of the engine bay), `part_sensor_accel_pedal` and `part_stop_light_switch` (right-hand footwell), `part_thermostat` (water inlet). Locations from the 2013 Prius c wiring diagram index ([portal-diagnostov](https://portal-diagnostov.com/en/2020/07/22/all-wiring-diagrams-for-toyota-prius-c-2013/)) and the 1NZ-FXE repair manual (thermostat in the water inlet, removed from below).
 
 ## Where the positions come from
 
@@ -53,6 +66,6 @@ Each script's docstring says which source supports which part.
 - Toyota 1NZ-FXE New Car Features, EG-15/EG-16: [PDF](https://toyotamanuals.gitlab.io/PZ471-Z01S0-CA/htmlweb/ncf/ncf256e/m_eg_0011.pdf).
 - Aqua (NHP10) owner and shop write-ups: the HV battery cooling intake under the left rear seat ([example](https://aqualetty.com/battery-filter/970/)), the 12 V battery under the right rear seat ([example](https://kuruma-bt.com/toyota_aqua-nhp10/)), the EGR valve near the cowl ([example](https://minkara.carview.co.jp/userid/389993/car/2474524/7841586/note.aspx)), and the air cleaner and MAF meter ([example](https://www.ti-web.net/blog/2023/02/nhp10.html)).
 
-Least sure: the EVAP canister and its lines (no NHP10 source found), the crankshaft position sensor, the runs of the EGR pipe and vacuum hoses, the exact spot of the inverter coolant pump under the power control unit, and the battery block numbering, which follows the rebuilders' rule but is not confirmed on this car.
+Least sure: the EVAP canister and its lines (no NHP10 source found), the crankshaft position sensor, the runs of the EGR pipe and vacuum hoses, the exact spot of the inverter coolant pump under the power control unit, the thermostat (its side of the block is not confirmed), the pedal positions (a typical right-hand-drive footwell), and the battery block numbering, which follows the rebuilders' rule but is not confirmed on this car.
 
 The HV battery is modelled as 10 blocks of two modules (`part_hv_battery_block_01` … `_10`) inside a see-through case, so a weak-block code can point at one block. The transaxle case is see-through too, to show MG1 and MG2.
